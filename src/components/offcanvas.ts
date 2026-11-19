@@ -241,8 +241,8 @@ export function createOffcanvas(input: OffcanvasProps = {}): Offcanvas {
   const lockScroll = (): void => {
     if (!props.bodyOverflow || scrollLocked) return;
     if (offcanvasScrollLockCount === 0) {
-      offcanvasBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
+      offcanvasBodyOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
     }
     offcanvasScrollLockCount += 1;
     scrollLocked = true;
@@ -251,7 +251,7 @@ export function createOffcanvas(input: OffcanvasProps = {}): Offcanvas {
     if (!scrollLocked) return;
     offcanvasScrollLockCount = Math.max(0, offcanvasScrollLockCount - 1);
     if (offcanvasScrollLockCount === 0) {
-      document.body.style.overflow = offcanvasBodyOverflow;
+      document.documentElement.style.overflow = offcanvasBodyOverflow;
       offcanvasBodyOverflow = '';
     }
     scrollLocked = false;

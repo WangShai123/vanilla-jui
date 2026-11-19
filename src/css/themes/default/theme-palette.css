@@ -44,8 +44,8 @@
   }
 
   .j-themes .j-btn .item-hex {
-    width: var(--font-size-sm);
-    height: var(--font-size-sm);
+    width: var(--font-size-xs);
+    height: var(--font-size-xs);
 
     display: inline-block;
     border-radius: 50%;

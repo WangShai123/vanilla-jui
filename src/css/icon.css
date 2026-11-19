@@ -3,6 +3,12 @@
     display: block;
   } */
 
+  .el-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   /* icon size */
   [class^='icon-'] {
     --icon-size: var(--font-size-lg);

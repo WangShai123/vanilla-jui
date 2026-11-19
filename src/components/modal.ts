@@ -359,8 +359,8 @@ export function createModal(input: ModalProps = {}): Modal {
   const lockScroll = (): void => {
     if (scrollLocked) return;
     if (modalScrollLockCount === 0) {
-      modalBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
+      modalBodyOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
     }
     modalScrollLockCount += 1;
     scrollLocked = true;
@@ -369,7 +369,7 @@ export function createModal(input: ModalProps = {}): Modal {
     if (!scrollLocked) return;
     modalScrollLockCount = Math.max(0, modalScrollLockCount - 1);
     if (modalScrollLockCount === 0) {
-      document.body.style.overflow = modalBodyOverflow;
+      document.documentElement.style.overflow = modalBodyOverflow;
       modalBodyOverflow = '';
     }
     scrollLocked = false;
