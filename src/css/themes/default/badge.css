@@ -1,7 +1,7 @@
 @layer components {
   .j-badge {
     gap: var(--badge-gap, 4px);
-    padding: var(--badge-padding, 0 4px);
+    padding: var(--badge-padding, 0 6px);
     min-width: var(--badge-min-width, 20px);
     height: var(--badge-height, 20px);
     font-size: var(--badge-font-size, var(--font-size-sm));
@@ -30,6 +30,7 @@
     --badge-height: 1rem;
     --badge-font-size: var(--font-size-xs);
     --badge-gap: 2px;
+    --badge-padding: 0 4px;
   }
 
   .j-badge.is-reverse {
@@ -54,6 +55,12 @@
     --badge-fg: var(--tone-text);
     --badge-bg: var(--tone-wash);
     --badge-border-color: var(--tone-wash);
+  }
+
+  .j-badge.is-outline {
+    --badge-fg: var(--tone-solid);
+    --badge-bg: var(--ui-bg);
+    --badge-border-color: var(--tone-solid);
   }
 
   .j-badge.is-info {

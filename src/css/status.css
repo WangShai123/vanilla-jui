@@ -1,11 +1,12 @@
 /* 
  * status.css
  * - sad mode
- * - readonly
  * - data-action
  * - shape status
  * - drag status
+ * - readonly
  * - disabled
+ * - hidden
  * - flex direction
  * - element
  * - height size
@@ -15,8 +16,6 @@
   .is-sad {
     filter: grayscale(100%);
   }
-
-  /* readonly */
 
   /* data-action */
   [data-action] {
@@ -42,8 +41,12 @@
     cursor: grabbing;
   }
 
+  /* readonly */
+  [readonly] {
+    cursor: default;
+  }
+
   /* disabled */
-  :disabled,
   [disabled],
   .is-disabled,
   [aria-disabled='true'] {
@@ -51,6 +54,7 @@
     user-select: none;
   }
 
+  /* hidden */
   [hidden] {
     display: none;
   }

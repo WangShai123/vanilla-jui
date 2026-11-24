@@ -12,7 +12,6 @@
     border-radius: var(--btn-radius, var(--radius-md));
     box-shadow: var(--btn-box-shadow, var(--shadow-xs));
     outline: none;
-    backdrop-filter: blur(4px);
 
     position: relative;
     display: flex;
@@ -22,7 +21,7 @@
     white-space: nowrap;
     appearance: button;
     touch-action: manipulation;
-    transition-property: box-shadow, opacity, transform;
+    transition-property: background-color, box-shadow, opacity, transform;
     transition-duration: 0.15s;
     transition-timing-function: ease;
   }
@@ -95,6 +94,10 @@
 
   .j-btn.is-ghost {
     --btn-box-shadow: none;
+  }
+
+  .j-btn.is-ghost:hover {
+    --btn-bg: var(--tone-wash);
   }
 
   .j-btn.is-text {

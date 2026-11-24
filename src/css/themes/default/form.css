@@ -630,6 +630,7 @@
   /* status disabled */
   .j-input:disabled:not(.is-line):not(.is-ghost):not(.is-blank),
   .j-textarea[disabled] {
+    color: var(--ui-fg-disabled);
     background-color: var(--ui-bg-disabled);
   }
 

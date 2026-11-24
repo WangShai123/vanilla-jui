@@ -237,7 +237,7 @@
     --ui-bg-soft: hsl(210, 4%, 12%);
     --ui-bg-muted: hsl(210, 4%, 14%);
 
-    --ui-fg-disabled: #64748b;
+    --ui-fg-disabled: rgba(255, 255, 255, 0.4);
     --ui-bg-disabled: rgba(255, 255, 255, 0.04);
 
     --ui-border: hsl(210, 8%, 24%);
