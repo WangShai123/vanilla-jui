@@ -93,21 +93,29 @@
 
   /* background layout */
   .j-background-grid {
-    position: absolute;
+    --bg-grid-size-x: 45px;
+    --bg-grid-size-y: 45px;
+    /* position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
-    left: 0;
+    left: 0; */
     background-image:
       linear-gradient(to right, var(--ui-bg-subtle) 1px, transparent 1px),
       linear-gradient(to bottom, var(--ui-bg-subtle) 1px, transparent 1px);
-    background-size: 40px 56px;
-    mask-image: radial-gradient(
-      ellipse 25% 10% at 50% 0%,
-      #000 60%,
-      transparent 300%
-    );
+    background-size: var(--bg-grid-size-x) var(--bg-grid-size-y);
     pointer-events: none;
+    animation: 1.5s linear 0s infinite normal none running moveGrid;
+  }
+
+  @keyframes moveGrid {
+    0% {
+      background-position: 0 0;
+    }
+
+    100% {
+      background-position: calc(var(--bg-grid-size-x)*-1) var(--bg-grid-size-y);
+    }
   }
 
   .dark .j-background-grid {
