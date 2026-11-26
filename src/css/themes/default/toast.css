@@ -51,8 +51,8 @@
     width: var(--font-size-lg);
     height: var(--font-size-lg);
     border-radius: 99px;
-    box-shadow: 0 0 0 3px var(--toast-icon-shadow);
-    background-color: var(--toast-icon-bg);
+    box-shadow: 0 0 0 3px var(--toast-icon-shadow, var(--ui-bg-soft));
+    background-color: var(--toast-icon-bg, var(--ui-bg-soft));
     color: var(--toast-icon-fg);
 
     margin-top: 2px;
@@ -125,7 +125,7 @@
   .j-toast.is-confirm {
     gap: 8px;
     min-width: 280px;
-    padding: 1rem;
+    padding: 16px;
 
     display: flex;
     flex-direction: column;

@@ -56,7 +56,7 @@
   }
 
   .j-accordion .accordion-panel[aria-hidden='false'] {
-    min-height: 2rem;
+    min-height: 32px;
   }
 
   .j-accordion.is-horizontal .accordion-panel[aria-hidden='false'] {

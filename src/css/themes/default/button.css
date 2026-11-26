@@ -97,7 +97,7 @@
   }
 
   .j-btn.is-ghost:hover {
-    --btn-bg: var(--tone-wash);
+    --btn-bg: var(--tone-subtle);
   }
 
   .j-btn.is-text {

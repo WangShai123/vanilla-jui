@@ -144,8 +144,8 @@
   .j-radio label input[type='radio'] {
     position: relative;
     appearance: none;
-    width: 1rem;
-    height: 1rem;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     border: var(--border);
     background-color: var(--ui-bg);
@@ -272,8 +272,8 @@
 
   .j-checkbox input[type='checkbox'] {
     appearance: none;
-    width: 1rem;
-    height: 1rem;
+    width: 16px;
+    height: 16px;
     aspect-ratio: 1/1;
     border: var(--border);
     border-radius: var(--checkbox-radius, var(--radius-sm));
@@ -296,17 +296,17 @@
   }
 
   .j-switch.is-sm {
-    width: 1.75rem;
+    width: 28px;
     height: 16px;
   }
 
   .j-switch.is-md {
-    width: 2.625rem;
+    width: 42px;
     height: 24px;
   }
 
   .j-switch.is-lg {
-    width: 3.5rem;
+    width: 56px;
     height: 32px;
   }
 
@@ -334,24 +334,24 @@
   }
 
   .j-switch.is-sm .switch-slider:after {
-    left: 0.125rem;
-    bottom: 0.125rem;
-    width: 0.75rem;
-    height: 0.75rem;
+    left: 2px;
+    bottom: 2px;
+    width: 12px;
+    height: 12px;
   }
 
   .j-switch.is-md .switch-slider:after {
-    left: 0.1875rem;
-    bottom: 0.1875rem;
-    width: 1.125rem;
-    height: 1.125rem;
+    left: 3px;
+    bottom: 3px;
+    width: 18px;
+    height: 18px;
   }
 
   .j-switch.is-lg .switch-slider:after {
-    left: 0.25rem;
-    bottom: 0.25rem;
-    width: 1.5rem;
-    height: 1.5rem;
+    left: 4px;
+    bottom: 4px;
+    width: 24px;
+    height: 24px;
   }
 
   .j-switch input[type='checkbox']:checked + .switch-slider {
@@ -359,15 +359,15 @@
   }
 
   .j-switch.is-sm input[type='checkbox']:checked + .switch-slider:after {
-    transform: translateX(0.75rem);
+    transform: translateX(12px);
   }
 
   .j-switch.is-md input[type='checkbox']:checked + .switch-slider:after {
-    transform: translateX(1.125rem);
+    transform: translateX(18px);
   }
 
   .j-switch.is-lg input[type='checkbox']:checked + .switch-slider:after {
-    transform: translateX(1.5rem);
+    transform: translateX(24px);
   }
 
   .j-theme-gray

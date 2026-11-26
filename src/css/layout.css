@@ -30,7 +30,7 @@
       Arial, sans-serif;
     font-size: var(--font-size-md);
     color: var(--ui-fg);
-    background-color: var(--ui-bg);
+    background-color: var(--tone-bg);
     min-width: 320px;
     min-height: 100%;
     margin: 0;
@@ -154,7 +154,7 @@
     width: 100%;
     max-width: var(--screen-xl);
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0 16px;
   }
 
   .auto-container {
@@ -177,7 +177,7 @@
 
   /* 行容器 */
   :root {
-    --flex-container-gap: 1rem;
+    --flex-container-gap: 16px;
     /* 总列数 */
     --cols: 12;
   }
@@ -262,8 +262,8 @@
   .flex-col-11,
   .flex-col-12 {
     width: calc(
-      (100% + var(--flex-container-gap, 1rem)) / var(--cols) * var(--span) -
-        var(--flex-container-gap, 1rem)
+      (100% + var(--flex-container-gap, 16px)) / var(--cols) * var(--span) -
+        var(--flex-container-gap, 16px)
     );
   }
 
@@ -907,7 +907,7 @@
 
   .j-skeleton.skeleton-inline {
     --skeleton-display: inline-block;
-    --skeleton-width: 8rem;
+    --skeleton-width: 128px;
     --skeleton-height: var(--el-height-xs);
     vertical-align: middle;
   }
@@ -937,7 +937,7 @@
   }
 
   .j-skeleton.skeleton-button {
-    --skeleton-width: 4rem;
+    --skeleton-width: 64px;
     --skeleton-height: var(--el-height);
   }
 

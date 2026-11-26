@@ -26,8 +26,8 @@
   }
 
   .j-badge.is-sm {
-    --badge-min-width: 1rem;
-    --badge-height: 1rem;
+    --badge-min-width: 16px;
+    --badge-height: 16px;
     --badge-font-size: var(--font-size-xs);
     --badge-gap: 2px;
     --badge-padding: 0 4px;

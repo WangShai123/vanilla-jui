@@ -17,7 +17,7 @@
     --z-drop: 9800;
 
     /* --- Spacing --- */
-    --space: 0.25rem;
+    --space: 4px;
 
     /* --- Typography Scale --- */
 
@@ -67,18 +67,18 @@
     --ui-fg-soft: #9ca3af;
     --ui-fg-subtle: #d1d5db;
 
-    --ui-bg: hsl(210, 12%, 99%);
-    --ui-bg-subtle: hsl(210, 12%, 98%);
-    --ui-bg-soft: hsl(210, 12%, 96%);
-    --ui-bg-muted: hsl(210, 12%, 94%);
+    --ui-bg: hsl(240, 20%, 99.5%);
+    --ui-bg-subtle: hsl(240, 20%, 98%);
+    --ui-bg-soft: hsl(240, 20%, 96%);
+    --ui-bg-muted: hsl(240, 20%, 94%);
 
     --ui-fg-disabled: #9ca3af;
     --ui-bg-disabled: rgba(0, 0, 0, 0.04);
 
-    --ui-border: hsla(210, 12%, 84%);
-    --ui-border-subtle: hsla(210, 12%, 88%);
-    --ui-border-soft: hsla(210, 12%, 92%);
-    --ui-border-muted: hsla(210, 12%, 96%);
+    --ui-border: hsla(240, 20%, 84%);
+    --ui-border-subtle: hsla(240, 20%, 88%);
+    --ui-border-soft: hsla(240, 20%, 92%);
+    --ui-border-muted: hsla(240, 20%, 96%);
 
     --ui-bk: rgba(0, 0, 0, 0.02);
     --ui-raised: #ffffff;
@@ -138,23 +138,26 @@
     --ui-gold-shade: #78350f;
 
     /* Theme Color (default indigo) */
-    --tone-subtle: rgba(99, 102, 241, 0.05);
-    --tone-soft: rgba(99, 102, 241, 0.08);
-    --tone-muted: rgba(99, 102, 241, 0.12);
+    --tone-subtle: rgba(99, 102, 241, 6%);
+    --tone-soft: rgba(99, 102, 241, 10%);
+    --tone-muted: rgba(99, 102, 241, 15%);
+    --tone-wash: rgba(99, 102, 241, 3%);
     --tone-weak: #ececf7;
-    --tone-wash: rgba(99, 102, 241, 0.03);
-    --tone-bg: rgba(99, 102, 241, 0.01);
-    --tone-border: rgba(99, 102, 241, 0.2);
-    --tone-border-strong: rgba(99, 102, 241, 0.35);
-    --tone-solid: #6366f1;
-    --tone-tint: #a78bfa;
-    --tone-shade: #6d28d9;
+    --tone-bg: rgba(99, 102, 241, 0.56%);
+    --tone-border: rgba(99, 102, 241, 20%);
+    --tone-border-strong: rgba(99, 102, 241, 35%);
+    --tone-solid: var(--ui-indigo);
+    --tone-tint: var(--ui-indigo-tint);
+    --tone-shade: var(--ui-indigo-shade);
     --tone-solid-hover: #4f46e5;
     --tone-solid-active: #4338ca;
     --tone-text: #4f46e5;
     --tone-text-hover: #4338ca;
     --tone-fg: #ffffff;
-    --tone-ring: rgba(99, 102, 241, 0.4);
+    --tone-ring: rgba(99, 102, 241, 40%);
+    --tone-link: #4f46e5;
+    --tone-link-hover: #4338ca;
+    --tone-link-visited: #3730a3;
 
     /* Typography */
     --tone-heading: #111827;
@@ -232,18 +235,18 @@
     --ui-fg-soft: #94a3b8;
     --ui-fg-subtle: #64748b;
 
-    --ui-bg: hsl(210, 4%, 8%);
-    --ui-bg-subtle: hsl(210, 4%, 10%);
-    --ui-bg-soft: hsl(210, 4%, 12%);
-    --ui-bg-muted: hsl(210, 4%, 14%);
+    --ui-bg: hsl(240, 4%, 8%);
+    --ui-bg-subtle: hsl(240, 4%, 10%);
+    --ui-bg-soft: hsl(240, 4%, 12%);
+    --ui-bg-muted: hsl(240, 4%, 14%);
 
     --ui-fg-disabled: rgba(255, 255, 255, 0.4);
     --ui-bg-disabled: rgba(255, 255, 255, 0.04);
 
-    --ui-border: hsl(210, 8%, 24%);
-    --ui-border-subtle: hsl(210, 8%, 16%);
-    --ui-border-soft: hsl(210, 8%, 12%);
-    --ui-border-muted: hsl(210, 8%, 10%);
+    --ui-border: hsl(240, 4%, 24%);
+    --ui-border-subtle: hsl(240, 4%, 16%);
+    --ui-border-soft: hsl(240, 4%, 12%);
+    --ui-border-muted: hsl(240, 4%, 10%);
 
     --ui-bk: rgba(255, 255, 255, 0.04);
     --ui-raised: #151b24;
@@ -303,23 +306,23 @@
     --ui-gold-shade: #d97706;
 
     /* Theme Color (default indigo) */
-    --tone-subtle: rgba(129, 140, 248, 0.1);
-    --tone-soft: rgba(129, 140, 248, 0.15);
-    --tone-muted: rgba(129, 140, 248, 0.2);
+    --tone-subtle: rgba(129, 140, 248, 10%);
+    --tone-soft: rgba(129, 140, 248, 15%);
+    --tone-muted: rgba(129, 140, 248, 20%);
+    --tone-wash: rgba(129, 140, 248, 5%);
     --tone-weak: #151b23;
-    --tone-wash: rgba(129, 140, 248, 0.05);
-    --tone-bg: rgba(129, 140, 248, 0.01);
-    --tone-border: rgba(129, 140, 248, 0.2);
-    --tone-border-strong: rgba(129, 140, 248, 0.35);
-    --tone-solid: #818cf8;
-    --tone-tint: #c7d2fe;
-    --tone-shade: #818cf8;
+    --tone-bg: rgba(129, 140, 248, 0.56%);
+    --tone-border: rgba(129, 140, 248, 20%);
+    --tone-border-strong: rgba(129, 140, 248, 35%);
     --tone-solid-hover: #a5b4fc;
     --tone-solid-active: #c7d2fe;
     --tone-text: #a5b4fc;
     --tone-text-hover: #c7d2fe;
     --tone-fg: #1e1b4b;
-    --tone-ring: rgba(129, 140, 248, 0.4);
+    --tone-ring: rgba(129, 140, 248, 40%);
+    --tone-link: #a5b4fc;
+    --tone-link-hover: #c7d2fe;
+    --tone-link-visited: #818cf8;
 
     /* Typography */
     --tone-heading: #f9fafb;
@@ -401,13 +404,13 @@
 
   /* --- Gray --- */
   .j-theme-gray {
-    --tone-subtle: rgba(0, 0, 0, 0.04);
-    --tone-soft: rgba(0, 0, 0, 0.06);
-    --tone-muted: rgba(0, 0, 0, 0.1);
-    --tone-wash: rgba(0, 0, 0, 0.03);
-    --tone-bg: rgba(0, 0, 0, 0.01);
-    --tone-border: rgba(0, 0, 0, 0.2);
-    --tone-border-strong: rgba(0, 0, 0, 0.35);
+    --tone-subtle: rgba(0, 0, 0, 4%);
+    --tone-soft: rgba(0, 0, 0, 6%);
+    --tone-muted: rgba(0, 0, 0, 10%);
+    --tone-wash: rgba(0, 0, 0, 3%);
+    --tone-bg: rgba(0, 0, 0, 1%);
+    --tone-border: rgba(0, 0, 0, 20%);
+    --tone-border-strong: rgba(0, 0, 0, 35%);
     --tone-solid: var(--ui-gray);
     --tone-tint: var(--ui-gray-tint);
     --tone-shade: var(--ui-gray-shade);
@@ -416,7 +419,7 @@
     --tone-text: #374151;
     --tone-text-hover: #4b5563;
     --tone-fg: #ffffff;
-    --tone-ring: rgba(55, 65, 81, 0.4);
+    --tone-ring: rgba(55, 65, 81, 40%);
     --tone-link: #374151;
     --tone-link-hover: #4b5563;
     --tone-link-visited: #6b7280;
@@ -424,13 +427,13 @@
 
   /* --- Olive --- */
   .j-theme-olive {
-    --tone-subtle: rgba(113, 119, 98, 0.06);
-    --tone-soft: rgba(113, 119, 98, 0.1);
-    --tone-muted: rgba(113, 119, 98, 0.15);
-    --tone-wash: rgba(113, 119, 98, 0.03);
-    --tone-bg: rgba(113, 119, 98, 0.01);
-    --tone-border: rgba(113, 119, 98, 0.2);
-    --tone-border-strong: rgba(113, 119, 98, 0.35);
+    --tone-subtle: rgba(113, 119, 98, 6%);
+    --tone-soft: rgba(113, 119, 98, 10%);
+    --tone-muted: rgba(113, 119, 98, 15%);
+    --tone-wash: rgba(113, 119, 98, 3%);
+    --tone-bg: rgba(113, 119, 98, 1%);
+    --tone-border: rgba(113, 119, 98, 20%);
+    --tone-border-strong: rgba(113, 119, 98, 35%);
     --tone-solid: var(--ui-olive);
     --tone-tint: var(--ui-olive-tint);
     --tone-shade: var(--ui-olive-shade);
@@ -439,7 +442,7 @@
     --tone-text: #5f6651;
     --tone-text-hover: #4d5440;
     --tone-fg: #ffffff;
-    --tone-ring: rgba(113, 119, 98, 0.4);
+    --tone-ring: rgba(113, 119, 98, 40%);
     --tone-link: #5f6651;
     --tone-link-hover: #4d5440;
     --tone-link-visited: #3d4530;
@@ -539,13 +542,13 @@
 
   /* --- Indigo --- */
   .j-theme-indigo {
-    --tone-subtle: rgba(99, 102, 241, 0.06);
-    --tone-soft: rgba(99, 102, 241, 0.1);
-    --tone-muted: rgba(99, 102, 241, 0.15);
-    --tone-wash: rgba(99, 102, 241, 0.03);
-    --tone-bg: rgba(99, 102, 241, 0.01);
-    --tone-border: rgba(99, 102, 241, 0.2);
-    --tone-border-strong: rgba(99, 102, 241, 0.35);
+    --tone-subtle: rgba(99, 102, 241, 6%);
+    --tone-soft: rgba(99, 102, 241, 10%);
+    --tone-muted: rgba(99, 102, 241, 15%);
+    --tone-wash: rgba(99, 102, 241, 3%);
+    --tone-bg: rgba(99, 102, 241, 0.56%);
+    --tone-border: rgba(99, 102, 241, 20%);
+    --tone-border-strong: rgba(99, 102, 241, 35%);
     --tone-solid: var(--ui-indigo);
     --tone-tint: var(--ui-indigo-tint);
     --tone-shade: var(--ui-indigo-shade);
@@ -554,7 +557,7 @@
     --tone-text: #4f46e5;
     --tone-text-hover: #4338ca;
     --tone-fg: #ffffff;
-    --tone-ring: rgba(99, 102, 241, 0.4);
+    --tone-ring: rgba(99, 102, 241, 40%);
     --tone-link: #4f46e5;
     --tone-link-hover: #4338ca;
     --tone-link-visited: #3730a3;
@@ -749,300 +752,300 @@
   ============================================ */
 
   .dark.j-theme-gray {
-    --tone-subtle: rgba(255, 255, 255, 0.06);
-    --tone-soft: rgba(255, 255, 255, 0.1);
-    --tone-muted: rgba(255, 255, 255, 0.15);
-    --tone-wash: rgba(255, 255, 255, 0.03);
-    --tone-bg: rgba(255, 255, 255, 0.01);
-    --tone-border: rgba(255, 255, 255, 0.2);
-    --tone-border-strong: rgba(255, 255, 255, 0.35);
+    --tone-subtle: rgba(255, 255, 255, 6%);
+    --tone-soft: rgba(255, 255, 255, 10%);
+    --tone-muted: rgba(255, 255, 255, 15%);
+    --tone-wash: rgba(255, 255, 255, 3%);
+    --tone-bg: rgba(255, 255, 255, 0.56%);
+    --tone-border: rgba(255, 255, 255, 20%);
+    --tone-border-strong: rgba(255, 255, 255, 35%);
     /* --tone-solid: #e5e7eb; */
     --tone-solid-hover: #d1d5db;
     --tone-solid-active: #9ca3af;
     --tone-text: #e5e7eb;
     --tone-text-hover: #d1d5db;
     --tone-fg: #111827;
-    --tone-ring: rgba(229, 231, 235, 0.3);
+    --tone-ring: rgba(229, 231, 235, 30%);
     --tone-link: #e5e7eb;
     --tone-link-hover: #d1d5db;
     --tone-link-visited: #9ca3af;
   }
 
   .dark.j-theme-olive {
-    --tone-subtle: rgba(180, 188, 162, 0.1);
-    --tone-soft: rgba(180, 188, 162, 0.15);
-    --tone-muted: rgba(180, 188, 162, 0.2);
-    --tone-wash: rgba(180, 188, 162, 0.05);
-    --tone-bg: rgba(180, 188, 162, 0.01);
-    --tone-border: rgba(180, 188, 162, 0.2);
-    --tone-border-strong: rgba(180, 188, 162, 0.35);
+    --tone-subtle: rgba(180, 188, 162, 10%);
+    --tone-soft: rgba(180, 188, 162, 15%);
+    --tone-muted: rgba(180, 188, 162, 20%);
+    --tone-wash: rgba(180, 188, 162, 5%);
+    --tone-bg: rgba(180, 188, 162, 0.56%);
+    --tone-border: rgba(180, 188, 162, 20%);
+    --tone-border-strong: rgba(180, 188, 162, 35%);
     /* --tone-solid: #b4bc9e; */
     --tone-solid-hover: #c8cfb5;
     --tone-solid-active: #dce2cc;
     --tone-text: #c8cfb5;
     --tone-text-hover: #dce2cc;
     --tone-fg: #1a1d16;
-    --tone-ring: rgba(180, 188, 162, 0.4);
+    --tone-ring: rgba(180, 188, 162, 40%);
     --tone-link: #c8cfb5;
     --tone-link-hover: #dce2cc;
     --tone-link-visited: #a8b092;
   }
 
   .dark.j-theme-tomato {
-    --tone-subtle: rgba(248, 113, 113, 0.1);
-    --tone-soft: rgba(248, 113, 113, 0.15);
-    --tone-muted: rgba(248, 113, 113, 0.2);
-    --tone-wash: rgba(248, 113, 113, 0.05);
-    --tone-bg: rgba(248, 113, 113, 0.01);
-    --tone-border: rgba(248, 113, 113, 0.2);
-    --tone-border-strong: rgba(248, 113, 113, 0.35);
+    --tone-subtle: rgba(248, 113, 113, 10%);
+    --tone-soft: rgba(248, 113, 113, 15%);
+    --tone-muted: rgba(248, 113, 113, 20%);
+    --tone-wash: rgba(248, 113, 113, 5%);
+    --tone-bg: rgba(248, 113, 113, 0.56%);
+    --tone-border: rgba(248, 113, 113, 20%);
+    --tone-border-strong: rgba(248, 113, 113, 35%);
     /* --tone-solid: #f87171; */
     --tone-solid-hover: #fca5a5;
     --tone-solid-active: #fecaca;
     --tone-text: #fca5a5;
     --tone-text-hover: #fecaca;
     --tone-fg: #7f1d1d;
-    --tone-ring: rgba(248, 113, 113, 0.4);
+    --tone-ring: rgba(248, 113, 113, 40%);
     --tone-link: #fca5a5;
     --tone-link-hover: #fecaca;
     --tone-link-visited: #f87171;
   }
 
   .dark.j-theme-ruby {
-    --tone-subtle: rgba(251, 113, 133, 0.1);
-    --tone-soft: rgba(251, 113, 133, 0.15);
-    --tone-muted: rgba(251, 113, 133, 0.2);
-    --tone-wash: rgba(251, 113, 133, 0.05);
-    --tone-bg: rgba(251, 113, 133, 0.01);
-    --tone-border: rgba(251, 113, 133, 0.2);
-    --tone-border-strong: rgba(251, 113, 133, 0.35);
+    --tone-subtle: rgba(251, 113, 133, 10%);
+    --tone-soft: rgba(251, 113, 133, 15%);
+    --tone-muted: rgba(251, 113, 133, 20%);
+    --tone-wash: rgba(251, 113, 133, 5%);
+    --tone-bg: rgba(251, 113, 133, 0.56%);
+    --tone-border: rgba(251, 113, 133, 20%);
+    --tone-border-strong: rgba(251, 113, 133, 35%);
     /* --tone-solid: #fb7185; */
     --tone-solid-hover: #fda4af;
     --tone-solid-active: #fecdd3;
     --tone-text: #fda4af;
     --tone-text-hover: #fecdd3;
     --tone-fg: #881337;
-    --tone-ring: rgba(251, 113, 133, 0.4);
+    --tone-ring: rgba(251, 113, 133, 40%);
     --tone-link: #fda4af;
     --tone-link-hover: #fecdd3;
     --tone-link-visited: #fb7185;
   }
 
   .dark.j-theme-pink {
-    --tone-subtle: rgba(244, 114, 182, 0.1);
-    --tone-soft: rgba(244, 114, 182, 0.15);
-    --tone-muted: rgba(244, 114, 182, 0.2);
-    --tone-wash: rgba(244, 114, 182, 0.05);
-    --tone-bg: rgba(244, 114, 182, 0.01);
-    --tone-border: rgba(244, 114, 182, 0.2);
-    --tone-border-strong: rgba(244, 114, 182, 0.35);
+    --tone-subtle: rgba(244, 114, 182, 10%);
+    --tone-soft: rgba(244, 114, 182, 15%);
+    --tone-muted: rgba(244, 114, 182, 20%);
+    --tone-wash: rgba(244, 114, 182, 5%);
+    --tone-bg: rgba(244, 114, 182, 0.56%);
+    --tone-border: rgba(244, 114, 182, 20%);
+    --tone-border-strong: rgba(244, 114, 182, 35%);
     /* --tone-solid: #f472b6; */
     --tone-solid-hover: #f9a8d4;
     --tone-solid-active: #fbcfe8;
     --tone-text: #f9a8d4;
     --tone-text-hover: #fbcfe8;
     --tone-fg: #831843;
-    --tone-ring: rgba(244, 114, 182, 0.4);
+    --tone-ring: rgba(244, 114, 182, 40%);
     --tone-link: #f9a8d4;
     --tone-link-hover: #fbcfe8;
     --tone-link-visited: #f472b6;
   }
 
   .dark.j-theme-violet {
-    --tone-subtle: rgba(167, 139, 250, 0.1);
-    --tone-soft: rgba(167, 139, 250, 0.15);
-    --tone-muted: rgba(167, 139, 250, 0.2);
-    --tone-wash: rgba(167, 139, 250, 0.05);
-    --tone-bg: rgba(167, 139, 250, 0.01);
-    --tone-border: rgba(167, 139, 250, 0.2);
-    --tone-border-strong: rgba(167, 139, 250, 0.35);
+    --tone-subtle: rgba(167, 139, 250, 10%);
+    --tone-soft: rgba(167, 139, 250, 15%);
+    --tone-muted: rgba(167, 139, 250, 20%);
+    --tone-wash: rgba(167, 139, 250, 5%);
+    --tone-bg: rgba(167, 139, 250, 0.56%);
+    --tone-border: rgba(167, 139, 250, 20%);
+    --tone-border-strong: rgba(167, 139, 250, 35%);
     /* --tone-solid: #a78bfa; */
     --tone-solid-hover: #c4b5fd;
     --tone-solid-active: #ddd6fe;
     --tone-text: #c4b5fd;
     --tone-text-hover: #ddd6fe;
     --tone-fg: #2e1065;
-    --tone-ring: rgba(167, 139, 250, 0.4);
+    --tone-ring: rgba(167, 139, 250, 40%);
     --tone-link: #c4b5fd;
     --tone-link-hover: #ddd6fe;
     --tone-link-visited: #a78bfa;
   }
 
   .dark.j-theme-indigo {
-    --tone-subtle: rgba(129, 140, 248, 0.1);
-    --tone-soft: rgba(129, 140, 248, 0.15);
-    --tone-muted: rgba(129, 140, 248, 0.2);
-    --tone-wash: rgba(129, 140, 248, 0.05);
-    --tone-bg: rgba(129, 140, 248, 0.01);
-    --tone-border: rgba(129, 140, 248, 0.2);
-    --tone-border-strong: rgba(129, 140, 248, 0.35);
+    --tone-subtle: rgba(129, 140, 248, 10%);
+    --tone-soft: rgba(129, 140, 248, 15%);
+    --tone-muted: rgba(129, 140, 248, 20%);
+    --tone-wash: rgba(129, 140, 248, 5%);
+    --tone-bg: rgba(129, 140, 248, 0.56%);
+    --tone-border: rgba(129, 140, 248, 20%);
+    --tone-border-strong: rgba(129, 140, 248, 35%);
     /* --tone-solid: #818cf8; */
     --tone-solid-hover: #a5b4fc;
     --tone-solid-active: #c7d2fe;
     --tone-text: #a5b4fc;
     --tone-text-hover: #c7d2fe;
     --tone-fg: #1e1b4b;
-    --tone-ring: rgba(129, 140, 248, 0.4);
+    --tone-ring: rgba(129, 140, 248, 40%);
     --tone-link: #a5b4fc;
     --tone-link-hover: #c7d2fe;
     --tone-link-visited: #818cf8;
   }
 
   .dark.j-theme-blue {
-    --tone-subtle: rgba(96, 165, 250, 0.1);
-    --tone-soft: rgba(96, 165, 250, 0.15);
-    --tone-muted: rgba(96, 165, 250, 0.2);
-    --tone-wash: rgba(96, 165, 250, 0.05);
-    --tone-bg: rgba(96, 165, 250, 0.01);
-    --tone-border: rgba(96, 165, 250, 0.2);
-    --tone-border-strong: rgba(96, 165, 250, 0.35);
+    --tone-subtle: rgba(96, 165, 250, 10%);
+    --tone-soft: rgba(96, 165, 250, 15%);
+    --tone-muted: rgba(96, 165, 250, 20%);
+    --tone-wash: rgba(96, 165, 250, 5%);
+    --tone-bg: rgba(96, 165, 250, 0.56%);
+    --tone-border: rgba(96, 165, 250, 20%);
+    --tone-border-strong: rgba(96, 165, 250, 35%);
     /* --tone-solid: #60a5fa; */
     --tone-solid-hover: #93bbfd;
     --tone-solid-active: #bfdbfe;
     --tone-text: #93bbfd;
     --tone-text-hover: #bfdbfe;
     --tone-fg: #1e3a5f;
-    --tone-ring: rgba(96, 165, 250, 0.4);
+    --tone-ring: rgba(96, 165, 250, 40%);
     --tone-link: #93bbfd;
     --tone-link-hover: #bfdbfe;
     --tone-link-visited: #60a5fa;
   }
 
   .dark.j-theme-teal {
-    --tone-subtle: rgba(45, 212, 191, 0.1);
-    --tone-soft: rgba(45, 212, 191, 0.15);
-    --tone-muted: rgba(45, 212, 191, 0.2);
-    --tone-wash: rgba(45, 212, 191, 0.05);
-    --tone-bg: rgba(45, 212, 191, 0.01);
-    --tone-border: rgba(45, 212, 191, 0.2);
-    --tone-border-strong: rgba(45, 212, 191, 0.35);
+    --tone-subtle: rgba(45, 212, 191, 10%);
+    --tone-soft: rgba(45, 212, 191, 15%);
+    --tone-muted: rgba(45, 212, 191, 20%);
+    --tone-wash: rgba(45, 212, 191, 5%);
+    --tone-bg: rgba(45, 212, 191, 0.56%);
+    --tone-border: rgba(45, 212, 191, 20%);
+    --tone-border-strong: rgba(45, 212, 191, 35%);
     /* --tone-solid: #2dd4bf; */
     --tone-solid-hover: #5eead4;
     --tone-solid-active: #99f6e4;
     --tone-text: #5eead4;
     --tone-text-hover: #99f6e4;
     --tone-fg: #134e4a;
-    --tone-ring: rgba(45, 212, 191, 0.4);
+    --tone-ring: rgba(45, 212, 191, 40%);
     --tone-link: #5eead4;
     --tone-link-hover: #99f6e4;
     --tone-link-visited: #2dd4bf;
   }
 
   .dark.j-theme-grass {
-    --tone-subtle: rgba(74, 222, 128, 0.1);
-    --tone-soft: rgba(74, 222, 128, 0.15);
-    --tone-muted: rgba(74, 222, 128, 0.2);
-    --tone-wash: rgba(74, 222, 128, 0.05);
-    --tone-bg: rgba(74, 222, 128, 0.01);
-    --tone-border: rgba(74, 222, 128, 0.2);
-    --tone-border-strong: rgba(74, 222, 128, 0.35);
+    --tone-subtle: rgba(74, 222, 128, 10%);
+    --tone-soft: rgba(74, 222, 128, 15%);
+    --tone-muted: rgba(74, 222, 128, 20%);
+    --tone-wash: rgba(74, 222, 128, 5%);
+    --tone-bg: rgba(74, 222, 128, 0.56%);
+    --tone-border: rgba(74, 222, 128, 20%);
+    --tone-border-strong: rgba(74, 222, 128, 35%);
     /* --tone-solid: #4ade80; */
     --tone-solid-hover: #86efac;
     --tone-solid-active: #bbf7d0;
     --tone-text: #86efac;
     --tone-text-hover: #bbf7d0;
     --tone-fg: #14532d;
-    --tone-ring: rgba(74, 222, 128, 0.4);
+    --tone-ring: rgba(74, 222, 128, 40%);
     --tone-link: #86efac;
     --tone-link-hover: #bbf7d0;
     --tone-link-visited: #4ade80;
   }
 
   .dark.j-theme-mint {
-    --tone-subtle: rgba(34, 211, 238, 0.1);
-    --tone-soft: rgba(34, 211, 238, 0.15);
-    --tone-muted: rgba(34, 211, 238, 0.2);
-    --tone-wash: rgba(34, 211, 238, 0.05);
-    --tone-bg: rgba(34, 211, 238, 0.01);
-    --tone-border: rgba(34, 211, 238, 0.2);
-    --tone-border-strong: rgba(34, 211, 238, 0.35);
+    --tone-subtle: rgba(34, 211, 238, 10%);
+    --tone-soft: rgba(34, 211, 238, 15%);
+    --tone-muted: rgba(34, 211, 238, 20%);
+    --tone-wash: rgba(34, 211, 238, 5%);
+    --tone-bg: rgba(34, 211, 238, 0.56%);
+    --tone-border: rgba(34, 211, 238, 20%);
+    --tone-border-strong: rgba(34, 211, 238, 35%);
     /* --tone-solid: #22d3ee; */
     --tone-solid-hover: #67e8f9;
     --tone-solid-active: #a5f3fc;
     --tone-text: #67e8f9;
     --tone-text-hover: #a5f3fc;
     --tone-fg: #164e63;
-    --tone-ring: rgba(34, 211, 238, 0.4);
+    --tone-ring: rgba(34, 211, 238, 40%);
     --tone-link: #67e8f9;
     --tone-link-hover: #a5f3fc;
     --tone-link-visited: #22d3ee;
   }
 
   .dark.j-theme-lime {
-    --tone-subtle: rgba(163, 230, 53, 0.1);
-    --tone-soft: rgba(163, 230, 53, 0.15);
-    --tone-muted: rgba(163, 230, 53, 0.2);
-    --tone-wash: rgba(163, 230, 53, 0.05);
-    --tone-bg: rgba(163, 230, 53, 0.01);
-    --tone-border: rgba(163, 230, 53, 0.2);
-    --tone-border-strong: rgba(163, 230, 53, 0.35);
+    --tone-subtle: rgba(163, 230, 53, 10%);
+    --tone-soft: rgba(163, 230, 53, 15%);
+    --tone-muted: rgba(163, 230, 53, 20%);
+    --tone-wash: rgba(163, 230, 53, 5%);
+    --tone-bg: rgba(163, 230, 53, 0.56%);
+    --tone-border: rgba(163, 230, 53, 20%);
+    --tone-border-strong: rgba(163, 230, 53, 35%);
     /* --tone-solid: #a3e635; */
     --tone-solid-hover: #bef264;
     --tone-solid-active: #d9f99d;
     --tone-text: #bef264;
     --tone-text-hover: #d9f99d;
     --tone-fg: #365314;
-    --tone-ring: rgba(163, 230, 53, 0.4);
+    --tone-ring: rgba(163, 230, 53, 40%);
     --tone-link: #bef264;
     --tone-link-hover: #d9f99d;
     --tone-link-visited: #a3e635;
   }
 
   .dark.j-theme-yellow {
-    --tone-subtle: rgba(250, 204, 21, 0.1);
-    --tone-soft: rgba(250, 204, 21, 0.15);
-    --tone-muted: rgba(250, 204, 21, 0.2);
-    --tone-wash: rgba(250, 204, 21, 0.05);
-    --tone-bg: rgba(250, 204, 21, 0.01);
-    --tone-border: rgba(250, 204, 21, 0.2);
-    --tone-border-strong: rgba(250, 204, 21, 0.35);
+    --tone-subtle: rgba(250, 204, 21, 10%);
+    --tone-soft: rgba(250, 204, 21, 15%);
+    --tone-muted: rgba(250, 204, 21, 20%);
+    --tone-wash: rgba(250, 204, 21, 5%);
+    --tone-bg: rgba(250, 204, 21, 0.56%);
+    --tone-border: rgba(250, 204, 21, 20%);
+    --tone-border-strong: rgba(250, 204, 21, 35%);
     /* --tone-solid: #facc15; */
     --tone-solid-hover: #fde047;
     --tone-solid-active: #fef08a;
     --tone-text: #fde047;
     --tone-text-hover: #fef08a;
     --tone-fg: #713f12;
-    --tone-ring: rgba(250, 204, 21, 0.4);
+    --tone-ring: rgba(250, 204, 21, 40%);
     --tone-link: #fde047;
     --tone-link-hover: #fef08a;
     --tone-link-visited: #facc15;
   }
 
   .dark.j-theme-orange {
-    --tone-subtle: rgba(251, 146, 60, 0.1);
-    --tone-soft: rgba(251, 146, 60, 0.15);
-    --tone-muted: rgba(251, 146, 60, 0.2);
-    --tone-wash: rgba(251, 146, 60, 0.05);
-    --tone-bg: rgba(251, 146, 60, 0.01);
-    --tone-border: rgba(251, 146, 60, 0.2);
-    --tone-border-strong: rgba(251, 146, 60, 0.35);
+    --tone-subtle: rgba(251, 146, 60, 10%);
+    --tone-soft: rgba(251, 146, 60, 15%);
+    --tone-muted: rgba(251, 146, 60, 20%);
+    --tone-wash: rgba(251, 146, 60, 5%);
+    --tone-bg: rgba(251, 146, 60, 0.56%);
+    --tone-border: rgba(251, 146, 60, 20%);
+    --tone-border-strong: rgba(251, 146, 60, 35%);
     /* --tone-solid: #fb923c; */
     --tone-solid-hover: #fdba74;
     --tone-solid-active: #fed7aa;
     --tone-text: #fdba74;
     --tone-text-hover: #fed7aa;
     --tone-fg: #7c2d12;
-    --tone-ring: rgba(251, 146, 60, 0.4);
+    --tone-ring: rgba(251, 146, 60, 40%);
     --tone-link: #fdba74;
     --tone-link-hover: #fed7aa;
     --tone-link-visited: #fb923c;
   }
 
   .dark.j-theme-gold {
-    --tone-subtle: rgba(217, 119, 6, 0.1);
-    --tone-soft: rgba(217, 119, 6, 0.15);
-    --tone-muted: rgba(217, 119, 6, 0.2);
-    --tone-wash: rgba(217, 119, 6, 0.05);
-    --tone-bg: rgba(217, 119, 6, 0.01);
-    --tone-border: rgba(217, 119, 6, 0.2);
-    --tone-border-strong: rgba(217, 119, 6, 0.35);
+    --tone-subtle: rgba(217, 119, 6, 10%);
+    --tone-soft: rgba(217, 119, 6, 15%);
+    --tone-muted: rgba(217, 119, 6, 20%);
+    --tone-wash: rgba(217, 119, 6, 5%);
+    --tone-bg: rgba(217, 119, 6, 0.56%);
+    --tone-border: rgba(217, 119, 6, 20%);
+    --tone-border-strong: rgba(217, 119, 6, 35%);
     /* --tone-solid: #d97706; */
     --tone-solid-hover: #f59e0b;
     --tone-solid-active: #fbbf24;
     --tone-text: #f59e0b;
     --tone-text-hover: #fbbf24;
     --tone-fg: #78350f;
-    --tone-ring: rgba(217, 119, 6, 0.4);
+    --tone-ring: rgba(217, 119, 6, 40%);
     --tone-link: #f59e0b;
     --tone-link-hover: #fbbf24;
     --tone-link-visited: #d97706;
@@ -1053,20 +1056,13 @@
   ============================================ */
   :root,
   .j-radius-md {
-    /* 2px */
-    --radius-2xs: 0.125rem;
-    /* 4px */
-    --radius-xs: 0.25rem;
-    /* 6px */
-    --radius-sm: 0.375rem;
-    /* 8px */
-    --radius-md: 0.5rem;
-    /* 12px */
-    --radius-lg: 0.75rem;
-    /* 16px */
-    --radius-xl: 1rem;
-    /* 24px */
-    --radius-2xl: 1.5rem;
+    --radius-2xs: 2px;
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-2xl: 24px;
   }
 
   .j-radius-none {
@@ -1080,43 +1076,43 @@
   }
 
   .j-radius-sm {
-    --radius-2xs: 0.0625rem;
-    --radius-xs: 0.125rem;
-    --radius-sm: 0.25rem;
-    --radius-md: 0.375rem;
-    --radius-lg: 0.5rem;
-    --radius-xl: 0.75rem;
-    --radius-2xl: 1rem;
+    --radius-2xs: 1px;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-2xl: 16px;
   }
 
   .j-radius-lg {
-    --radius-2xs: 0.25rem;
-    --radius-xs: 0.375rem;
-    --radius-sm: 0.5rem;
-    --radius-md: 0.75rem;
-    --radius-lg: 1rem;
-    --radius-xl: 1.5rem;
-    --radius-2xl: 2rem;
+    --radius-2xs: 4px;
+    --radius-xs: 6px;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
   }
 
   .j-radius-xl {
-    --radius-2xs: 0.375rem;
-    --radius-xs: 0.5rem;
-    --radius-sm: 0.75rem;
-    --radius-md: 1rem;
-    --radius-lg: 1.5rem;
-    --radius-xl: 2rem;
-    --radius-2xl: 2.5rem;
+    --radius-2xs: 6px;
+    --radius-xs: 8px;
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 32px;
+    --radius-2xl: 40px;
   }
 
   .j-radius-round {
-    --radius-2xs: 0.75rem;
-    --radius-xs: 1rem;
-    --radius-sm: 1.25rem;
-    --radius-md: 1.5rem;
-    --radius-lg: 2rem;
-    --radius-xl: 2.5rem;
-    --radius-2xl: 3rem;
+    --radius-2xs: 12px;
+    --radius-xs: 16px;
+    --radius-sm: 20px;
+    --radius-md: 24px;
+    --radius-lg: 32px;
+    --radius-xl: 40px;
+    --radius-2xl: 48px;
   }
 
   /* ============================================
@@ -1186,79 +1182,79 @@
 
   :root,
   .j-font-sm {
-    --font-size-xs: 0.625rem;
-    --font-size-sm: 0.75rem;
-    --font-size-md: 0.875rem;
-    --font-size-lg: 1rem;
-    --font-size-xl: 1.125rem;
-    --font-size-2xl: 1.25rem;
+    --font-size-xs: 10px;
+    --font-size-sm: 12px;
+    --font-size-md: 14px;
+    --font-size-lg: 16px;
+    --font-size-xl: 18px;
+    --font-size-2xl: 20px;
 
-    --el-height-3xs: 1rem;
-    --el-height-2xs: 1.25rem;
-    --el-height-xs: 1.5rem;
-    --el-height-sm: 1.75rem;
-    --el-height-md: 2rem;
-    --el-height-lg: 2.25rem;
-    --el-height-xl: 2.5rem;
-    --el-height-2xl: 2.75rem;
-    --el-height-3xl: 3rem;
+    --el-height-3xs: 16px;
+    --el-height-2xs: 20px;
+    --el-height-xs: 24px;
+    --el-height-sm: 28px;
+    --el-height-md: 32px;
+    --el-height-lg: 36px;
+    --el-height-xl: 40px;
+    --el-height-2xl: 44px;
+    --el-height-3xl: 48px;
   }
 
   .j-font-md {
-    --font-size-xs: 0.75rem;
-    --font-size-sm: 0.875rem;
-    --font-size-md: 1rem;
-    --font-size-lg: 1.125rem;
-    --font-size-xl: 1.25rem;
-    --font-size-2xl: 1.5rem;
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 20px;
+    --font-size-2xl: 24px;
 
-    --el-height-3xs: 1.25rem;
-    --el-height-2xs: 1.5rem;
-    --el-height-xs: 1.75rem;
-    --el-height-sm: 2rem;
-    --el-height-md: 2.25rem;
-    --el-height-lg: 2.5rem;
-    --el-height-xl: 2.75rem;
-    --el-height-2xl: 3rem;
-    --el-height-3xl: 3.25rem;
+    --el-height-3xs: 20px;
+    --el-height-2xs: 24px;
+    --el-height-xs: 28px;
+    --el-height-sm: 32px;
+    --el-height-md: 36px;
+    --el-height-lg: 40px;
+    --el-height-xl: 44px;
+    --el-height-2xl: 48px;
+    --el-height-3xl: 52px;
   }
 
   .mobile,
   .mobile.j-font-sm {
-    --font-size-xs: 0.75rem;
-    --font-size-sm: 0.875rem;
-    --font-size-md: 1rem;
-    --font-size-lg: 1.125rem;
-    --font-size-xl: 1.25rem;
-    --font-size-2xl: 1.5rem;
+    --font-size-xs: 12px;
+    --font-size-sm: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 18px;
+    --font-size-xl: 20px;
+    --font-size-2xl: 24px;
 
-    --el-height-3xs: 1.5rem;
-    --el-height-2xs: 1.75rem;
-    --el-height-xs: 2rem;
-    --el-height-sm: 2.25rem;
-    --el-height-md: 2.5rem;
-    --el-height-lg: 2.75rem;
-    --el-height-xl: 3rem;
-    --el-height-2xl: 3.25rem;
-    --el-height-3xl: 3.5rem;
+    --el-height-3xs: 24px;
+    --el-height-2xs: 28px;
+    --el-height-xs: 32px;
+    --el-height-sm: 36px;
+    --el-height-md: 40px;
+    --el-height-lg: 44px;
+    --el-height-xl: 48px;
+    --el-height-2xl: 52px;
+    --el-height-3xl: 56px;
   }
 
   .mobile.j-font-md {
-    --font-size-xs: 0.875rem;
-    --font-size-sm: 1rem;
-    --font-size-md: 1.125rem;
-    --font-size-lg: 1.25rem;
-    --font-size-xl: 1.5rem;
-    --font-size-2xl: 1.75rem;
+    --font-size-xs: 14px;
+    --font-size-sm: 16px;
+    --font-size-md: 18px;
+    --font-size-lg: 20px;
+    --font-size-xl: 24px;
+    --font-size-2xl: 28px;
 
-    --el-height-3xs: 1.75rem;
-    --el-height-2xs: 2rem;
-    --el-height-xs: 2.25rem;
-    --el-height-sm: 2.5rem;
-    --el-height-md: 2.75rem;
-    --el-height-lg: 3rem;
-    --el-height-xl: 3.25rem;
-    --el-height-2xl: 3.5rem;
-    --el-height-3xl: 3.75rem;
+    --el-height-3xs: 28px;
+    --el-height-2xs: 32px;
+    --el-height-xs: 36px;
+    --el-height-sm: 40px;
+    --el-height-md: 44px;
+    --el-height-lg: 48px;
+    --el-height-xl: 52px;
+    --el-height-2xl: 56px;
+    --el-height-3xl: 60px;
   }
 }

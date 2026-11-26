@@ -7,7 +7,7 @@
     border-top: none;
     border-bottom: none;
     min-height: calc(100vh - 51px);
-    padding: 1.5rem 1.5rem 4rem;
+    padding: 24px 24px 64px;
   }
 
   .ProseMirror {
@@ -21,8 +21,8 @@
   .j-editor {
     --editor-font-size: var(--font-size-lg);
     --editor-line-height: 1.75;
-    --editor-p-space: 1.25rem;
-    --editor-block-space: 1.75rem;
+    --editor-p-space: 20px;
+    --editor-block-space: 28px;
 
     --editor-heading-fg: var(--tone-heading);
     --editor-caption-fg: var(--tone-caption);
@@ -51,9 +51,9 @@
   }
 
   .j-radius-round .j-editor {
-    --radius-sm: 0.75rem;
-    --radius-md: 1rem;
-    --radius-lg: 1.5rem;
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
   }
 
   /* ============================================
@@ -104,23 +104,23 @@
     /* font-size: 2em; */
     font-size: 1.75em;
     letter-spacing: -0.02em;
-    /* margin-top: 2.5rem; */
-    margin-top: 3rem;
+    /* margin-top: 40px; */
+    margin-top: 48px;
   }
 
   .j-editor h3 {
     /* font-size: 1.25em; */
     font-size: 1.5em;
     letter-spacing: -0.01em;
-    /* margin-top: 2.25rem; */
-    margin-top: 2.5rem;
+    /* margin-top: 36px; */
+    margin-top: 40px;
   }
 
   .j-editor h4 {
     /* font-size: 1.125em; */
     font-size: 1.25em;
     letter-spacing: -0.01em;
-    margin-top: 2rem;
+    margin-top: 32px;
   }
 
   .j-editor h5 {
@@ -133,7 +133,7 @@
 
   .j-editor h5,
   .j-editor h6 {
-    margin-top: 1.75rem;
+    margin-top: 28px;
     line-height: 1.4;
   }
 
@@ -249,7 +249,7 @@
   ============================================ */
   .j-editor ul,
   .j-editor ol {
-    margin: 0 0 1rem;
+    margin: 0 0 16px;
     padding-left: 18px;
   }
 
@@ -307,7 +307,7 @@
 
   .j-editor dt {
     font-weight: 600;
-    margin: 1rem 0 10px;
+    margin: 16px 0 10px;
     color: var(--editor-heading-fg);
   }
 
@@ -316,7 +316,7 @@
   }
 
   .j-editor dd {
-    margin: 0 0 0.75rem;
+    margin: 0 0 12px;
     padding-left: 18px;
     color: var(--tone-body);
   }
@@ -333,7 +333,7 @@
   .j-editor ul[data-type='taskList'] li {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
   .j-editor ul[data-type='taskList'] li label,
@@ -360,8 +360,8 @@
     clear: none;
     cursor: pointer;
     display: inline-block;
-    width: 1rem;
-    height: 1rem;
+    width: 16px;
+    height: 16px;
     margin: 0;
     appearance: none;
     transition: all 0.2s ease;
@@ -385,7 +385,7 @@
   ============================================ */
   .j-editor blockquote {
     margin: var(--editor-block-space) 0;
-    padding: 0.75rem 1.25rem;
+    padding: 12px 20px;
     border-left: 3px solid var(--tone-border);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     background-color: var(--tone-wash);
@@ -442,7 +442,7 @@
 
   .j-editor pre {
     position: relative;
-    margin: 1rem 0;
+    margin: 16px 0;
     font-size: 0.875em;
     line-height: 1.6;
     tab-size: 2;
@@ -453,14 +453,14 @@
   }
 
   .j-radius-round .j-editor pre {
-    border-radius: 1.25rem;
+    border-radius: 20px;
   }
 
   pre .code-header {
     display: flex;
     align-items: center;
     gap: 40px;
-    padding: 0.5rem 1rem 0;
+    padding: 8px 16px 0;
     font-size: 12px;
     color: var(--ui-fg-soft);
   }
@@ -498,14 +498,14 @@
 
   .j-editor pre code[class*='language-'] {
     display: block;
-    padding: 1rem;
+    padding: 16px;
     overflow: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--ui-border) transparent;
   }
 
   pre .code-header + code[class*='language-'] {
-    padding: 0.5rem 1rem 0.75rem;
+    padding: 8px 16px 12px;
   }
 
   /* purposely ignored */
@@ -650,7 +650,7 @@
   }
 
   .j-editor figcaption {
-    margin-top: 0.5rem;
+    margin-top: 8px;
     font-size: var(--font-size-md);
     color: var(--editor-caption-fg);
     text-align: center;
@@ -818,7 +818,7 @@
     border-width: 1px;
     border-style: solid;
     border-color: var(--ui-border-subtle);
-    padding: 0.5rem 1rem;
+    padding: 8px 16px;
     text-align: left;
     vertical-align: top;
   }
@@ -842,7 +842,7 @@
   ============================================ */
 
   .mobile .j-editor h1 {
-    margin-bottom: 1.5rem;
+    margin-bottom: 24px;
   }
 
   .mobile .j-editor h2,
@@ -850,6 +850,6 @@
   .mobile .j-editor h4,
   .mobile .j-editor h5,
   .mobile .j-editor p {
-    --editor-block-space: 1.5rem;
+    --editor-block-space: 24px;
   }
 }
