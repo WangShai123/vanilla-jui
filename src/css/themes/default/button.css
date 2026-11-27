@@ -12,6 +12,7 @@
     border-radius: var(--btn-radius, var(--radius-md));
     box-shadow: var(--btn-box-shadow, var(--shadow-xs));
     outline: none;
+    overflow: hidden;
 
     position: relative;
     display: flex;
@@ -27,7 +28,7 @@
   }
 
   .j-btn svg {
-    width: var(--btn-font-size);
+    width: var(--btn-icon-size, var(--font-size-lg));
     fill: currentColor;
   }
 
@@ -38,21 +39,25 @@
 
   .j-btn.is-xs {
     --btn-font-size: var(--font-size-sm);
+    --btn-icon-size: var(--font-size-sm);
     --btn-padding: 0 8px;
   }
 
   .j-btn.is-sm {
     --btn-font-size: var(--font-size-sm);
+    --btn-icon-size: var(--font-size-md);
     --btn-padding: 0 8px;
   }
 
   .j-btn.is-lg {
     --btn-font-size: var(--font-size-lg);
+    --btn-icon-size: var(--font-size-xl);
     --btn-padding: 0 12px;
   }
 
   .j-btn.is-xl {
     --btn-font-size: var(--font-size-xl);
+    --btn-icon-size: var(--font-size-2xl);
     --btn-padding: 0 14px;
   }
 

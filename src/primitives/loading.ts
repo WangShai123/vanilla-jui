@@ -12,7 +12,9 @@ export function createLoading(
   xDirection: flexPosition = 'center',
   yDirection: flexPosition = 'center'
 ): HTMLDivElement {
-  const i = icon('loader', { width: 24 });
+  const i = icon('loader', {
+    style: 'width:var(--loading-size, calc(var(--el-height) - 8px));',
+  });
   requestAnimationFrame(() => {
     if (typeof i.animate !== 'function') return;
     i.animate(
@@ -34,9 +36,9 @@ export function createLoading(
       position: 'absolute',
       width: '100%',
       height: '100%',
-      color: 'var(--ui-fg)',
-      backgroundColor: 'var(--ui-bg)',
-      borderRadius: 'inherit',
+      color: 'var(--loading-fg,var(--tone-solid))',
+      backgroundColor: 'var(--loading-bg,var(--ui-bg))',
+      zIndex: 9999,
     },
     children: i,
   });

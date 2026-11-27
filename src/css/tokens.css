@@ -1188,6 +1188,7 @@
     --font-size-lg: 16px;
     --font-size-xl: 18px;
     --font-size-2xl: 20px;
+    --font-size-3xl: 24px;
 
     --el-height-3xs: 16px;
     --el-height-2xs: 20px;
@@ -1207,6 +1208,7 @@
     --font-size-lg: 18px;
     --font-size-xl: 20px;
     --font-size-2xl: 24px;
+    --font-size-3xl: 28px;
 
     --el-height-3xs: 20px;
     --el-height-2xs: 24px;
@@ -1227,6 +1229,7 @@
     --font-size-lg: 18px;
     --font-size-xl: 20px;
     --font-size-2xl: 24px;
+    --font-size-3xl: 28px;
 
     --el-height-3xs: 24px;
     --el-height-2xs: 28px;
@@ -1246,6 +1249,7 @@
     --font-size-lg: 20px;
     --font-size-xl: 24px;
     --font-size-2xl: 28px;
+    --font-size-3xl: 32px;
 
     --el-height-3xs: 28px;
     --el-height-2xs: 32px;

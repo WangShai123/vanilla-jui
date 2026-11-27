@@ -1036,8 +1036,4 @@
     justify-content: flex-end;
     align-items: flex-end;
   }
-
-  .loading-layout {
-    z-index: 9999;
-  }
 }
