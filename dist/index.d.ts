@@ -193,6 +193,7 @@ export declare function all<TElement extends Element = Element>(selector: string
  * @returns {Function} 停止观察的清理函数。
  */
 export declare function lazyRender(target: LazyRenderTarget, renderCallback: LazyRenderCallback, options?: LazyRenderOptions): CleanupFunction;
+export declare function delay<T = undefined>(ms?: number, value?: T): Promise<T | undefined>;
 /**
  * 绑定 DOM 事件并返回一次性解绑函数。
  *

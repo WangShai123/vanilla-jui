@@ -401,3 +401,10 @@ function observeAndRender(
     observer.disconnect();
   };
 }
+
+export function delay<T = undefined>(
+  ms: number = 500,
+  value?: T
+): Promise<T | undefined> {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+}
