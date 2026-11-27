@@ -33,6 +33,8 @@ export function createLoading(
       position: 'absolute',
       width: '100%',
       height: '100%',
+      color: 'var(--ui-fg)',
+      backgroundColor: 'var(--ui-bg)',
       // borderRadius: 'inherit',
       // backdropFilter: 'blur(4px)',
     },
