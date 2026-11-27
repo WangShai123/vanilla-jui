@@ -25,7 +25,7 @@ export function createLoading(
     );
   });
   return jsx('div', {
-    className: 'svg-loading',
+    className: 'loading-layout',
     'aria-live': 'polite',
     style: {
       display: 'flex',

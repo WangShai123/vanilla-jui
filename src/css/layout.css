@@ -1037,7 +1037,7 @@
     align-items: flex-end;
   }
 
-  .svg-loading + * {
-    z-index: 0;
+  .loading-layout {
+    z-index: 9999;
   }
 }
