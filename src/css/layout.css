@@ -1036,4 +1036,8 @@
     justify-content: flex-end;
     align-items: flex-end;
   }
+
+  .svg-loading + * {
+    z-index: 0;
+  }
 }

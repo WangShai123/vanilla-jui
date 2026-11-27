@@ -25,6 +25,7 @@ export function createLoading(
     );
   });
   return jsx('div', {
+    className: 'svg-loading',
     'aria-live': 'polite',
     style: {
       display: 'flex',
@@ -36,7 +37,6 @@ export function createLoading(
       color: 'var(--ui-fg)',
       backgroundColor: 'var(--ui-bg)',
       borderRadius: 'inherit',
-      // backdropFilter: 'blur(4px)',
     },
     children: i,
   });
