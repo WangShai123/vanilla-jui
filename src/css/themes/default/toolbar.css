@@ -44,6 +44,7 @@
   .editor-drop-color .color-panel {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
   }
 
   .editor-drop-color .color-panel button.color-btn {

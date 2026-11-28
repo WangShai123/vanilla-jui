@@ -21,8 +21,8 @@
   .j-editor {
     --editor-font-size: var(--font-size-lg);
     --editor-line-height: 1.75;
-    --editor-p-space: 20px;
-    --editor-block-space: 28px;
+    --editor-p-space: 16px;
+    --editor-block-space: 20px;
 
     --editor-heading-fg: var(--tone-heading);
     --editor-caption-fg: var(--tone-caption);
@@ -44,10 +44,14 @@
 
   .j-editor.is-lg {
     --editor-font-size: var(--font-size-xl);
+    --editor-p-space: 20px;
+    --editor-block-space: 24px;
   }
 
   .j-editor.is-xl {
     --editor-font-size: var(--font-size-2xl);
+    --editor-p-space: 24px;
+    --editor-block-space: 28px;
   }
 
   .j-radius-round .j-editor {
@@ -91,49 +95,34 @@
   }
 
   .j-editor h1 {
-    /* font-size: 2em; */
-    /* font-size: 2.5em; */
-    font-size: 2.25em;
+    font-size: 1.5em;
     letter-spacing: -0.02em;
     line-height: 1.25;
     margin: 0;
   }
 
   .j-editor h2 {
-    /* font-size: 1.5em; */
-    /* font-size: 2em; */
-    font-size: 1.75em;
+    font-size: 1.375em;
     letter-spacing: -0.02em;
-    /* margin-top: 40px; */
-    margin-top: 48px;
+    margin-top: 36px;
   }
 
   .j-editor h3 {
-    /* font-size: 1.25em; */
-    font-size: 1.5em;
-    letter-spacing: -0.01em;
-    /* margin-top: 36px; */
-    margin-top: 40px;
-  }
-
-  .j-editor h4 {
-    /* font-size: 1.125em; */
     font-size: 1.25em;
     letter-spacing: -0.01em;
     margin-top: 32px;
   }
 
-  .j-editor h5 {
+  .j-editor h4 {
     font-size: 1.125em;
-  }
-
-  .j-editor h6 {
-    font-size: 1em;
+    letter-spacing: -0.01em;
+    margin-top: 28px;
   }
 
   .j-editor h5,
   .j-editor h6 {
-    margin-top: 28px;
+    font-size: 1em;
+    margin-top: 24px;
     line-height: 1.4;
   }
 
@@ -797,7 +786,6 @@
     margin-bottom: 0;
   }
 
-  .j-editor table,
   .j-editor .block {
     margin: var(--editor-block-space) 0;
   }
@@ -811,6 +799,7 @@
     scrollbar-width: thin;
     scrollbar-color: var(--ui-border) transparent;
     display: block;
+    margin: var(--editor-block-space) 0;
   }
 
   .j-editor table td,
@@ -840,16 +829,4 @@
   /* ============================================
     Mobile
   ============================================ */
-
-  .mobile .j-editor h1 {
-    margin-bottom: 24px;
-  }
-
-  .mobile .j-editor h2,
-  .mobile .j-editor h3,
-  .mobile .j-editor h4,
-  .mobile .j-editor h5,
-  .mobile .j-editor p {
-    --editor-block-space: 24px;
-  }
 }

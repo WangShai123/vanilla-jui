@@ -19,7 +19,7 @@
   html {
     min-height: 100%;
     scrollbar-width: 1px;
-    scrollbar-color: var(--ui-gray) transparent;
+    scrollbar-color: #555 transparent;
   }
 
   body {
