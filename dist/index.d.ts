@@ -49,7 +49,7 @@ export declare function uuid(): string;
  * @returns 随机字符串
  * @throws {Error} 长度不在有效范围内时抛出错误
  */
-export declare function randomId(length?: number): string;
+export declare function domId(length?: number): string;
 /**
  * 查询参数值类型
  */

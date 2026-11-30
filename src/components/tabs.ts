@@ -21,7 +21,7 @@ import {
   type RenderableContent,
 } from '../utilities/dom.ts';
 import { createEventManager } from '../utilities/events.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { createElementRef, createKeyedElementRefs } from '../utilities/refs.ts';
 import { createScheduledTask } from '../core/scheduler.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
@@ -145,8 +145,8 @@ const TABS_PROPS_SCHEMA = {
     default: null,
     types: ['string', 'null'],
     normalize: (value: unknown) => {
-      if (typeof value === 'string') return value.trim() || randomId();
-      return value == null ? randomId() : value;
+      if (typeof value === 'string') return value.trim() || domId();
+      return value == null ? domId() : value;
     },
   },
   direction: {
@@ -189,7 +189,7 @@ function normalizeTabItem(
 ): TabItem {
   validateParam(String(index), item, TAB_CONFIG_RULE, namespace);
   const name = typeof item.name === 'string' ? item.name.trim() : '';
-  const resolvedName = name || randomId();
+  const resolvedName = name || domId();
   return { ...item, name: resolvedName };
 }
 

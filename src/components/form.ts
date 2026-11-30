@@ -19,7 +19,7 @@ import {
   joinClasses,
   type RenderableContent,
 } from '../utilities/dom.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { isPlainObject } from '../utilities/object.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
 import { validateParam } from '../utilities/types.ts';
@@ -227,8 +227,8 @@ const FORM_PROPS_SCHEMA = {
     types: ['string', 'null'],
     normalize: (value: unknown) => {
       if (typeof value === 'string')
-        return value.trim() ? value.trim() : randomId();
-      if (value == null) return randomId();
+        return value.trim() ? value.trim() : domId();
+      if (value == null) return domId();
       return value;
     },
   },
@@ -532,7 +532,7 @@ export function createForm(input: FormProps = {}): Form {
   const fieldKey = (field: FormField): string => {
     if (field.id) return `id:${field.id}`;
     if (field.name) return `name:${field.name}`;
-    if (!fieldKeys.has(field)) fieldKeys.set(field, randomId());
+    if (!fieldKeys.has(field)) fieldKeys.set(field, domId());
     return fieldKeys.get(field) as string;
   };
   const itemKey = (item: FormItem, index: number): string => {
@@ -975,6 +975,7 @@ export function createForm(input: FormProps = {}): Form {
         ),
       'data-action': 'submit',
       disabled: () => state.submitting,
+      'aria-busy': () => (state.submitting ? 'true' : 'false'),
       children: () => {
         const content = asRenderable(renderFormText(props.text.submit, form));
         return state.submitting ? [createLoading(), content] : content;

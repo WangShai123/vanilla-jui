@@ -14,7 +14,7 @@ import {
 } from '../core/component.ts';
 import { createLoading } from '../primitives/loading.ts';
 import { asRenderable, type RenderableContent } from '../utilities/dom.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { createEventManager } from '../utilities/events.ts';
 import { createMotionGroup, createTransition } from '../core/motion.ts';
 import { createPresence } from '../core/presence.ts';
@@ -136,9 +136,9 @@ const OFFCANVAS_PROPS_SCHEMA = {
     normalize: (value: unknown) => {
       if (typeof value === 'string') {
         const id = value.trim();
-        return id || randomId();
+        return id || domId();
       }
-      if (value == null) return randomId();
+      if (value == null) return domId();
       return value;
     },
   },

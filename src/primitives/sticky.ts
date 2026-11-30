@@ -1,5 +1,5 @@
 import { createDeepStore, flushSync } from 'vanilla-signal';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { type DOMReference, all, requireContainer } from '../utilities/dom.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
 
@@ -188,7 +188,7 @@ export function createSticky(props: StickyProps = {}): StickyInstance {
     if (element.id) return element.id;
     const cached = cache.keys.get(element);
     if (cached) return cached;
-    const key = `sticky-${randomId()}-${index}`;
+    const key = `sticky-${domId()}-${index}`;
     cache.keys.set(element, key);
     return key;
   };

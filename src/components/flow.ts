@@ -5,7 +5,7 @@ import {
   defineComponent,
 } from '../core/component.ts';
 import { asRenderable, type RenderableContent } from '../utilities/dom.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { isPlainObject } from '../utilities/object.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
 import { mergeShallowConfig } from '../utilities/merge.ts';
@@ -411,7 +411,7 @@ const FLOW_PROPS_SCHEMA = {
     default: null,
     types: ['string', 'null'],
     normalize: (value: unknown) =>
-      typeof value === 'string' ? value.trim() || randomId() : randomId(),
+      typeof value === 'string' ? value.trim() || domId() : domId(),
   },
   steps: { default: [], type: 'array', nonEmpty: true },
   initial: { default: null, types: ['string', 'number', 'null'] },

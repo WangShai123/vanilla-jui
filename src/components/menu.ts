@@ -17,7 +17,7 @@ import {
 import { icon } from '../primitives/icons.ts';
 import { joinClasses } from '../utilities/dom.ts';
 import { createEventManager } from '../utilities/events.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
 import { validateParam } from '../utilities/types.ts';
 
@@ -107,9 +107,9 @@ const MENU_PROPS_SCHEMA = {
     normalize: (value: unknown) => {
       if (typeof value === 'string') {
         const id = value.trim();
-        return id || randomId();
+        return id || domId();
       }
-      if (value == null) return randomId();
+      if (value == null) return domId();
       return value;
     },
   },
@@ -155,7 +155,7 @@ function normalizeItemClasses(classes: MenuItem['classes']): string[] {
 }
 
 function itemId(id: MenuItemId | undefined): string {
-  return `menu-item-${id ?? randomId()}`;
+  return `menu-item-${id ?? domId()}`;
 }
 
 function itemUrl(url: MenuItem['url']): string {
@@ -237,7 +237,7 @@ export function createMenu(input: MenuProps = {}): Menu {
 
   const itemKey = (item: MenuItem): string => {
     if (item.id != null) return String(item.id);
-    if (!generatedKeys.has(item)) generatedKeys.set(item, randomId());
+    if (!generatedKeys.has(item)) generatedKeys.set(item, domId());
     return generatedKeys.get(item) as string;
   };
   const isActive = (key: string): boolean => state.activeKeys.includes(key);

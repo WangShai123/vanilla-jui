@@ -404,6 +404,7 @@ export function createPagination(input: PaginationProps = {}): Pagination {
             : `Go to page ${page()}`,
         'aria-disabled': () =>
           isLocked() || isCurrentPage() ? 'true' : 'false',
+        'aria-busy': () => (isLocked() ? 'true' : 'false'),
         tabindex: () => (isLocked() || isCurrentPage() ? '-1' : null),
         disabled: () => isLocked() || isCurrentPage(),
         onClick: () => {

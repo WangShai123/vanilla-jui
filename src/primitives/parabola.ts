@@ -1,7 +1,7 @@
 import { insert, jsx } from 'vanilla-signal';
 
 import { type DOMReference, resolveElement } from '../utilities/dom.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { timer } from '../utilities/timer.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
 
@@ -273,7 +273,7 @@ export function createParabola(input: ParabolaProps = {}): ParabolaInstance {
     frames.set(ball, requestAnimationFrame(step));
   };
   const startDelay = (callback: () => void, onCancel: () => void): void => {
-    const key = `parabola-show-${randomId()}`;
+    const key = `parabola-show-${domId()}`;
     delays.set(key, onCancel);
     timer.start(key, props.showDelay, () => {
       delays.delete(key);

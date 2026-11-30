@@ -21,7 +21,7 @@ import {
   type RenderableContent,
 } from '../utilities/dom.ts';
 import { createEventManager } from '../utilities/events.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { createScheduledTask } from '../core/scheduler.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
 import { validateParam } from '../utilities/types.ts';
@@ -322,7 +322,7 @@ export function createSwiper(input: SwiperProps = {}): Swiper {
   let clickPrevented = false;
 
   const itemKey = (item: SwiperDataItem): string => {
-    if (!itemKeys.has(item)) itemKeys.set(item, randomId());
+    if (!itemKeys.has(item)) itemKeys.set(item, domId());
     return itemKeys.get(item) as string;
   };
   const readItemEntries = (
@@ -921,7 +921,7 @@ export function createSwiper(input: SwiperProps = {}): Swiper {
               }),
       }) as HTMLElement;
       const root = jsx('div', {
-        id: props.id || randomId(),
+        id: props.id || domId(),
         className: props.className.root,
         'data-swiper': 'root',
         'data-status': () => (state.loading ? 'loading' : 'loaded'),

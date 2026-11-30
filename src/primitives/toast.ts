@@ -12,7 +12,7 @@ import { icon } from '../primitives/icons.ts';
 import { createLoading } from '../primitives/loading.ts';
 import { joinClasses, q } from '../utilities/dom.ts';
 import { listen } from '../utilities/events.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { mergeShallowConfig } from '../utilities/merge.ts';
 import { timer } from '../utilities/timer.ts';
 import { validateParam } from '../utilities/types.ts';
@@ -314,7 +314,7 @@ function hide(toast: HTMLElement | null | undefined): void {
   if (toast.getAttribute('data-mount') === 'false') return;
   disposers.get(toast)?.();
   disposers.delete(toast);
-  const id = toast.dataset.toast || randomId();
+  const id = toast.dataset.toast || domId();
   cancelToastTimers(id);
   toast.removeAttribute('aria-live');
   toast.setAttribute('data-mount', 'false');
@@ -347,7 +347,7 @@ function createToast(
     options.className ?? {}
   ) as ToastClassNames;
   return createRoot((dispose) => {
-    const id = randomId();
+    const id = domId();
     const iconElement = jsx('span', {
       className: names.icon,
       'data-toast-icon': id,
@@ -501,7 +501,7 @@ function lite(
     animations.get(previous)?.cancel();
     removeToastElement(previous);
   }
-  const id = randomId();
+  const id = domId();
   const element = jsx('div', {
     className: names.lite,
     'data-toast': id,
@@ -532,7 +532,7 @@ function confirm(message = '', props: ConfirmToastOptions = {}): HTMLElement {
     classNames,
     props.className ?? {}
   ) as ToastClassNames;
-  const id = randomId();
+  const id = domId();
   const element = jsx('div', {
     className: joinClasses(names.confirm, theme ? names[theme] : ''),
     'data-toast': id,
@@ -551,12 +551,12 @@ function confirm(message = '', props: ConfirmToastOptions = {}): HTMLElement {
         : null,
       jsx('div', {
         className: names.buttons,
-        'data-toast-buttons': id,
+        'data-toast-btns': id,
         children: [
           jsx('button', {
             className: joinClasses(names.button, names.closeBtn),
             children: closeText,
-            'data-toast-button': 'close',
+            'data-toast-action': 'close',
             'aria-label': closeText,
             onClick: async () => {
               await props.onClose?.();
@@ -566,7 +566,7 @@ function confirm(message = '', props: ConfirmToastOptions = {}): HTMLElement {
           jsx('button', {
             className: joinClasses(names.button, names.confirmBtn),
             children: confirmText,
-            'data-toast-button': 'confirm',
+            'data-toast-action': 'confirm',
             'aria-label': confirmText,
             onClick: async () => {
               await props.onConfirm?.();
@@ -582,7 +582,7 @@ function confirm(message = '', props: ConfirmToastOptions = {}): HTMLElement {
     () => insert(getOrCreateContainer(names), element),
     'polite',
     () => {
-      q<HTMLButtonElement>('[data-toast-button="confirm"]', element)?.focus();
+      q<HTMLButtonElement>('[data-toast-action="confirm"]', element)?.focus();
     }
   );
   setSingletonToast('confirm', element, once);

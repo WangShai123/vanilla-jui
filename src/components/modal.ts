@@ -21,7 +21,7 @@ import {
   q,
   type RenderableContent,
 } from '../utilities/dom.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import { createMotionGroup, createTransition } from '../core/motion.ts';
 import { createPresence } from '../core/presence.ts';
 import {
@@ -227,9 +227,9 @@ const MODAL_PROPS_SCHEMA = {
     normalize: (value: unknown) => {
       if (typeof value === 'string') {
         const id = value.trim();
-        return id || randomId();
+        return id || domId();
       }
-      if (value == null) return randomId();
+      if (value == null) return domId();
       return value;
     },
   },
@@ -703,10 +703,12 @@ export function createModal(input: ModalProps = {}): Modal {
         'data-modal-dialog': props.id,
         ...(props.style ? { style: props.style } : {}),
         'data-mount': () => (motionVisible() ? 'true' : 'false'),
+        'aria-busy': () => (state.loading ? 'true' : 'false'),
         children: [
           props.header
             ? jsx('div', {
                 className: props.className.header,
+                'data-modal-header': '',
                 children: () =>
                   state.loading
                     ? null
@@ -743,6 +745,7 @@ export function createModal(input: ModalProps = {}): Modal {
           props.footer
             ? jsx('div', {
                 className: props.className.footer,
+                'data-modal-footer': '',
                 children: () =>
                   state.loading
                     ? null

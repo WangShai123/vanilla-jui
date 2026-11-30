@@ -29,6 +29,7 @@ export function createLoading(
   return jsx('div', {
     className: 'loading-layout',
     'aria-live': 'polite',
+    'aria-busy': 'true',
     style: {
       display: 'flex',
       justifyContent: xDirection,

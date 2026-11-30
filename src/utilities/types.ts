@@ -312,30 +312,3 @@ export function validateParam<TInput extends LooseRecord = LooseRecord>(
 
   return value;
 }
-
-/**
- * 判断是否为普通可构造函数（排除箭头函数和类）。
- * @param fn - 需要判断的值
- * @returns 如果是普通函数则返回 true，否则返回 false
- * @deprecated 未使用过，暂时注释掉。待需要使用时，再重新恢复。
- */
-// export const isFunction = (fn: unknown): fn is (...args: never[]) => unknown => {
-//   return (
-//     typeof fn === "function" &&
-//     Object.hasOwn(fn, "prototype") &&
-//     fn.prototype !== null &&
-//     typeof fn.prototype === "object" &&
-//     Object.hasOwn(fn.prototype, "constructor") &&
-//     fn.prototype.constructor === fn
-//   );
-// };
-
-/**
- * 判断是否为类（使用 class 语法定义）。
- * @param fn - 需要判断的值
- * @returns 如果是类则返回 true，否则返回 false
- * @deprecated 未使用过，暂时注释掉。待需要使用时，再重新恢复。
- */
-// export const isClass = (fn: unknown): fn is abstract new (...args: never[]) => unknown => {
-//   return typeof fn === "function" && /^class\s/.test(Function.prototype.toString.call(fn));
-// };

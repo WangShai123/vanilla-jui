@@ -20,7 +20,7 @@ import {
   joinClasses,
   type RenderableContent,
 } from '../utilities/dom.ts';
-import { randomId } from '../utilities/id.ts';
+import { domId } from '../utilities/id.ts';
 import {
   type CollapseMotionController,
   createCollapseTransition,
@@ -129,7 +129,7 @@ const DEFAULT_CLASS_NAMES: AccordionClassNames = {
   root: 'j-accordion',
   header: 'accordion-header',
   title: 'header-title',
-  arrow: 'header-arrow j-btn is-ghost is-icon',
+  arrow: 'header-arrow j-btn is-ghost is-icon is-sm',
   panel: 'accordion-panel',
   content: 'panel-body',
 };
@@ -168,9 +168,9 @@ const ACCORDION_PROPS_SCHEMA = {
     normalize: (value: unknown) => {
       if (typeof value === 'string') {
         const id = value.trim();
-        return id || randomId();
+        return id || domId();
       }
-      if (value == null) return randomId();
+      if (value == null) return domId();
       return value;
     },
   },
@@ -225,7 +225,7 @@ function normalizeAccordionItem(
   const name = typeof source.name === 'string' ? source.name.trim() : '';
   return {
     ...source,
-    name: name || randomId(),
+    name: name || domId(),
   };
 }
 
@@ -326,7 +326,7 @@ export function createAccordion(props: AccordionProps): AccordionInstance {
   const itemName = (item: AccordionItem): string => {
     const explicit = typeof item.name === 'string' ? item.name.trim() : '';
     if (explicit) return explicit;
-    if (!generatedNames.has(item)) generatedNames.set(item, randomId());
+    if (!generatedNames.has(item)) generatedNames.set(item, domId());
     return generatedNames.get(item) as string;
   };
   const current = (): AccordionCurrent => {
@@ -620,7 +620,7 @@ export function createAccordion(props: AccordionProps): AccordionInstance {
         children: [
           jsx('span', {
             className: resolvedProps.className.title,
-            'data-accordion-title': name,
+            'data-accordion-title': '',
             role: 'heading',
             children: () => {
               const item = itemAccessor();
@@ -631,7 +631,7 @@ export function createAccordion(props: AccordionProps): AccordionInstance {
             when: () => resolvedProps.direction !== 'horizontal',
             children: jsx('span', {
               className: resolvedProps.className.arrow,
-              'data-accordion-arrow': name,
+              'data-accordion-arrow': '',
               children: Show({
                 when: () => isActive(name),
                 children: icon('minus'),
@@ -654,7 +654,7 @@ export function createAccordion(props: AccordionProps): AccordionInstance {
         ref: bindPanel(name),
         children: jsx('div', {
           className: resolvedProps.className.content,
-          'data-accordion-content': name,
+          'data-accordion-body': '',
           children: () => asRenderable(content.render()),
         }),
       }),

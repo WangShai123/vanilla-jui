@@ -38,7 +38,7 @@ export function uuid(): string {
  * @returns 随机字符串
  * @throws {Error} 长度不在有效范围内时抛出错误
  */
-export function randomId(length: number = 8): string {
+export function domId(length: number = 8): string {
   if (!Number.isInteger(length) || length < 1 || length > 87381) {
     throw new Error('Length must be an integer between 1 and 87381');
   }

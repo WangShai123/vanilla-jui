@@ -3,10 +3,10 @@
  * - sad mode
  * - data-action
  * - shape status
- * - drag status
  * - readonly
  * - disabled
  * - hidden
+ * - cursor status
  * - flex direction
  * - element
  * - height size
@@ -31,16 +31,6 @@
     border-radius: 8px;
   }
 
-  /* drag status */
-  .dragging {
-    cursor: move;
-    cursor: grab;
-  }
-
-  .dragging:active {
-    cursor: grabbing;
-  }
-
   /* readonly */
   [readonly] {
     cursor: default;
@@ -57,6 +47,24 @@
   /* hidden */
   [hidden] {
     display: none;
+  }
+
+  /* cursor status */
+  .dragging {
+    cursor: move;
+    cursor: grab;
+  }
+
+  .dragging:active {
+    cursor: grabbing;
+  }
+
+  [aria-busy='true'] {
+    cursor: wait;
+  }
+
+  a[target='_blank'] {
+    cursor: alias;
   }
 
   /* flex direction */
