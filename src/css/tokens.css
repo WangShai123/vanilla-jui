@@ -67,10 +67,11 @@
     --ui-fg-soft: #9ca3af;
     --ui-fg-subtle: #d1d5db;
 
-    --ui-bg: hsl(240, 20%, 99.5%);
-    --ui-bg-subtle: hsl(240, 20%, 98%);
-    --ui-bg-soft: hsl(240, 20%, 96%);
-    --ui-bg-muted: hsl(240, 20%, 94%);
+    /* --ui-bg: hsl(240, 20%, 99.5%); */
+    --ui-bg: #fff;
+    --ui-bg-subtle: hsl(240, 20%, 98.5%);
+    --ui-bg-soft: hsl(240, 20%, 97.5%);
+    --ui-bg-muted: hsl(240, 20%, 96.5%);
 
     --ui-fg-disabled: #9ca3af;
     --ui-bg-disabled: rgba(0, 0, 0, 0.04);
@@ -235,10 +236,10 @@
     --ui-fg-soft: #94a3b8;
     --ui-fg-subtle: #64748b;
 
-    --ui-bg: hsl(240, 4%, 8%);
-    --ui-bg-subtle: hsl(240, 4%, 10%);
-    --ui-bg-soft: hsl(240, 4%, 12%);
-    --ui-bg-muted: hsl(240, 4%, 14%);
+    --ui-bg: hsl(210, 10%, 8%);
+    --ui-bg-subtle: hsl(210, 6%, 9%);
+    --ui-bg-soft: hsl(210, 6%, 10%);
+    --ui-bg-muted: hsl(210, 6%, 12%);
 
     --ui-fg-disabled: rgba(255, 255, 255, 0.4);
     --ui-bg-disabled: rgba(255, 255, 255, 0.04);

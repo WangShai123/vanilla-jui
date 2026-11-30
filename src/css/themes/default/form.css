@@ -447,13 +447,13 @@
   .input-group .j-btn {
     --btn-border-color: var(--ui-border);
     --btn-fg: var(--ui-fg-muted);
-    --btn-bg: var(--ui-bg-muted);
+    --btn-bg: var(--ui-bg-soft);
     --btn-padding: 0 8px;
     --btn-box-shadow: none;
   }
 
   .input-group .el-addon > .el-text {
-    background-color: var(--ui-bg-muted);
+    background-color: var(--ui-bg-soft);
     border: var(--border);
     border-radius: var(--radius-md);
   }
