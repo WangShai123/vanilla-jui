@@ -96,7 +96,7 @@ const DEFAULT_CLASS_NAMES: ToastClassNames = {
   lite: 'j-toast-lite',
   confirm: 'j-toast is-confirm',
   buttons: 'toast-btns',
-  button: 'j-btn is-sm',
+  button: 'j-btn',
   closeBtn: 'is-ghost',
   confirmBtn: 'is-reverse',
   info: 'is-info',

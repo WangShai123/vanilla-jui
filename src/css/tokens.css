@@ -236,10 +236,10 @@
     --ui-fg-soft: #94a3b8;
     --ui-fg-subtle: #64748b;
 
-    --ui-bg: hsl(210, 10%, 8%);
-    --ui-bg-subtle: hsl(210, 6%, 9%);
-    --ui-bg-soft: hsl(210, 6%, 10%);
-    --ui-bg-muted: hsl(210, 6%, 12%);
+    --ui-bg: hsl(250, 2%, 7.5%);
+    --ui-bg-subtle: hsl(240, 2%, 9%);
+    --ui-bg-soft: hsl(240, 2%, 10.5%);
+    --ui-bg-muted: hsl(240, 2%, 12%);
 
     --ui-fg-disabled: rgba(255, 255, 255, 0.4);
     --ui-bg-disabled: rgba(255, 255, 255, 0.04);

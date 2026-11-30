@@ -124,7 +124,7 @@
 
   .j-toast.is-confirm {
     gap: 8px;
-    min-width: 280px;
+    min-width: 300px;
     padding: 16px;
 
     display: flex;
@@ -135,7 +135,8 @@
 
   .j-toast .toast-btns {
     width: 100%;
-    gap: 4px;
+    gap: 8px;
+    margin-top: 8px;
 
     display: flex;
     justify-content: flex-end;

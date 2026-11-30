@@ -22,7 +22,7 @@
     white-space: nowrap;
     appearance: button;
     touch-action: manipulation;
-    transition-property: background-color, box-shadow, opacity, transform;
+    transition-property: box-shadow, opacity, transform;
     transition-duration: 0.15s;
     transition-timing-function: ease;
   }
