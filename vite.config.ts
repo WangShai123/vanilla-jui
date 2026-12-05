@@ -31,6 +31,14 @@ export default defineConfig({
       deps: {
         neverBundle: externalPackages,
       },
+      outputOptions: {
+        comments: { annotation: false },
+        globals: {
+          'vanilla-signal': 'vanillaSignal',
+          'vanilla-signal-i18n': 'vanillaSignalI18n',
+          'vanilla-create-storage': 'vanillaStorage',
+        },
+      },
       css: {
         minify: true,
         lightningcss: {
@@ -43,19 +51,12 @@ export default defineConfig({
           },
         },
       },
-      outputOptions: {
-        globals: {
-          'vanilla-signal': 'vanillaSignal',
-          'vanilla-signal-i18n': 'vanillaSignalI18n',
-          'vanilla-create-storage': 'vanillaStorage',
-        },
-      },
       outExtensions({ format }) {
         return {
           js: format === 'es' ? '.js' : '.js',
         };
       },
-      dts: true,
+      dts: { generator: 'tsrs' },
       exports: true,
       sourcemap: false,
     },

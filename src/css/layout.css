@@ -113,7 +113,8 @@
     }
 
     100% {
-      background-position: calc(var(--bg-grid-size-x)*-1) var(--bg-grid-size-y);
+      background-position: calc(var(--bg-grid-size-x) * -1)
+        var(--bg-grid-size-y);
     }
   }
 

@@ -804,7 +804,7 @@ export function createModal(input: ModalProps = {}): Modal {
             contentLoadId += 1;
           }
         });
-        void content;
+        content;
       });
       return root;
     },
