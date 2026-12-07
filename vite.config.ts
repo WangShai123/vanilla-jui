@@ -41,14 +41,12 @@ export default defineConfig({
       },
       css: {
         minify: true,
+        // baseline 2021
+        target: ['chrome96', 'edge96', 'firefox95', 'safari15.2'],
+        // baseline 2022
+        // target: ['chrome105', 'edge105', 'firefox104', 'safari15.6'],
         lightningcss: {
           sourceMap: false,
-          targets: {
-            chrome: 94,
-            firefox: 93,
-            safari: (15 << 16) | (4 << 8),
-            edge: 94,
-          },
         },
       },
       outExtensions({ format }) {

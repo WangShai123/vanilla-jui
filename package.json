@@ -1,6 +1,6 @@
 {
   "name": "vanilla-jui",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "private": false,
   "description": "A lightweight, reactive vanilla JS UI library.",
   "keywords": [
@@ -33,6 +33,10 @@
     "type": "git",
     "url": "git+https://github.com/WangShai123/vanilla-jui.git"
   },
+  "registry": {
+    "type": "git",
+    "url": "git+https://github.com/WangShai123/vanilla-jui.git"
+  },
   "files": [
     "dist",
     "src"
@@ -42,7 +46,7 @@
   "module": "./dist/index.js",
   "browser": "dist/index.umd.js",
   "types": "./dist/index.d.ts",
-  "unpkg": "dist/index.umd.js",
+  "unpkg": "./dist/index.umd.js",
   "exports": {
     ".": "./dist/index.js",
     "./package.json": "./package.json",
@@ -69,12 +73,5 @@
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
     "vite-plus": "catalog:"
-  },
-  "registry": {
-    "type": "git",
-    "url": "git+https://github.com/WangShai123/vanilla-jui.git"
-  },
-  "allowScripts": {
-    "fsevents@2.3.3": true
   }
 }
