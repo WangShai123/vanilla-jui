@@ -104,3 +104,50 @@ export function createEventManager(): IEventManager {
     },
   };
 }
+
+type DelegationEvent<K extends string | undefined> = K extends undefined
+  ? HTMLElementEventMap['click']
+  : K extends keyof HTMLElementEventMap
+    ? HTMLElementEventMap[K]
+    : Event;
+
+type DelegationHandlers<K extends string | undefined> = Record<
+  string,
+  (event: DelegationEvent<K>, element: Element) => void
+>;
+
+/**
+ * 将事件委托给根节点范围内最近的带动作属性的元素，并返回解绑函数。
+ * @param eventMap 动作属性值到处理函数的映射。
+ * @param Attribute 动作属性名，默认为 `data-action`。
+ * @param root 监听事件的根节点，默认为 `document.body`。
+ * @param eventType 要监听的事件类型，默认为 `click`。
+ */
+export function delegation<const EventArgs extends [eventType?: string] = []>(
+  eventMap: DelegationHandlers<EventArgs[0]>,
+  Attribute = 'data-action',
+  root: EventTarget = document.body,
+  ...[eventType = 'click']: EventArgs
+): () => void {
+  if (!Attribute) return () => {};
+  const selector = `[${CSS.escape(Attribute)}]`;
+
+  return listen(root, eventType, (event) => {
+    const { target } = event;
+    if (!target || !('nodeType' in target)) return;
+
+    const node = target as Node;
+    const start = node.nodeType === 1 ? (node as Element) : node.parentElement;
+    const element = start?.closest(selector);
+    if (!element) return;
+    if ('nodeType' in root && !(root as Node).contains(element)) return;
+
+    const action = element.getAttribute(Attribute);
+    if (!action || !Object.hasOwn(eventMap, action)) return;
+
+    const handler = eventMap[action];
+    if (typeof handler === 'function') {
+      handler(event as DelegationEvent<EventArgs[0]>, element);
+    }
+  });
+}
