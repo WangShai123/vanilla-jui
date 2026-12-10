@@ -438,26 +438,40 @@ export interface OwnedViewOptions {
  */
 export declare function createOwnedView<TElement extends Element>(factory: () => TElement, options?: OwnedViewOptions): OwnedView<TElement>;
 export type TransitionTarget = () => Element | null | undefined;
-export interface TransitionDefinition {
-  keyframes: Keyframe[] | PropertyIndexedKeyframes;
+export type AnimationKeyframes = Keyframe[] | PropertyIndexedKeyframes;
+export interface AnimationDefinition {
+  /** A resolver can read the current styles before an active animation is cancelled. */
+  keyframes: AnimationKeyframes | ((element: Element, interrupted: boolean) => AnimationKeyframes);
+  options?: KeyframeAnimationOptions;
+}
+export interface MotionOptions {
   options?: KeyframeAnimationOptions;
   respectReducedMotion?: boolean;
+}
+export interface TransitionDefinition extends MotionOptions {
+  enter?: AnimationDefinition;
+  leave?: AnimationDefinition;
+}
+export interface AnimationController {
+  play: (definition: AnimationDefinition, signal?: AbortSignal) => Promise<void>;
+  cancel: () => void;
 }
 export interface MotionController {
   enter: (signal?: AbortSignal) => Promise<void>;
   leave: (signal?: AbortSignal) => Promise<void>;
   cancel: () => void;
 }
-export interface CollapseTransitionDefinition {
+export interface CollapseTransitionDefinition extends MotionOptions {
   axis?: 'vertical' | 'horizontal';
-  options?: KeyframeAnimationOptions;
   fade?: boolean;
-  respectReducedMotion?: boolean;
+  enter?: KeyframeAnimationOptions;
+  leave?: KeyframeAnimationOptions;
 }
 export interface CollapseMotionController extends MotionController {
   setExpanded: (expanded: boolean) => void;
 }
 export declare function createMotionGroup(...motions: readonly MotionController[]): MotionController;
+export declare function createAnimation(target: TransitionTarget, config?: MotionOptions): AnimationController;
 export declare function createTransition(target: TransitionTarget, definition: TransitionDefinition): MotionController;
 export declare function createCollapseTransition(target: () => HTMLElement | null | undefined, definition?: CollapseTransitionDefinition): CollapseMotionController;
 export type PresencePhase = 'hidden' | 'entering' | 'visible' | 'leaving';
