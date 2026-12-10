@@ -50,15 +50,14 @@
   }
 
   .j-btn.is-lg {
-    --btn-font-size: var(--font-size-lg);
     --btn-icon-size: var(--font-size-xl);
     --btn-padding: 0 12px;
   }
 
   .j-btn.is-xl {
-    --btn-font-size: var(--font-size-xl);
+    --btn-font-size: var(--font-size-lg);
     --btn-icon-size: var(--font-size-2xl);
-    --btn-padding: 0 14px;
+    --btn-padding: 0 16px;
   }
 
   .j-btn.is-default {

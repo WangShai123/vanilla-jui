@@ -5,8 +5,8 @@
     border: var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
-    min-width: 304px;
-    max-width: 500px;
+    min-width: 320px;
+    max-width: 512px;
     max-height: 90lvh;
     max-height: 90dvh;
 

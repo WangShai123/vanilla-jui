@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 import {
+  createAnimation,
   createCollapseTransition,
   createMotionGroup,
   createTransition,
@@ -93,8 +94,15 @@ describe('createTransition', () => {
       value: animate,
     });
     const transition = createTransition(() => element, {
-      keyframes: [{ opacity: 0 }, { opacity: 1 }],
-      options: { duration: 300, easing: 'ease' },
+      options: { easing: 'ease', fill: 'both' },
+      enter: {
+        keyframes: [{ opacity: 0 }, { opacity: 1 }],
+        options: { duration: 300 },
+      },
+      leave: {
+        keyframes: { opacity: [1, 0], transform: ['none', 'scale(0.96)'] },
+        options: { duration: 150, easing: 'linear' },
+      },
     });
     const operation = new AbortController();
 
@@ -111,8 +119,8 @@ describe('createTransition', () => {
     expect(enterControl.cancel).toHaveBeenCalledOnce();
     expect(animate).toHaveBeenCalledTimes(2);
     expect(animate).toHaveBeenLastCalledWith(
-      [{ opacity: 1 }, { opacity: 0 }],
-      expect.objectContaining({ duration: 300, easing: 'ease' })
+      { opacity: [1, 0], transform: ['none', 'scale(0.96)'] },
+      { duration: 150, easing: 'linear', fill: 'both' }
     );
 
     leaveControl.resolve();
@@ -123,11 +131,42 @@ describe('createTransition', () => {
 
   it('completes immediately when Web Animations are unavailable', async () => {
     const transition = createTransition(() => document.createElement('div'), {
-      keyframes: [{ opacity: 0 }, { opacity: 1 }],
+      enter: { keyframes: { opacity: [0, 1] } },
     });
 
     await expect(transition.enter()).resolves.toBeUndefined();
     await expect(transition.leave()).resolves.toBeUndefined();
+  });
+});
+
+describe('createAnimation', () => {
+  it('finishes a stalled finite animation after its end time and safety buffer', async () => {
+    vi.useFakeTimers();
+    try {
+      const element = document.createElement('div');
+      const { animation } = controlledAnimation();
+      const finish = vi.fn();
+      animation.finish = finish;
+      Object.defineProperty(element, 'animate', {
+        value: vi.fn(() => animation),
+      });
+      const motion = createAnimation(() => element);
+      const completed = vi.fn();
+      const playing = motion
+        .play({ keyframes: { opacity: [0, 1] } })
+        .then(completed);
+
+      await vi.advanceTimersByTimeAsync(349);
+      expect(completed).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(1);
+      await playing;
+      expect(finish).toHaveBeenCalledOnce();
+      expect(completed).toHaveBeenCalledOnce();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -174,7 +213,8 @@ describe('createCollapseTransition', () => {
       value: animate,
     });
     const collapse = createCollapseTransition(() => element, {
-      options: { duration: 180, easing: 'linear' },
+      options: { easing: 'linear' },
+      enter: { duration: 180 },
     });
 
     collapse.setExpanded(false);

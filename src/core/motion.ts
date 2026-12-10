@@ -1,9 +1,31 @@
 export type TransitionTarget = () => Element | null | undefined;
 
-export interface TransitionDefinition {
-  keyframes: Keyframe[] | PropertyIndexedKeyframes;
+export type AnimationKeyframes = Keyframe[] | PropertyIndexedKeyframes;
+
+export interface AnimationDefinition {
+  /** A resolver can read the current styles before an active animation is cancelled. */
+  keyframes:
+    | AnimationKeyframes
+    | ((element: Element, interrupted: boolean) => AnimationKeyframes);
+  options?: KeyframeAnimationOptions;
+}
+
+export interface MotionOptions {
   options?: KeyframeAnimationOptions;
   respectReducedMotion?: boolean;
+}
+
+export interface TransitionDefinition extends MotionOptions {
+  enter?: AnimationDefinition;
+  leave?: AnimationDefinition;
+}
+
+export interface AnimationController {
+  play: (
+    definition: AnimationDefinition,
+    signal?: AbortSignal
+  ) => Promise<void>;
+  cancel: () => void;
 }
 
 export interface MotionController {
@@ -12,16 +34,18 @@ export interface MotionController {
   cancel: () => void;
 }
 
-export interface CollapseTransitionDefinition {
+export interface CollapseTransitionDefinition extends MotionOptions {
   axis?: 'vertical' | 'horizontal';
-  options?: KeyframeAnimationOptions;
   fade?: boolean;
-  respectReducedMotion?: boolean;
+  enter?: KeyframeAnimationOptions;
+  leave?: KeyframeAnimationOptions;
 }
 
 export interface CollapseMotionController extends MotionController {
   setExpanded: (expanded: boolean) => void;
 }
+
+const ANIMATION_FINISH_BUFFER_MS = 50;
 
 export function createMotionGroup(
   ...motions: readonly MotionController[]
@@ -43,90 +67,123 @@ function waitForAnimation(
   animation: Animation,
   signal?: AbortSignal
 ): Promise<void> {
-  const finished = animation.finished.then(
-    () => undefined,
-    () => undefined
-  );
-  if (!signal) return finished;
+  const endTime = animation.effect?.getComputedTiming().endTime;
+  const deadline =
+    typeof endTime === 'number'
+      ? Math.max(0, endTime) + ANIMATION_FINISH_BUFFER_MS
+      : Infinity;
   return new Promise((resolve) => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     const complete = (): void => {
-      signal.removeEventListener('abort', complete);
+      clearTimeout(timeout);
+      signal?.removeEventListener('abort', complete);
       resolve();
     };
-    if (signal.aborted) {
+    void animation.finished.then(complete, complete);
+    if (signal?.aborted) {
       complete();
       return;
     }
-    signal.addEventListener('abort', complete, { once: true });
-    void finished.then(complete);
+    signal?.addEventListener('abort', complete, { once: true });
+    // Allow the browser time to settle the finished promise after the last frame.
+    if (deadline <= 2_147_483_647) {
+      timeout = setTimeout(() => {
+        try {
+          animation.finish();
+        } catch {
+          // The timing or playback rate may have changed since playback began.
+        }
+        complete();
+      }, deadline);
+    }
   });
 }
 
 function resolvedOptions(
   element: Element,
-  definition: TransitionDefinition
+  timing: KeyframeAnimationOptions | undefined,
+  respectReducedMotion = true
 ): KeyframeAnimationOptions {
   const options: KeyframeAnimationOptions = {
     fill: 'both',
-    ...definition.options,
+    ...timing,
   };
   const view = element.ownerDocument.defaultView;
   if (
-    definition.respectReducedMotion !== false &&
+    respectReducedMotion &&
     view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   ) {
     options.duration = 0;
     options.delay = 0;
     options.endDelay = 0;
+    options.iterations = 1;
   }
   return options;
+}
+
+export function createAnimation(
+  target: TransitionTarget,
+  config: MotionOptions = {}
+): AnimationController {
+  let current: { element: Element; animation: Animation } | null = null;
+
+  const cancel = (): void => {
+    current?.animation.cancel();
+    current = null;
+  };
+
+  return {
+    async play(definition, signal) {
+      if (signal?.aborted) return;
+      const element = target();
+      if (!element || typeof element.animate !== 'function') {
+        cancel();
+        return;
+      }
+      const { keyframes, options } = definition;
+      const previous = current?.element === element ? current.animation : null;
+      const interrupted =
+        previous?.pending ||
+        previous?.playState === 'running' ||
+        previous?.playState === 'paused';
+      const frames =
+        typeof keyframes === 'function'
+          ? keyframes(element, interrupted)
+          : keyframes;
+      cancel();
+      const animation = element.animate(
+        frames,
+        resolvedOptions(
+          element,
+          { ...config.options, ...options },
+          config.respectReducedMotion
+        )
+      );
+      current = { element, animation };
+      await waitForAnimation(animation, signal);
+    },
+    cancel,
+  };
 }
 
 export function createTransition(
   target: TransitionTarget,
   definition: TransitionDefinition
 ): MotionController {
-  let animation: Animation | null = null;
-
-  const resolveElement = (): Element | null => {
-    const nextElement = target() || null;
-    if (!nextElement || typeof nextElement.animate !== 'function') return null;
-    return nextElement;
-  };
-
-  const keyframesFor = (
-    direction: 1 | -1
-  ): Keyframe[] | PropertyIndexedKeyframes => {
-    if (direction === 1 || !Array.isArray(definition.keyframes)) {
-      return definition.keyframes;
-    }
-    return definition.keyframes.slice().reverse();
-  };
-
+  const animation = createAnimation(target, definition);
   const play = async (
-    direction: 1 | -1,
+    phase: AnimationDefinition | undefined,
     signal?: AbortSignal
   ): Promise<void> => {
     if (signal?.aborted) return;
-    const currentElement = resolveElement();
-    if (!currentElement) return;
-    animation?.cancel();
-    animation = currentElement.animate(
-      keyframesFor(direction),
-      resolvedOptions(currentElement, definition)
-    );
-    const currentAnimation = animation;
-    await waitForAnimation(currentAnimation, signal);
-    if (signal?.aborted || animation !== currentAnimation) return;
+    if (phase) return animation.play(phase, signal);
+    animation.cancel();
   };
 
   return {
-    enter: (signal) => play(1, signal),
-    leave: (signal) => play(-1, signal),
-    cancel() {
-      animation?.cancel();
-      animation = null;
-    },
+    enter: (signal) => play(definition.enter, signal),
+    leave: (signal) => play(definition.leave, signal),
+    cancel: animation.cancel,
   };
 }
 
@@ -244,16 +301,17 @@ export function createCollapseTransition(
       return;
     }
 
-    const options = resolvedOptions(current, {
-      keyframes: [],
-      options: {
+    const options = resolvedOptions(
+      current,
+      {
         duration: 250,
         easing: 'ease',
         ...definition.options,
+        ...(expanded ? definition.enter : definition.leave),
         fill: 'both',
       },
-      respectReducedMotion: definition.respectReducedMotion,
-    });
+      definition.respectReducedMotion
+    );
     animation = current.animate(
       [
         {

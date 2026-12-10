@@ -13,7 +13,7 @@ import {
   type FunctionalComponent,
   defineComponent,
 } from '../core/component.ts';
-import { createTransition, type TransitionDefinition } from '../core/motion.ts';
+import { createAnimation } from '../core/motion.ts';
 import { createLoading } from '../primitives/loading.ts';
 import {
   asRenderable,
@@ -257,18 +257,13 @@ export function createTabs(input: TabsProps = {}): Tabs {
   let indicatorName: string | null = null;
   let resizeObserver: ResizeObserver | null = null;
   const observed = new Set<Element>();
-  const indicatorTransition: TransitionDefinition = {
-    keyframes: [],
+  const indicatorMotion = createAnimation(() => indicatorRef.current, {
     options: {
       duration: 240,
       easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
       fill: 'none',
     },
-  };
-  const indicatorMotion = createTransition(
-    () => indicatorRef.current,
-    indicatorTransition
-  );
+  });
 
   const getIndex = (value: TabsValue): number =>
     typeof value === 'number'
@@ -352,13 +347,14 @@ export function createTabs(input: TabsProps = {}): Tabs {
     });
     indicatorName = name;
     if (animate) {
-      indicatorTransition.keyframes = [
-        {
-          transform: `translate3d(${previous.left - origin.left + list.scrollLeft - list.clientLeft}px, ${previous.top - origin.top + list.scrollTop - list.clientTop}px, 0) scale(${previous.width / target.width}, ${previous.height / target.height})`,
-        },
-        { transform },
-      ];
-      void indicatorMotion.enter();
+      void indicatorMotion.play({
+        keyframes: [
+          {
+            transform: `translate3d(${previous.left - origin.left + list.scrollLeft - list.clientLeft}px, ${previous.top - origin.top + list.scrollTop - list.clientTop}px, 0) scale(${previous.width / target.width}, ${previous.height / target.height})`,
+          },
+          { transform },
+        ],
+      });
     }
   };
   const refreshTask = createScheduledTask(() => {

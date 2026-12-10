@@ -22,7 +22,11 @@ import {
   type RenderableContent,
 } from '../utilities/dom.ts';
 import { domId } from '../utilities/id.ts';
-import { createMotionGroup, createTransition } from '../core/motion.ts';
+import {
+  createMotionGroup,
+  createTransition,
+  type TransitionTarget,
+} from '../core/motion.ts';
 import { createPresence } from '../core/presence.ts';
 import {
   type ConfigRule,
@@ -297,6 +301,39 @@ export type Modal = FunctionalComponent<
   ModalActions
 >;
 
+function createModalTransition(
+  target: TransitionTarget,
+  hidden: Keyframe,
+  visible: Keyframe
+) {
+  const keyframes =
+    (from: Keyframe, to: Keyframe) =>
+    (element: Element, interrupted: boolean): Keyframe[] => {
+      if (!interrupted) return [from, to];
+      const style =
+        element.ownerDocument.defaultView?.getComputedStyle(element);
+      return [
+        {
+          opacity: style?.opacity || from.opacity,
+          ...(from.transform && {
+            transform: style?.transform || from.transform,
+          }),
+        },
+        to,
+      ];
+    };
+  return createTransition(target, {
+    enter: {
+      keyframes: keyframes(hidden, visible),
+      options: { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    },
+    leave: {
+      keyframes: keyframes(visible, hidden),
+      options: { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+    },
+  });
+}
+
 export function createModal(input: ModalProps = {}): Modal {
   const props = normalizeProps(input);
   const state = createDeepStore(createModalState(props)) as ModalState;
@@ -380,23 +417,12 @@ export function createModal(input: ModalProps = {}): Modal {
     if (target && document.contains(target)) target.focus();
   };
   const motion = createMotionGroup(
-    createTransition(() => modal.element, {
-      keyframes: [{ opacity: 0 }, { opacity: 1 }],
-      options: {
-        duration: 220,
-        easing: 'ease',
-      },
-    }),
-    createTransition(() => dialog, {
-      keyframes: [
-        { opacity: 0, transform: 'scale(0.96)' },
-        { opacity: 1, transform: 'scale(1)' },
-      ],
-      options: {
-        duration: 220,
-        easing: 'ease',
-      },
-    })
+    createModalTransition(() => modal.element, { opacity: 0 }, { opacity: 1 }),
+    createModalTransition(
+      () => dialog,
+      { opacity: 0, transform: 'translateY(8px) scale(0.98)' },
+      { opacity: 1, transform: 'translateY(0) scale(1)' }
+    )
   );
   const presence = createPresence({
     elements: () => [modal.element, dialog],
@@ -804,7 +830,6 @@ export function createModal(input: ModalProps = {}): Modal {
             contentLoadId += 1;
           }
         });
-        content;
       });
       return root;
     },

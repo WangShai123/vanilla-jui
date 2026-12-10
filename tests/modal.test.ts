@@ -169,29 +169,55 @@ describe('Modal', () => {
     expect(document.body.contains(modal.element)).toBe(false);
   });
 
-  it('keeps the dialog mounted until its leave transition finishes', async () => {
+  it('uses distinct enter and leave motion and awaits both leave animations', async () => {
     modal = createModal({ content: 'Animated content' }).build();
+    const root = modal.element;
     const panel = dialog(modal);
-    if (!panel) throw new Error('Expected modal dialog.');
+    if (!root || !panel) throw new Error('Expected modal dialog.');
     const rootMotion = pendingAnimation();
     const panelMotion = pendingAnimation();
-    Object.defineProperty(modal.element, 'animate', {
+    const animateRoot = vi.fn(() => rootMotion.animation);
+    const animatePanel = vi.fn(() => panelMotion.animation);
+    Object.defineProperty(root, 'animate', {
       configurable: true,
-      value: () => rootMotion.animation,
+      value: animateRoot,
     });
     Object.defineProperty(panel, 'animate', {
       configurable: true,
-      value: () => panelMotion.animation,
+      value: animatePanel,
     });
 
     modal.show();
+    const hidden = { opacity: 0, transform: 'translateY(8px) scale(0.98)' };
+    const shown = { opacity: 1, transform: 'translateY(0) scale(1)' };
+    const enter = expect.objectContaining({
+      duration: 200,
+      easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+    });
+    expect(animatePanel).toHaveBeenCalledWith([hidden, shown], enter);
+    expect(animateRoot).toHaveBeenCalledWith(
+      [{ opacity: 0 }, { opacity: 1 }],
+      enter
+    );
+
     modal.hide();
+    const leave = expect.objectContaining({
+      duration: 150,
+      easing: 'cubic-bezier(0.4, 0, 1, 1)',
+    });
+    expect(animatePanel).toHaveBeenLastCalledWith([shown, hidden], leave);
+    expect(animateRoot).toHaveBeenLastCalledWith(
+      [{ opacity: 1 }, { opacity: 0 }],
+      leave
+    );
 
     expect(panel?.getAttribute('data-mount')).toBe('false');
     expect(modal.element?.getAttribute('data-mount')).toBe('false');
     expect(document.body.contains(modal.element)).toBe(true);
 
     rootMotion.resolve();
+    await flushPresence();
+    expect(document.body.contains(root)).toBe(true);
     panelMotion.resolve();
     await flushPresence();
     expect(document.body.contains(modal.element)).toBe(false);
@@ -227,6 +253,45 @@ describe('Modal', () => {
     await flushPresence();
 
     expect(document.body.contains(modal.element)).toBe(false);
+  });
+
+  it('reopens from the rendered state and ignores the superseded leave', async () => {
+    const onHidden = vi.fn();
+    modal = createModal({ onHidden }).build();
+    const root = modal.element;
+    const panel = dialog(modal);
+    if (!root || !panel) throw new Error('Expected modal dialog.');
+    const enter = pendingAnimation();
+    const leave = pendingAnimation();
+    Object.defineProperty(leave.animation, 'playState', { value: 'running' });
+    const animatePanel = vi
+      .fn(() => enter.animation)
+      .mockReturnValueOnce(enter.animation)
+      .mockReturnValueOnce(leave.animation);
+    Object.defineProperty(panel, 'animate', { value: animatePanel });
+
+    modal.show();
+    enter.resolve();
+    await flushPresence();
+    modal.hide();
+    panel.style.opacity = '0.4';
+    panel.style.transform = 'translateY(4px) scale(0.99)';
+    modal.show();
+    leave.resolve();
+    await flushPresence();
+
+    expect(animatePanel).toHaveBeenLastCalledWith(
+      [
+        { opacity: '0.4', transform: panel.style.transform },
+        { opacity: 1, transform: 'translateY(0) scale(1)' },
+      ],
+      expect.objectContaining({ duration: 200 })
+    );
+    expect(modal.element).toBe(root);
+    expect(root.parentElement).toBe(document.body);
+    expect(onHidden).not.toHaveBeenCalled();
+    modal.destroy();
+    expect(root.isConnected).toBe(false);
   });
 
   it('handles confirm, cancel, Escape and background close by data actions', async () => {

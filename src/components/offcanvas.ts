@@ -257,18 +257,22 @@ export function createOffcanvas(input: OffcanvasProps = {}): Offcanvas {
     scrollLocked = false;
   };
 
+  const hiddenPanel = {
+    transform: OFFCANVAS_HIDDEN_TRANSFORM[props.direction],
+  };
+  const visiblePanel = { transform: 'translate(0, 0)' };
+  const motionOptions = { duration: 300, easing: 'ease' };
   const panelMotion = createTransition(() => offcanvas.element, {
-    keyframes: [
-      { transform: OFFCANVAS_HIDDEN_TRANSFORM[props.direction] },
-      { transform: 'translate(0, 0)' },
-    ],
-    options: { duration: 300, easing: 'ease' },
+    enter: { keyframes: [hiddenPanel, visiblePanel] },
+    leave: { keyframes: [visiblePanel, hiddenPanel] },
+    options: motionOptions,
   });
   const motion = createMotionGroup(
     ...(props.animate === 'slide' ? [panelMotion] : []),
     createTransition(() => overlayRef.current, {
-      keyframes: [{ opacity: 0 }, { opacity: 1 }],
-      options: { duration: 300, easing: 'ease' },
+      enter: { keyframes: { opacity: [0, 1] } },
+      leave: { keyframes: { opacity: [1, 0] } },
+      options: motionOptions,
     })
   );
 
