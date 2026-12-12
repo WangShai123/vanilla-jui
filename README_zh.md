@@ -28,20 +28,23 @@ import { createModal } from 'vanilla-jui';
 
 ### CDN
 
-UMD 全局变量 `jui`
+先加载三个 UMD 依赖，再加载 Vanilla JUI。组件通过全局变量 `jui` 暴露。
 
 ```html
-<script src="https://unpkg.com/vanilla-jui/dist/index.umd.js"></script>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/vanilla-jui@latest/dist/style.css"
+/>
+<script src="https://unpkg.com/vanilla-signal@latest/dist/index.umd.js"></script>
+<script src="https://unpkg.com/vanilla-signal-i18n@latest/dist/index.umd.js"></script>
+<script src="https://unpkg.com/vanilla-create-storage@latest/dist/index.umd.js"></script>
+<script src="https://unpkg.com/vanilla-jui@latest/dist/index.umd.js"></script>
 <script>
   const { createModal } = jui;
 </script>
 ```
 
-```html
-<script type="module">
-  import { createModal } from 'https://unpkg.com/vanilla-jui/dist/index.js';
-</script>
-```
+ESM 产物通过包名导入依赖，可交给打包工具解析，也可在浏览器中配置 import map。
 
 ## 文档与预览
 

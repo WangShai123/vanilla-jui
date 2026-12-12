@@ -1,145 +1,145 @@
-@layer components {
-  .j-toast-container {
-    top: 16px;
-    right: 16px;
-    gap: 8px;
+/* .j-toast-container {
+  position: fixed;
+  inset: 16px;
+  z-index: var(--z-toast, 9600);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+} */
 
-    position: fixed;
-    z-index: var(--z-toast);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    left: 50%;
-    transform: translateX(-50%);
-    pointer-events: none;
+body.admin-bar .j-toast-container {
+  top: 40px;
+}
+
+@media (max-width: 782px) {
+  body.admin-bar .j-toast-container {
+    top: 62px; /* 46px + 16px */
   }
+}
 
-  body:has(#wpadminbar) .j-toast-container {
-    top: 40px;
-  }
+.j-toast {
+  --toast-fg: var(--ui-fg);
+  --toast-bg: var(--ui-bg);
 
-  .j-toast {
-    --toast-fg: var(--ui-fg);
-    --toast-bg: var(--ui-bg);
+  padding: 16px;
+  box-shadow: var(--shadow-md);
+  background: var(--toast-bg);
+  border: var(--toast-border, var(--border-soft));
+  border-radius: var(--radius-md);
+  min-width: 240px;
+  max-width: 310px;
+  backdrop-filter: blur(4px);
 
-    padding: 16px;
-    box-shadow: var(--shadow-md);
-    background: var(--toast-bg);
-    border: var(--toast-border, var(--border-soft));
-    border-radius: var(--radius-md);
-    min-width: 240px;
-    max-width: 310px;
-    backdrop-filter: blur(4px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 0 1fr;
+  align-items: flex-start;
+  row-gap: 4px;
 
-    position: relative;
-    display: grid;
-    grid-template-columns: 0 1fr;
-    align-items: flex-start;
-    row-gap: 4px;
+  word-break: break-all;
+  cursor: pointer;
+  pointer-events: auto;
+}
 
-    word-break: break-all;
-    cursor: pointer;
-    pointer-events: auto;
-  }
+.j-toast:has(.el-icon) {
+  column-gap: 12px;
+  grid-template-columns: 16px 1fr;
+}
 
-  .j-toast:has(.el-icon) {
-    column-gap: 12px;
-    grid-template-columns: 16px 1fr;
-  }
+.j-toast .el-icon {
+  width: var(--font-size-lg);
+  height: var(--font-size-lg);
+  border-radius: 99px;
+  box-shadow: 0 0 0 3px var(--toast-icon-shadow, var(--ui-bg-soft));
+  background-color: var(--toast-icon-bg, var(--ui-bg-soft));
+  color: var(--toast-icon-fg);
 
-  .j-toast .el-icon {
-    width: var(--font-size-lg);
-    height: var(--font-size-lg);
-    border-radius: 99px;
-    box-shadow: 0 0 0 3px var(--toast-icon-shadow, var(--ui-bg-soft));
-    background-color: var(--toast-icon-bg, var(--ui-bg-soft));
-    color: var(--toast-icon-fg);
+  margin-top: 2px;
+  position: relative;
+}
 
-    margin-top: 2px;
-    position: relative;
-  }
+.j-toast .toast-title {
+  color: var(--toast-fg);
+  font-size: var(--font-size-md);
+  font-weight: 500;
 
-  .j-toast .toast-title {
-    color: var(--toast-fg);
-    font-size: var(--font-size-md);
-    font-weight: 500;
+  word-break: normal;
+  grid-column-start: 2;
+  margin: 0;
+}
 
-    word-break: normal;
-    grid-column-start: 2;
-    margin: 0;
-  }
+.j-toast .toast-description {
+  grid-column-start: 2;
+  color: var(--tone-caption);
+  font-size: var(--font-size-sm);
+}
 
-  .j-toast .toast-description {
-    grid-column-start: 2;
-    color: var(--tone-caption);
-    font-size: var(--font-size-sm);
-  }
+.j-toast.is-info {
+  --toast-fg: var(--state-info-text);
+  --toast-icon-shadow: var(--state-info-soft);
+  --toast-icon-fg: var(--state-info-text);
+  --toast-icon-bg: var(--state-info-soft);
+}
 
-  .j-toast.is-info {
-    --toast-fg: var(--state-info-text);
-    --toast-icon-shadow: var(--state-info-soft);
-    --toast-icon-fg: var(--state-info-text);
-    --toast-icon-bg: var(--state-info-soft);
-  }
+.j-toast.is-success {
+  --toast-fg: var(--state-success-text);
+  --toast-icon-shadow: var(--state-success-soft);
+  --toast-icon-fg: var(--state-success-text);
+  --toast-icon-bg: var(--state-success-soft);
+}
 
-  .j-toast.is-success {
-    --toast-fg: var(--state-success-text);
-    --toast-icon-shadow: var(--state-success-soft);
-    --toast-icon-fg: var(--state-success-text);
-    --toast-icon-bg: var(--state-success-soft);
-  }
+.j-toast.is-warning {
+  --toast-fg: var(--state-warning-text);
+  --toast-icon-shadow: var(--state-warning-soft);
+  --toast-icon-fg: var(--state-warning-text);
+  --toast-icon-bg: var(--state-warning-soft);
+}
 
-  .j-toast.is-warning {
-    --toast-fg: var(--state-warning-text);
-    --toast-icon-shadow: var(--state-warning-soft);
-    --toast-icon-fg: var(--state-warning-text);
-    --toast-icon-bg: var(--state-warning-soft);
-  }
+.j-toast.is-error {
+  --toast-fg: var(--state-error-text);
+  --toast-icon-shadow: var(--state-error-soft);
+  --toast-icon-fg: var(--state-error-text);
+  --toast-icon-bg: var(--state-error-soft);
+}
 
-  .j-toast.is-error {
-    --toast-fg: var(--state-error-text);
-    --toast-icon-shadow: var(--state-error-soft);
-    --toast-icon-fg: var(--state-error-text);
-    --toast-icon-bg: var(--state-error-soft);
-  }
+.j-toast-lite {
+  font-size: var(--font-size-md);
+  color: var(--ui-bg);
+  background: var(--ui-fg);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  max-width: 288px;
+  z-index: var(--z-toast);
 
-  .j-toast-lite {
-    font-size: var(--font-size-md);
-    color: var(--ui-bg);
-    background: var(--ui-fg);
-    border-radius: var(--radius-md);
-    padding: 8px 12px;
-    max-width: 288px;
-    z-index: var(--z-toast);
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: fit-content;
+  text-align: center;
 
-    position: fixed;
-    top: 40%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: fit-content;
-    text-align: center;
+  pointer-events: none;
+}
 
-    pointer-events: none;
-  }
+.j-toast.is-confirm {
+  gap: 8px;
+  min-width: 300px;
+  padding: 16px;
 
-  .j-toast.is-confirm {
-    gap: 8px;
-    min-width: 300px;
-    padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: default;
+}
 
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    cursor: default;
-  }
+.j-toast .toast-btns {
+  width: 100%;
+  gap: 8px;
+  margin-top: 8px;
 
-  .j-toast .toast-btns {
-    width: 100%;
-    gap: 8px;
-    margin-top: 8px;
-
-    display: flex;
-    justify-content: flex-end;
-    position: relative;
-  }
+  display: flex;
+  justify-content: flex-end;
+  position: relative;
 }

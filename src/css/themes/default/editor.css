@@ -1,832 +1,831 @@
-@layer components {
-  #j-editor-container {
-    max-width: 880px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--ui-border);
-    border-top: none;
-    border-bottom: none;
-    min-height: calc(100vh - 51px);
-    padding: 24px 24px 64px;
-  }
-
-  .ProseMirror {
-    outline: 0;
-  }
-
-  /* ============================================
-    Editor - 文章阅读/编辑器预览样式
-  ============================================ */
-
-  .j-editor {
-    --editor-font-size: var(--font-size-lg);
-    --editor-line-height: 1.75;
-    --editor-p-space: 16px;
-    --editor-block-space: 20px;
-
-    --editor-heading-fg: var(--tone-heading);
-    --editor-caption-fg: var(--tone-caption);
-    --editor-border-subtle: var(--ui-border-subtle);
-    --editor-bg-subtle: var(--ui-bg-subtle);
-
-    font-size: var(--editor-font-size);
-    line-height: 1.5;
-    letter-spacing: 0.01em;
-    word-spacing: 0.02em;
-    word-break: break-word;
-    outline: 0;
-    position: relative;
-  }
-
-  .j-editor.is-sm {
-    --editor-font-size: var(--font-size-md);
-  }
-
-  .j-editor.is-lg {
-    --editor-font-size: var(--font-size-xl);
-    --editor-p-space: 20px;
-    --editor-block-space: 24px;
-  }
-
-  .j-editor.is-xl {
-    --editor-font-size: var(--font-size-2xl);
-    --editor-p-space: 24px;
-    --editor-block-space: 28px;
-  }
-
-  .j-radius-round .j-editor {
-    --radius-sm: 12px;
-    --radius-md: 16px;
-    --radius-lg: 24px;
-  }
-
-  /* ============================================
-    Typography - 段落与标题
-  ============================================ */
-
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  li,
-  p {
-    overflow-wrap: break-word;
-  }
-
-  .j-editor h1,
-  .j-editor h2,
-  .j-editor h3,
-  .j-editor h4,
-  .j-editor h5,
-  .j-editor h6 {
-    outline: none;
-    position: relative;
-    font-weight: 600;
-    color: var(--editor-heading-fg);
-    margin-bottom: var(--editor-p-space);
-  }
-
-  .j-editor h2,
-  .j-editor h3,
-  .j-editor h4 {
-    line-height: 1.33333;
-  }
-
-  .j-editor h1 {
-    font-size: 1.5em;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-    margin: 0;
-  }
-
-  .j-editor h2 {
-    font-size: 1.375em;
-    letter-spacing: -0.02em;
-    margin-top: 36px;
-  }
-
-  .j-editor h3 {
-    font-size: 1.25em;
-    letter-spacing: -0.01em;
-    margin-top: 32px;
-  }
-
-  .j-editor h4 {
-    font-size: 1.125em;
-    letter-spacing: -0.01em;
-    margin-top: 28px;
-  }
-
-  .j-editor h5,
-  .j-editor h6 {
-    font-size: 1em;
-    margin-top: 24px;
-    line-height: 1.4;
-  }
-
-  .j-editor p {
-    line-height: var(--editor-line-height);
-    margin: var(--editor-p-space) 0;
-  }
-
-  .j-editor > div {
-    margin: var(--editor-block-space) 0;
-  }
-
-  /* ============================================
-    Inline Elements - 内联元素
-  ============================================ */
-  .j-editor strong,
-  .j-editor b {
-    font-weight: 600;
-    color: var(--editor-heading-fg);
-  }
-
-  .j-editor em,
-  .j-editor i {
-    font-style: italic;
-  }
-
-  .j-editor u {
-    text-decoration: underline;
-    text-decoration-thickness: 4px;
-    text-decoration-color: var(--ui-yellow);
-    text-underline-offset: 3px;
-  }
-
-  .j-editor s,
-  .j-editor del {
-    text-decoration: line-through;
-    color: var(--editor-caption-fg);
-  }
-
-  .j-editor mark {
-    background: var(--ui-highlight);
-    color: var(--ui-highlight-fg);
-    padding: 0.1em 0.3em;
-    border-radius: 0.2em;
-  }
-
-  .j-editor small {
-    font-size: 0.875em;
-    color: var(--editor-caption-fg);
-  }
-
-  .j-editor sub {
-    vertical-align: sub;
-    font-size: 0.75em;
-  }
-
-  .j-editor sup {
-    vertical-align: super;
-    font-size: 0.75em;
-  }
-
-  .j-editor abbr[title] {
-    text-decoration: underline dotted;
-    text-decoration-color: var(--tone-muted);
-    text-underline-offset: 0.2em;
-    cursor: help;
-  }
-
-  .j-editor time {
-    white-space: nowrap;
-    color: var(--editor-caption-fg);
-  }
-
-  .j-editor ruby {
-    font-size: 0.95em;
-  }
-
-  .j-editor rt {
-    font-size: 0.7em;
-    color: var(--editor-caption-fg);
-  }
-
-  /* ============================================
-    Links - 链接
-  ============================================ */
-  .j-editor a {
-    color: var(--tone-link);
-    text-decoration: none;
-
-    text-decoration-color: transparent;
-    text-underline-offset: 0.15em;
-    transition:
-      color 0.15s,
-      text-decoration-color 0.15s;
-  }
-
-  .j-editor a:hover {
-    color: var(--tone-link-hover);
-    text-decoration: underline;
-    text-decoration-color: var(--tone-link-hover);
-  }
-
-  .j-editor a:visited {
-    color: var(--tone-link-visited);
-  }
-
-  .j-editor a:active {
-    color: var(--tone-link-active);
-  }
-
-  /* ============================================
-    Lists - 列表
-  ============================================ */
-  .j-editor ul,
-  .j-editor ol {
-    margin: 0 0 16px;
-    padding-left: 18px;
-  }
-
-  .j-editor ul li,
-  .j-editor ol li {
-    margin-bottom: 8px;
-    padding-left: 2px;
-  }
-
-  .j-editor ul li:last-child,
-  .j-editor ol li:last-child {
-    margin-bottom: 0;
-  }
-
-  .j-editor ul {
-    list-style-type: disc;
-  }
-
-  .j-editor ol {
-    list-style-type: decimal;
-  }
-
-  .j-editor ul ul,
-  .j-editor ol ol,
-  .j-editor ol ul,
-  .j-editor ul ol {
-    margin: 10px 0 0;
-  }
-
-  .j-editor ul ul {
-    list-style-type: circle;
-  }
-
-  .j-editor ul ul ul {
-    list-style-type: square;
-  }
-
-  .j-editor ol ol {
-    list-style-type: lower-alpha;
-  }
-
-  .j-editor ol ol ol {
-    list-style-type: lower-roman;
-  }
-
-  .j-editor ul p,
-  .j-editor ol p {
-    margin: 0;
-  }
-
-  /* Definition List */
-  .j-editor dl {
-    margin: var(--editor-block-space) 0;
-  }
-
-  .j-editor dt {
-    font-weight: 600;
-    margin: 16px 0 10px;
-    color: var(--editor-heading-fg);
-  }
-
-  .j-editor dl dt:first-child {
-    margin-top: 0;
-  }
-
-  .j-editor dd {
-    margin: 0 0 12px;
-    padding-left: 18px;
-    color: var(--tone-body);
-  }
-
-  /* ============================================
-    Task List - 任务列表
-  ============================================ */
-  .j-editor ul[data-type='taskList'] {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  .j-editor ul[data-type='taskList'] li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .j-editor ul[data-type='taskList'] li label,
-  .j-editor ul[data-type='taskList'] li div {
-    display: flex;
-  }
-
-  .j-editor ul[data-type='taskList'] li > label {
-    flex: none;
-  }
-
-  .j-editor ul[data-type='taskList'] li div {
-    flex: auto;
-  }
-
-  .j-editor ul[data-type='taskList'] li div p {
-    line-height: 1.5;
-  }
-
-  .j-editor input[type='checkbox'] {
-    border: var(--border);
-    border-radius: var(--checkbox-radius, var(--radius-sm));
-    background: var(--ui-bg);
-    clear: none;
-    cursor: pointer;
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    appearance: none;
-    transition: all 0.2s ease;
-  }
-
-  .j-editor:not(:has(.j-checkbox)) input[type='checkbox']:checked {
-    border-color: transparent;
-    background-color: var(--tone-solid);
-    background-image: var(--svg-check);
-    background-position: center;
-  }
-
-  .j-editor ul[data-type='taskList'] li:has(input[type='checkbox']:checked) p {
-    text-decoration: line-through;
-    text-decoration-color: var(--ui-fg);
-    text-decoration-thickness: 2px;
-  }
-
-  /* ============================================
-    Blockquote - 引用
-  ============================================ */
-  .j-editor blockquote {
-    margin: var(--editor-block-space) 0;
-    padding: 12px 20px;
-    border-left: 3px solid var(--tone-border);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    background-color: var(--tone-wash);
-    color: var(--tone-subtitle);
-  }
-
-  .j-editor blockquote > * {
-    margin: 0;
-  }
-
-  .j-editor blockquote > * + * {
-    margin-top: 4px;
-  }
-
-  .j-editor cite {
-    display: block;
-    margin: 4px 0;
-    font-size: 0.875em;
-    color: var(--editor-caption-fg);
-  }
-
-  .j-editor cite::before {
-    content: '— ';
-  }
-
-  /* ============================================
-    Code - 代码
-  ============================================ */
-  code {
-    box-decoration-break: clone;
-  }
-
-  .j-editor code:not([class*='language-']),
-  .j-editor kbd {
-    font-family: Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-    font-size: 0.875em;
-    border: 1px solid var(--editor-border-subtle);
-    border-radius: var(--radius-sm);
-    word-break: break-word;
-    background: var(--ui-code);
-    color: var(--ui-code-fg);
-  }
-
-  .j-editor code:not([class*='language-']) {
-    padding: 2px 4px;
-  }
-
-  .j-editor kbd {
-    border-color: var(--editor-border-subtle);
-    border-bottom-width: 2px;
-    padding: 2px 6px;
-    color: var(--tone-body);
-  }
-
-  .j-editor pre {
-    position: relative;
-    margin: 16px 0;
-    font-size: 0.875em;
-    line-height: 1.6;
-    tab-size: 2;
-    color: var(--ui-fg);
-    background: var(--editor-bg-subtle);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--editor-border-subtle);
-  }
-
-  .j-radius-round .j-editor pre {
-    border-radius: 20px;
-  }
-
-  pre .code-header {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-    padding: 8px 16px 0;
-    font-size: 12px;
-    color: var(--ui-fg-soft);
-  }
-
-  pre .code-dots {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--state-success);
-    box-shadow:
-      14px 0 0 var(--state-warning),
-      28px 0 0 var(--state-error);
-  }
-
-  pre .code-language,
-  pre .code-header select {
-    font-size: 12px;
-    color: var(--ui-fg-soft);
-  }
-
-  pre .code-header select {
-    appearance: none;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-  }
-
-  pre .code-header select::-ms-expand {
-    display: none;
-  }
-
-  pre .code-header select:focus-visible {
-    outline: 0;
-  }
-
-  .j-editor pre code[class*='language-'] {
-    display: block;
-    padding: 16px;
-    overflow: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui-border) transparent;
-  }
-
-  pre .code-header + code[class*='language-'] {
-    padding: 8px 16px 12px;
-  }
-
-  /* purposely ignored */
-  .hljs-char.escape_,
-  .hljs-link,
-  .hljs-params,
-  .hljs-property,
-  .hljs-punctuation,
-  .hljs-tag {
-    color: var(--ui-gray);
-  }
-
-  /* prettylights-syntax-entity */
-  .hljs-title,
-  .hljs-title.class_,
-  .hljs-title.class_.inherited__,
-  .hljs-title.function_ {
-    color: var(--ui-violet);
-  }
-
-  /* prettylights-syntax-constant */
-  .hljs-attr,
-  .hljs-attribute,
-  .hljs-literal,
-  .hljs-meta,
-  .hljs-number,
-  .hljs-operator,
-  .hljs-variable,
-  .hljs-selector-attr,
-  .hljs-selector-class,
-  .hljs-selector-id {
-    color: var(--ui-teal);
-  }
-
-  /* prettylights-syntax-keyword */
-  .hljs-doctag,
-  .hljs-keyword,
-  .hljs-meta .hljs-keyword,
-  .hljs-template-tag,
-  .hljs-template-variable,
-  .hljs-type,
-  .hljs-variable.language_ {
-    color: var(--ui-tomato);
-  }
-
-  /* prettylights-syntax-string */
-  .hljs-regexp,
-  .hljs-string,
-  .hljs-meta .hljs-string {
-    color: var(--ui-pink);
-  }
-
-  /* prettylights-syntax-variable */
-  .hljs-built_in,
-  .hljs-symbol {
-    color: var(--ui-orange);
-  }
-
-  /* prettylights-syntax-comment */
-  .hljs-comment,
-  .hljs-code,
-  .hljs-formula {
-    color: var(--ui-fg-soft);
-  }
-
-  .language-markdown .hljs-code {
-    color: inherit;
-  }
-
-  /* .dark .hljs-comment,
-      .dark .hljs-code,
-      .dark .hljs-formula {
-        color: var(--ui-gray-shade);
-      } */
-
-  /* prettylights-syntax-entity-tag */
-  .hljs-name,
-  .hljs-quote,
-  .hljs-selector-tag,
-  .hljs-selector-pseudo {
-    color: var(--ui-indigo);
-  }
-
-  /* prettylights-syntax-storage-modifier-import */
-  .hljs-subst {
-    color: var(--ui-fg);
-  }
-
-  /* prettylights-syntax-markup-heading */
-  .hljs-section {
-    color: var(--ui-teal);
-    font-weight: bold;
-  }
-
-  /* prettylights-syntax-markup-list */
-  .hljs-bullet {
-    color: var(--ui-gold);
-  }
-
-  /* prettylights-syntax-markup-italic */
-  .hljs-emphasis {
-    color: var(--ui-fg);
-    font-style: italic;
-  }
-
-  /* prettylights-syntax-markup-bold */
-  .hljs-strong {
-    color: var(--ui-fg);
-    font-weight: bold;
-  }
-
-  /* prettylights-syntax-markup-inserted */
-  .hljs-addition {
-    color: var(--ui-indigo);
-    background-color: #f0fff4;
-  }
-
-  /* prettylights-syntax-markup-deleted */
-  .hljs-deletion {
-    color: var(--ui-ruby);
-    background-color: #ffeef0;
-  }
-
-  /* ============================================
-    Media - 媒体
-  ============================================ */
-
-  .j-editor img {
-    max-width: 100%;
-    height: auto;
-  }
-
-  .j-editor figure {
-    margin: var(--editor-block-space) 0;
-  }
-
-  .j-editor figure img,
-  .j-editor figure video,
-  .j-editor figure iframe {
-    display: block;
-    margin: 0 auto;
-  }
-
-  .j-editor figcaption {
-    margin-top: 8px;
-    font-size: var(--font-size-md);
-    color: var(--editor-caption-fg);
-    text-align: center;
-    line-height: 1.2;
-  }
-
-  .j-editor iframe,
-  .j-editor video,
-  .j-editor audio {
-    max-width: 100%;
-  }
-
-  .j-editor video,
-  .j-editor audio {
-    display: block;
-    border-radius: var(--radius-lg);
-  }
-
-  .j-editor video {
-    background-color: var(--ui-fg);
-  }
-
-  .j-editor figure:has(audio) {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-  }
-
-  /* ============================================
-    Horizontal Rule - 分割线
-  ============================================ */
-
-  .j-editor hr {
-    margin: var(--editor-block-space) 0;
-    border: 0;
-    height: 1px;
-    background: var(--editor-border-subtle);
-  }
-
-  /* ============================================
-    Details / Summary - 折叠
-  ============================================ */
-
-  .j-editor details {
-    margin: var(--editor-block-space) 0;
-    padding: 1em;
-    background-color: var(--editor-bg-subtle);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--editor-border-subtle);
-  }
-
-  .j-editor summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--editor-heading-fg);
-    outline: none;
-    list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-  }
-
-  .j-editor summary::before {
-    content: '▸';
-    display: inline-block;
-    transition: transform 0.2s ease;
-  }
-
-  .j-editor details[open] > summary::before {
-    transform: rotate(90deg);
-  }
-
-  .j-editor details[open] p,
-  .j-editor details[open] ul,
-  .j-editor details[open] ol,
-  .j-editor details[open] > * {
-    margin-bottom: 1em;
-  }
-
-  .j-editor details[open] > summary + * {
-    margin-top: 0;
-  }
-
-  .j-editor details[open] > *:last-child {
-    margin-bottom: 0;
-  }
-
-  /* ============================================
-    Progress / Meter
-  ============================================ */
-
-  .j-editor progress {
-    max-width: 100%;
-    border-radius: 9999px;
-    overflow: hidden;
-    height: 0.625em;
-    /* margin-block: 0.25em; */
-    margin: 0.25em 0;
-  }
-
-  .j-editor meter {
-    max-width: 100%;
-    height: 1em;
-    /* margin-block: 0.125em; */
-    margin: 0.125em 0;
-  }
-
-  .j-editor progress::-webkit-progress-value,
-  .j-editor meter::-webkit-meter-optimum-value {
-    background-color: var(--tone-solid);
-    border-radius: 9999px;
-  }
-
-  .j-editor progress::-webkit-progress-bar,
-  .j-editor meter::-webkit-meter-bar {
-    background-color: var(--tone-border);
-    border: none;
-    border-radius: 9999px;
-  }
-
-  /* ============================================
-    Address
-  ============================================ */
-  .j-editor address {
-    font-style: normal;
-    /* margin-block: var(--editor-block-space); */
-    margin: var(--editor-block-space) 0;
-    padding: 1em 1.25em;
-    background-color: var(--editor-bg-subtle);
-    border-radius: var(--radius-lg);
-    color: var(--editor-caption-fg);
-    font-size: 0.9375em;
-  }
-
-  /* ============================================
-    Block Item - 通用块级元素
-  ============================================ */
-  .j-editor > *:first-child {
-    margin-top: 0;
-  }
-
-  .j-editor > *:last-child {
-    margin-bottom: 0;
-  }
-
-  .j-editor .block {
-    margin: var(--editor-block-space) 0;
-  }
-
-  .j-editor table {
-    text-indent: 0;
-    border-color: inherit;
-    border-collapse: collapse;
-
-    overflow-x: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui-border) transparent;
-    display: block;
-    margin: var(--editor-block-space) 0;
-  }
-
-  .j-editor table td,
-  .j-editor table th {
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--ui-border-subtle);
-    padding: 8px 16px;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .j-editor table thead th {
-    background: var(--ui-bg-subtle);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .j-editor table tbody td {
-    min-width: 100px;
-  }
-
-  .j-editor table tbody tr:hover {
-    background: var(--ui-bg-subtle);
-  }
-
-  /* ============================================
-    Mobile
-  ============================================ */
+#j-editor-container {
+  max-width: 880px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--ui-border);
+  border-top: none;
+  border-bottom: none;
+  min-height: calc(100vh - 51px);
+  padding: 24px 24px 64px;
 }
+
+:where(.j-editor, #j-editor-container) .ProseMirror,
+.j-editor.ProseMirror {
+  outline: 0;
+}
+
+/* ============================================
+  Editor - 文章阅读/编辑器预览样式
+============================================ */
+
+.j-editor {
+  --editor-font-size: var(--font-size-lg);
+  --editor-line-height: 1.75;
+  --editor-p-space: 16px;
+  --editor-block-space: 20px;
+
+  --editor-heading-fg: var(--tone-heading);
+  --editor-caption-fg: var(--tone-caption);
+  --editor-border-subtle: var(--ui-border-subtle);
+  --editor-bg-subtle: var(--ui-bg-subtle);
+
+  font-size: var(--editor-font-size);
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  word-spacing: 0.02em;
+  word-break: break-word;
+  outline: 0;
+  position: relative;
+}
+
+.j-editor.is-sm {
+  --editor-font-size: var(--font-size-md);
+}
+
+.j-editor.is-lg {
+  --editor-font-size: var(--font-size-xl);
+  --editor-p-space: 20px;
+  --editor-block-space: 24px;
+}
+
+.j-editor.is-xl {
+  --editor-font-size: var(--font-size-2xl);
+  --editor-p-space: 24px;
+  --editor-block-space: 28px;
+}
+
+.j-radius-round .j-editor {
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+}
+
+/* ============================================
+  Typography - 段落与标题
+============================================ */
+
+:where(.j-editor) h1,
+:where(.j-editor) h2,
+:where(.j-editor) h3,
+:where(.j-editor) h4,
+:where(.j-editor) h5,
+:where(.j-editor) h6,
+:where(.j-editor) li,
+:where(.j-editor) p {
+  overflow-wrap: break-word;
+}
+
+.j-editor h1,
+.j-editor h2,
+.j-editor h3,
+.j-editor h4,
+.j-editor h5,
+.j-editor h6 {
+  outline: none;
+  position: relative;
+  font-weight: 600;
+  color: var(--editor-heading-fg);
+  margin-bottom: var(--editor-p-space);
+}
+
+.j-editor h2,
+.j-editor h3,
+.j-editor h4 {
+  line-height: 1.33333;
+}
+
+.j-editor h1 {
+  font-size: 1.5em;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.j-editor h2 {
+  font-size: 1.375em;
+  letter-spacing: -0.02em;
+  margin-top: 36px;
+}
+
+.j-editor h3 {
+  font-size: 1.25em;
+  letter-spacing: -0.01em;
+  margin-top: 32px;
+}
+
+.j-editor h4 {
+  font-size: 1.125em;
+  letter-spacing: -0.01em;
+  margin-top: 28px;
+}
+
+.j-editor h5,
+.j-editor h6 {
+  font-size: 1em;
+  margin-top: 24px;
+  line-height: 1.4;
+}
+
+.j-editor p {
+  line-height: var(--editor-line-height);
+  margin: var(--editor-p-space) 0;
+}
+
+.j-editor > div {
+  margin: var(--editor-block-space) 0;
+}
+
+/* ============================================
+  Inline Elements - 内联元素
+============================================ */
+.j-editor strong,
+.j-editor b {
+  font-weight: 600;
+  color: var(--editor-heading-fg);
+}
+
+.j-editor em,
+.j-editor i {
+  font-style: italic;
+}
+
+.j-editor u {
+  text-decoration: underline;
+  text-decoration-thickness: 4px;
+  text-decoration-color: var(--ui-yellow);
+  text-underline-offset: 3px;
+}
+
+.j-editor s,
+.j-editor del {
+  text-decoration: line-through;
+  color: var(--editor-caption-fg);
+}
+
+.j-editor mark {
+  background: var(--ui-highlight);
+  color: var(--ui-highlight-fg);
+  padding: 0.1em 0.3em;
+  border-radius: 0.2em;
+}
+
+.j-editor small {
+  font-size: 0.875em;
+  color: var(--editor-caption-fg);
+}
+
+.j-editor sub {
+  vertical-align: sub;
+  font-size: 0.75em;
+}
+
+.j-editor sup {
+  vertical-align: super;
+  font-size: 0.75em;
+}
+
+.j-editor abbr[title] {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--tone-muted);
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.j-editor time {
+  white-space: nowrap;
+  color: var(--editor-caption-fg);
+}
+
+.j-editor ruby {
+  font-size: 0.95em;
+}
+
+.j-editor rt {
+  font-size: 0.7em;
+  color: var(--editor-caption-fg);
+}
+
+/* ============================================
+  Links - 链接
+============================================ */
+.j-editor a {
+  color: var(--tone-link);
+  text-decoration: none;
+
+  text-decoration-color: transparent;
+  text-underline-offset: 0.15em;
+  transition:
+    color 0.15s,
+    text-decoration-color 0.15s;
+}
+
+.j-editor a:hover {
+  color: var(--tone-link-hover);
+  text-decoration: underline;
+  text-decoration-color: var(--tone-link-hover);
+}
+
+.j-editor a:visited {
+  color: var(--tone-link-visited);
+}
+
+.j-editor a:active {
+  color: var(--tone-link-active);
+}
+
+/* ============================================
+  Lists - 列表
+============================================ */
+.j-editor ul,
+.j-editor ol {
+  margin: 0 0 16px;
+  padding-left: 18px;
+}
+
+.j-editor ul li,
+.j-editor ol li {
+  margin-bottom: 8px;
+  padding-left: 2px;
+}
+
+.j-editor ul li:last-child,
+.j-editor ol li:last-child {
+  margin-bottom: 0;
+}
+
+.j-editor ul {
+  list-style-type: disc;
+}
+
+.j-editor ol {
+  list-style-type: decimal;
+}
+
+.j-editor ul ul,
+.j-editor ol ol,
+.j-editor ol ul,
+.j-editor ul ol {
+  margin: 10px 0 0;
+}
+
+.j-editor ul ul {
+  list-style-type: circle;
+}
+
+.j-editor ul ul ul {
+  list-style-type: square;
+}
+
+.j-editor ol ol {
+  list-style-type: lower-alpha;
+}
+
+.j-editor ol ol ol {
+  list-style-type: lower-roman;
+}
+
+.j-editor ul p,
+.j-editor ol p {
+  margin: 0;
+}
+
+/* Definition List */
+.j-editor dl {
+  margin: var(--editor-block-space) 0;
+}
+
+.j-editor dt {
+  font-weight: 600;
+  margin: 16px 0 10px;
+  color: var(--editor-heading-fg);
+}
+
+.j-editor dl dt:first-child {
+  margin-top: 0;
+}
+
+.j-editor dd {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: var(--tone-body);
+}
+
+/* ============================================
+  Task List - 任务列表
+============================================ */
+.j-editor ul[data-type='taskList'] {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.j-editor ul[data-type='taskList'] li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.j-editor ul[data-type='taskList'] li label,
+.j-editor ul[data-type='taskList'] li div {
+  display: flex;
+}
+
+.j-editor ul[data-type='taskList'] li > label {
+  flex: none;
+}
+
+.j-editor ul[data-type='taskList'] li div {
+  flex: auto;
+}
+
+.j-editor ul[data-type='taskList'] li div p {
+  line-height: 1.5;
+}
+
+.j-editor input[type='checkbox'] {
+  border: var(--border);
+  border-radius: var(--checkbox-radius, var(--radius-sm));
+  background: var(--ui-bg);
+  clear: none;
+  cursor: pointer;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  appearance: none;
+  transition: all 0.2s ease;
+}
+
+.j-editor:not(:has(.j-checkbox)) input[type='checkbox']:checked {
+  border-color: transparent;
+  background-color: var(--tone-solid);
+  background-image: var(--svg-check);
+  background-position: center;
+}
+
+.j-editor ul[data-type='taskList'] li:has(input[type='checkbox']:checked) p {
+  text-decoration: line-through;
+  text-decoration-color: var(--ui-fg);
+  text-decoration-thickness: 2px;
+}
+
+/* ============================================
+  Blockquote - 引用
+============================================ */
+.j-editor blockquote {
+  margin: var(--editor-block-space) 0;
+  padding: 12px 20px;
+  border-left: 3px solid var(--tone-border);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background-color: var(--tone-wash);
+  color: var(--tone-subtitle);
+}
+
+.j-editor blockquote > * {
+  margin: 0;
+}
+
+.j-editor blockquote > * + * {
+  margin-top: 4px;
+}
+
+.j-editor cite {
+  display: block;
+  margin: 4px 0;
+  font-size: 0.875em;
+  color: var(--editor-caption-fg);
+}
+
+.j-editor cite::before {
+  content: '— ';
+}
+
+/* ============================================
+  Code - 代码
+============================================ */
+:where(.j-editor) code {
+  box-decoration-break: clone;
+}
+
+.j-editor code:not([class*='language-']),
+.j-editor kbd {
+  font-family: Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  font-size: 0.875em;
+  border: 1px solid var(--editor-border-subtle);
+  border-radius: var(--radius-sm);
+  word-break: break-word;
+  background: var(--ui-code);
+  color: var(--ui-code-fg);
+}
+
+.j-editor code:not([class*='language-']) {
+  padding: 2px 4px;
+}
+
+.j-editor kbd {
+  border-color: var(--editor-border-subtle);
+  border-bottom-width: 2px;
+  padding: 2px 6px;
+  color: var(--tone-body);
+}
+
+.j-editor pre {
+  position: relative;
+  margin: 16px 0;
+  font-size: 0.875em;
+  line-height: 1.6;
+  tab-size: 2;
+  color: var(--ui-fg);
+  background: var(--editor-bg-subtle);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--editor-border-subtle);
+}
+
+.j-radius-round .j-editor pre {
+  border-radius: 20px;
+}
+
+:where(.j-editor) pre .code-header {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 8px 16px 0;
+  font-size: 12px;
+  color: var(--ui-fg-soft);
+}
+
+:where(.j-editor) pre .code-dots {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--state-success);
+  box-shadow:
+    14px 0 0 var(--state-warning),
+    28px 0 0 var(--state-error);
+}
+
+:where(.j-editor) pre .code-language,
+:where(.j-editor) pre .code-header select {
+  font-size: 12px;
+  color: var(--ui-fg-soft);
+}
+
+:where(.j-editor) pre .code-header select {
+  appearance: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+:where(.j-editor) pre .code-header select::-ms-expand {
+  display: none;
+}
+
+:where(.j-editor) pre .code-header select:focus-visible {
+  outline: 0;
+}
+
+.j-editor pre code[class*='language-'] {
+  display: block;
+  padding: 16px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border) transparent;
+}
+
+:where(.j-editor) pre .code-header + code[class*='language-'] {
+  padding: 8px 16px 12px;
+}
+
+/* purposely ignored */
+:where(.j-editor) .hljs-char.escape_,
+:where(.j-editor) .hljs-link,
+:where(.j-editor) .hljs-params,
+:where(.j-editor) .hljs-property,
+:where(.j-editor) .hljs-punctuation,
+:where(.j-editor) .hljs-tag {
+  color: var(--ui-gray);
+}
+
+/* prettylights-syntax-entity */
+:where(.j-editor) .hljs-title,
+:where(.j-editor) .hljs-title.class_,
+:where(.j-editor) .hljs-title.class_.inherited__,
+:where(.j-editor) .hljs-title.function_ {
+  color: var(--ui-violet);
+}
+
+/* prettylights-syntax-constant */
+:where(.j-editor) .hljs-attr,
+:where(.j-editor) .hljs-attribute,
+:where(.j-editor) .hljs-literal,
+:where(.j-editor) .hljs-meta,
+:where(.j-editor) .hljs-number,
+:where(.j-editor) .hljs-operator,
+:where(.j-editor) .hljs-variable,
+:where(.j-editor) .hljs-selector-attr,
+:where(.j-editor) .hljs-selector-class,
+:where(.j-editor) .hljs-selector-id {
+  color: var(--ui-teal);
+}
+
+/* prettylights-syntax-keyword */
+:where(.j-editor) .hljs-doctag,
+:where(.j-editor) .hljs-keyword,
+:where(.j-editor) .hljs-meta .hljs-keyword,
+:where(.j-editor) .hljs-template-tag,
+:where(.j-editor) .hljs-template-variable,
+:where(.j-editor) .hljs-type,
+:where(.j-editor) .hljs-variable.language_ {
+  color: var(--ui-tomato);
+}
+
+/* prettylights-syntax-string */
+:where(.j-editor) .hljs-regexp,
+:where(.j-editor) .hljs-string,
+:where(.j-editor) .hljs-meta .hljs-string {
+  color: var(--ui-pink);
+}
+
+/* prettylights-syntax-variable */
+:where(.j-editor) .hljs-built_in,
+:where(.j-editor) .hljs-symbol {
+  color: var(--ui-orange);
+}
+
+/* prettylights-syntax-comment */
+:where(.j-editor) .hljs-comment,
+:where(.j-editor) .hljs-code,
+:where(.j-editor) .hljs-formula {
+  color: var(--ui-fg-soft);
+}
+
+:where(.j-editor) .language-markdown .hljs-code {
+  color: inherit;
+}
+
+/* .dark .hljs-comment,
+    .dark .hljs-code,
+    .dark .hljs-formula {
+      color: var(--ui-gray-shade);
+    } */
+
+/* prettylights-syntax-entity-tag */
+:where(.j-editor) .hljs-name,
+:where(.j-editor) .hljs-quote,
+:where(.j-editor) .hljs-selector-tag,
+:where(.j-editor) .hljs-selector-pseudo {
+  color: var(--ui-indigo);
+}
+
+/* prettylights-syntax-storage-modifier-import */
+:where(.j-editor) .hljs-subst {
+  color: var(--ui-fg);
+}
+
+/* prettylights-syntax-markup-heading */
+:where(.j-editor) .hljs-section {
+  color: var(--ui-teal);
+  font-weight: bold;
+}
+
+/* prettylights-syntax-markup-list */
+:where(.j-editor) .hljs-bullet {
+  color: var(--ui-gold);
+}
+
+/* prettylights-syntax-markup-italic */
+:where(.j-editor) .hljs-emphasis {
+  color: var(--ui-fg);
+  font-style: italic;
+}
+
+/* prettylights-syntax-markup-bold */
+:where(.j-editor) .hljs-strong {
+  color: var(--ui-fg);
+  font-weight: bold;
+}
+
+/* prettylights-syntax-markup-inserted */
+:where(.j-editor) .hljs-addition {
+  color: var(--ui-indigo);
+  background-color: #f0fff4;
+}
+
+/* prettylights-syntax-markup-deleted */
+:where(.j-editor) .hljs-deletion {
+  color: var(--ui-ruby);
+  background-color: #ffeef0;
+}
+
+/* ============================================
+  Media - 媒体
+============================================ */
+
+.j-editor img {
+  max-width: 100%;
+  height: auto;
+}
+
+.j-editor figure {
+  margin: var(--editor-block-space) 0;
+}
+
+.j-editor figure img,
+.j-editor figure video,
+.j-editor figure iframe {
+  display: block;
+  margin: 0 auto;
+}
+
+.j-editor figcaption {
+  margin-top: 8px;
+  font-size: var(--font-size-md);
+  color: var(--editor-caption-fg);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.j-editor iframe,
+.j-editor video,
+.j-editor audio {
+  max-width: 100%;
+}
+
+.j-editor video,
+.j-editor audio {
+  display: block;
+  border-radius: var(--radius-lg);
+}
+
+.j-editor video {
+  background-color: var(--ui-fg);
+}
+
+.j-editor figure:has(audio) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ============================================
+  Horizontal Rule - 分割线
+============================================ */
+
+.j-editor hr {
+  margin: var(--editor-block-space) 0;
+  border: 0;
+  height: 1px;
+  background: var(--editor-border-subtle);
+}
+
+/* ============================================
+  Details / Summary - 折叠
+============================================ */
+
+.j-editor details {
+  margin: var(--editor-block-space) 0;
+  padding: 1em;
+  background-color: var(--editor-bg-subtle);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--editor-border-subtle);
+}
+
+.j-editor summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--editor-heading-fg);
+  outline: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.j-editor summary::before {
+  content: '▸';
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.j-editor details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.j-editor details[open] p,
+.j-editor details[open] ul,
+.j-editor details[open] ol,
+.j-editor details[open] > * {
+  margin-bottom: 1em;
+}
+
+.j-editor details[open] > summary + * {
+  margin-top: 0;
+}
+
+.j-editor details[open] > *:last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================
+  Progress / Meter
+============================================ */
+
+.j-editor progress {
+  max-width: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  height: 0.625em;
+  /* margin-block: 0.25em; */
+  margin: 0.25em 0;
+}
+
+.j-editor meter {
+  max-width: 100%;
+  height: 1em;
+  /* margin-block: 0.125em; */
+  margin: 0.125em 0;
+}
+
+.j-editor progress::-webkit-progress-value,
+.j-editor meter::-webkit-meter-optimum-value {
+  background-color: var(--tone-solid);
+  border-radius: 9999px;
+}
+
+.j-editor progress::-webkit-progress-bar,
+.j-editor meter::-webkit-meter-bar {
+  background-color: var(--tone-border);
+  border: none;
+  border-radius: 9999px;
+}
+
+/* ============================================
+  Address
+============================================ */
+.j-editor address {
+  font-style: normal;
+  /* margin-block: var(--editor-block-space); */
+  margin: var(--editor-block-space) 0;
+  padding: 1em 1.25em;
+  background-color: var(--editor-bg-subtle);
+  border-radius: var(--radius-lg);
+  color: var(--editor-caption-fg);
+  font-size: 0.9375em;
+}
+
+/* ============================================
+  Block Item - 通用块级元素
+============================================ */
+.j-editor > *:first-child {
+  margin-top: 0;
+}
+
+.j-editor > *:last-child {
+  margin-bottom: 0;
+}
+
+.j-editor .block {
+  margin: var(--editor-block-space) 0;
+}
+
+.j-editor table {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border) transparent;
+  display: block;
+  margin: var(--editor-block-space) 0;
+}
+
+.j-editor table td,
+.j-editor table th {
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--ui-border-subtle);
+  padding: 8px 16px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.j-editor table thead th {
+  background: var(--ui-bg-subtle);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.j-editor table tbody td {
+  min-width: 100px;
+}
+
+.j-editor table tbody tr:hover {
+  background: var(--ui-bg-subtle);
+}
+
+/* ============================================
+  Mobile
+============================================ */

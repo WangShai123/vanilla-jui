@@ -1,87 +1,61 @@
-@layer components {
-  .j-modal {
-    color: var(--ui-fg);
-    background: var(--ui-bg);
-    border: var(--border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-md);
-    min-width: 320px;
-    max-width: 512px;
-    max-height: 90lvh;
-    max-height: 90dvh;
+.j-modal {
+  color: var(--ui-fg);
+  background: var(--ui-bg);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
 
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    position: relative;
-  }
+.j-modal .modal-header {
+  gap: 4px;
+  padding: var(--modal-header-padding, 12px 16px 0);
+  border-bottom: transparent;
 
-  .j-modal .modal-header {
-    gap: 4px;
-    padding: var(--modal-header-padding, 12px 16px 0);
-    border-bottom: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+.j-modal .modal-header .modal-title {
+  font-size: var(--font-size-md);
+  font-weight: 500;
+}
 
-  .j-modal .modal-header .modal-title {
-    margin: 0;
-    font-size: var(--font-size-md);
-    font-weight: 500;
-  }
+.j-modal .modal-header .is-icon svg {
+  width: var(--font-size-lg);
+}
 
-  .j-modal .modal-header .is-icon svg {
-    width: var(--font-size-lg);
-  }
+.j-modal .modal-body {
+  padding: var(--modal-body-padding, 16px);
+  min-height: 32px;
 
-  .j-modal .modal-body {
-    padding: var(--modal-body-padding, 16px);
-    min-height: 32px;
+  overflow-wrap: break-word;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border-subtle) transparent;
+}
 
-    flex: 1;
-    position: relative;
-    overflow-y: auto;
-    overflow-wrap: break-word;
-    scrollbar-width: thin;
-    scrollbar-color: var(--ui-border-subtle) transparent;
-  }
+.j-modal .modal-body p {
+  margin: 0;
+  line-height: var(--line-height-paragraph);
+}
 
-  .j-modal .modal-body p {
-    margin: 0;
-    line-height: var(--line-height-paragraph);
-  }
+.j-modal .modal-footer {
+  gap: 8px;
+  padding: var(--modal-footer-padding, 0 16px 16px);
+  border-top: 1px solid transparent;
 
-  .j-modal .modal-footer {
-    gap: 8px;
-    padding: var(--modal-footer-padding, 0 16px 16px);
-    border-top: 1px solid transparent;
+  display: flex;
+  justify-content: flex-end;
+}
 
-    display: flex;
-    justify-content: flex-end;
-  }
+.j-modal.is-fullscreen .modal-header {
+  --modal-header-padding: 16px;
+}
 
-  .j-modal.is-fullscreen {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-  }
+.j-modal.is-fullscreen .modal-body {
+  --modal-body-padding: 0;
+}
 
-  .j-modal.is-fullscreen .modal-header {
-    --modal-header-padding: 16px;
-  }
-
-  .j-modal.is-fullscreen .modal-body {
-    --modal-body-padding: 0;
-  }
-
-  .j-modal.is-fullscreen .modal-footer {
-    --modal-footer-padding: 16px;
-  }
-
-  .j-popup-layout:has(.is-fullscreen) {
-    padding: 0;
-  }
+.j-modal.is-fullscreen .modal-footer {
+  --modal-footer-padding: 16px;
 }

@@ -12,7 +12,7 @@ import {
 import {
   type FunctionalComponent,
   defineComponent,
-} from '../core/component.ts';
+} from '../core/Component.ts';
 import {
   all,
   asRenderable,
@@ -500,601 +500,614 @@ function radioNodeListItems(value: RadioNodeList | Element): Element[] {
   return [value];
 }
 
-export function createForm(input: FormProps = {}): Form {
-  const props = normalizeProps(input);
-  const state = createDeepStore({
+const instantiateForm = defineComponent<
+  FormProps,
+  ResolvedFormProps,
+  FormState,
+  HTMLFormElement,
+  FormActions
+>({
+  name: 'Form',
+  resolveProps: normalizeProps,
+  state: (props) => ({
     fields: cloneFields(props.fields),
     submitting: false,
-  }) as FormState;
-  const cache: FormCache = { fieldIds: new Map() };
-  const fieldKeys = new WeakMap<object, string>();
-  const [chainVersion, setChainVersion] = createSignal(0);
-  let runtimeItems = new WeakMap<FormItem<FormField>, FormItem<FormField>>();
-  let validator: ValidatorInstance | null = null;
-  let form!: Form;
-  const resolveRuntimeItem = (
-    item: FormItem<FormField>
-  ): FormItem<FormField> => {
-    if (state.fields.includes(item)) return item;
-    const cached = runtimeItems.get(item);
-    if (cached) return cached;
-    const runtimeItem = createDeepStore(
-      cloneFormItem(item)
-    ) as FormItem<FormField>;
-    runtimeItems.set(item, runtimeItem);
-    return runtimeItem;
-  };
-  const renderedItems = createMemo(() => {
-    chainVersion();
-    return flattenFormItems(state.fields, resolveRuntimeItem);
-  });
-
-  const fieldKey = (field: FormField): string => {
-    if (field.id) return `id:${field.id}`;
-    if (field.name) return `name:${field.name}`;
-    if (!fieldKeys.has(field)) fieldKeys.set(field, domId());
-    return fieldKeys.get(field) as string;
-  };
-  const itemKey = (item: FormItem, index: number): string => {
-    if (item.id) return `item:${item.id}`;
-    const field = item.payload as FormField;
-    if (field && typeof field === 'object')
-      return `${fieldKey(field)}:${item.type}`;
-    return `item:${item.type}:${index}`;
-  };
-  const resolveFieldId = (field: FormField, index: number): string => {
-    if (field.id) return field.id;
-    const key = field.name || index;
-    if (!cache.fieldIds.has(key)) {
-      cache.fieldIds.set(key, `${props.id}_field_${index}`);
-    }
-    return cache.fieldIds.get(key) as string;
-  };
-  const syncValidator = (): void => {
-    const element = form.element;
-    if (!element) return;
-    const options = { ...props.validator, onSubmit: null };
-    if (validator?.element === element) {
-      validator.props = options;
-      return;
-    }
-    validator?.destroy();
-    validator = createValidator(element, options, false) as ValidatorInstance;
-  };
-  const validate = (): boolean => validator?.validate() ?? true;
-  const resetValidationState = (): void => {
-    const element = form.element;
-    if (!element) return;
-    for (const control of Array.from(element.elements)) {
-      control.classList.remove('is-valid', 'is-invalid');
-      control.removeAttribute('data-valid');
-    }
-    for (const help of all<HTMLElement>(
-      '[data-field-help], [data-validator-help]',
-      element
-    )) {
-      if (help.dataset.validatorHelp || help.classList.contains('is-invalid')) {
-        help.remove();
-      }
-    }
-  };
-  const collectData = (): FormDataRecord => {
-    const data: FormDataRecord = {};
-    if (!form.element) return data;
-    for (const [key, value] of new FormData(form.element).entries()) {
-      if (Object.hasOwn(data, key)) {
-        data[key] = Array.isArray(data[key])
-          ? [...data[key], value]
-          : [data[key], value];
-      } else data[key] = value;
-    }
-    return data;
-  };
-  const handleSubmit = async (event: Event): Promise<void> => {
-    event.preventDefault();
-    if (state.submitting || !validate()) return;
-    const data = collectData();
-    flushSync(() => {
-      state.submitting = true;
+  }),
+  setup(context) {
+    const { props, state } = context;
+    const cache: FormCache = { fieldIds: new Map() };
+    const fieldKeys = new WeakMap<object, string>();
+    const [chainVersion, setChainVersion] = createSignal(0);
+    let runtimeItems = new WeakMap<FormItem<FormField>, FormItem<FormField>>();
+    let validator: ValidatorInstance | null = null;
+    const getComponent = () => context.component;
+    const resolveRuntimeItem = (
+      item: FormItem<FormField>
+    ): FormItem<FormField> => {
+      if (state.fields.includes(item)) return item;
+      const cached = runtimeItems.get(item);
+      if (cached) return cached;
+      const runtimeItem = createDeepStore(
+        cloneFormItem(item)
+      ) as FormItem<FormField>;
+      runtimeItems.set(item, runtimeItem);
+      return runtimeItem;
+    };
+    const renderedItems = createMemo(() => {
+      chainVersion();
+      return flattenFormItems(state.fields, resolveRuntimeItem);
     });
-    try {
-      await Promise.resolve(props.onSubmit?.(data, form));
-    } finally {
-      if (!form.runtime.destroyed) {
-        flushSync(() => {
-          state.submitting = false;
-        });
-      }
-    }
-  };
 
-  const fieldControls = (field: FormField): Element[] => {
-    if (!field.name || !form.element) return [];
-    const element = form.element.elements.namedItem(field.name);
-    if (!element) return [];
-    return radioNodeListItems(element).filter(
-      (item) => item instanceof Element
-    );
-  };
-  const syncFieldValue = (
-    field: FormField,
-    control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
-    type: FormControlType | 'checkbox' | 'radio' = 'text'
-  ): void => {
-    flushSync(() => {
-      if (control instanceof HTMLSelectElement) {
-        field.value = control.multiple
-          ? Array.from(control.selectedOptions).map((option) => option.value)
-          : control.value;
+    const fieldKey = (field: FormField): string => {
+      if (field.id) return `id:${field.id}`;
+      if (field.name) return `name:${field.name}`;
+      if (!fieldKeys.has(field)) fieldKeys.set(field, domId());
+      return fieldKeys.get(field) as string;
+    };
+    const itemKey = (item: FormItem, index: number): string => {
+      if (item.id) return `item:${item.id}`;
+      const field = item.payload as FormField;
+      if (field && typeof field === 'object')
+        return `${fieldKey(field)}:${item.type}`;
+      return `item:${item.type}:${index}`;
+    };
+    const resolveFieldId = (field: FormField, index: number): string => {
+      if (field.id) return field.id;
+      const key = field.name || index;
+      if (!cache.fieldIds.has(key)) {
+        cache.fieldIds.set(key, `${props.id}_field_${index}`);
+      }
+      return cache.fieldIds.get(key) as string;
+    };
+    const syncValidator = (): void => {
+      const element = getComponent().element;
+      if (!element) return;
+      const options = { ...props.validator, onSubmit: null };
+      if (validator?.element === element) {
+        validator.props = options;
         return;
       }
-      if (control instanceof HTMLTextAreaElement) {
-        field.value = control.value;
-        return;
+      validator?.destroy();
+      validator = createValidator(element, options, false) as ValidatorInstance;
+    };
+    const validate = (): boolean => validator?.validate() ?? true;
+    const resetValidationState = (): void => {
+      const element = getComponent().element;
+      if (!element) return;
+      for (const control of Array.from(element.elements)) {
+        control.classList.remove('is-valid', 'is-invalid');
+        control.removeAttribute('data-valid');
       }
-      if (type === 'switch') {
-        field.checked = control.checked;
-        field.value = control.checked ? control.value : '';
-        return;
-      }
-      if (type === 'radio') {
-        if (control.checked) field.value = control.value;
-        return;
-      }
-      if (type === 'checkbox') {
-        if (Array.isArray(field.options)) {
-          field.value = fieldControls(field)
-            .filter(
-              (item): item is HTMLInputElement =>
-                item instanceof HTMLInputElement && item.checked
-            )
-            .map((item) => item.value);
-          return;
+      for (const help of all<HTMLElement>(
+        '[data-field-help], [data-validator-help]',
+        element
+      )) {
+        if (
+          help.dataset.validatorHelp ||
+          help.classList.contains('is-invalid')
+        ) {
+          help.remove();
         }
-        field.checked = control.checked;
-        field.value = control.checked ? control.value : '';
-        return;
       }
-      field.value = control.value;
-      if (control.type === 'checkbox') field.checked = control.checked;
-    });
-    setChainVersion((version: number) => version + 1);
-  };
-
-  const controlProps = <TElement extends Element>(
-    fieldAccessor: () => FormField,
-    id: string,
-    extra: ElementProps<TElement>
-  ): ElementProps<TElement> => ({
-    ...extra,
-    name: () => fieldAccessor().name,
-    id,
-    required: () => !!fieldAccessor().required,
-    disabled: () => state.submitting || !!fieldAccessor().disabled,
-    'data-field-item': () => fieldAccessor().name || id,
-  });
-
-  const formSizeClass = (): string => (props.size ? `is-${props.size}` : '');
-
-  const controlSizeClass = (field: FormField): string => {
-    const size = field.size || props.size;
-    return size ? `is-${size}` : '';
-  };
-
-  const controlClassName = (field: FormField, base: string): string =>
-    joinClasses(field.className || base, controlSizeClass(field));
-
-  const choiceGroupView = (
-    fieldAccessor: () => FormField,
-    id: string,
-    type: 'checkbox' | 'radio'
-  ): HTMLElement => {
-    return jsx('div', {
-      className: () => {
-        const field = fieldAccessor();
-        const names = props.className;
-        return joinClasses(
-          type === 'radio' ? names.radio : names.checkbox,
-          field.group ? names.choiceGroup : '',
-          field.size ? `is-${field.size}` : ''
-        );
-      },
-      'data-field-choice-group': () => fieldAccessor().name || id,
-      'data-choice-type': type,
-      children: () =>
-        (fieldAccessor().options || []).map((option, optionIndex) => {
-          const item = normalizeOption(option);
-          const optionId = `${id}_${optionIndex}`;
-          return jsx('label', {
-            className: () =>
-              type === 'radio' ? props.className.radioLabel : '',
-            'data-field-choice': () => fieldAccessor().name || id,
-            for: optionId,
-            children: [
-              jsx('input', {
-                type,
-                id: optionId,
-                name: () => fieldAccessor().name,
-                value: item.value ?? '',
-                checked: () =>
-                  type === 'radio'
-                    ? isSelected(fieldAccessor().value, item.value)
-                    : isChecked(
-                        fieldAccessor().value,
-                        item.value,
-                        item.checked
-                      ),
-                disabled: () =>
-                  state.submitting ||
-                  !!item.disabled ||
-                  !!fieldAccessor().disabled,
-                required: () => !!fieldAccessor().required,
-                onChange: (event: Event) => {
-                  const target = event.currentTarget;
-                  if (target instanceof HTMLInputElement) {
-                    syncFieldValue(fieldAccessor(), target, type);
-                  }
-                },
-              }),
-              jsx('span', {
-                className: () =>
-                  type === 'radio' ? props.className.radioText : '',
-                'data-field-choice-text': '',
-                children: asRenderable(
-                  item.text ?? item.label ?? stringifyFormValue(item.value)
-                ),
-              }),
-            ],
+    };
+    const collectData = (): FormDataRecord => {
+      const data: FormDataRecord = {};
+      const element = context.element;
+      if (!element) return data;
+      for (const [key, value] of new FormData(element).entries()) {
+        if (Object.hasOwn(data, key)) {
+          data[key] = Array.isArray(data[key])
+            ? [...data[key], value]
+            : [data[key], value];
+        } else data[key] = value;
+      }
+      return data;
+    };
+    const handleSubmit = async (event: Event): Promise<void> => {
+      event.preventDefault();
+      if (state.submitting || !validate()) return;
+      const data = collectData();
+      flushSync(() => {
+        state.submitting = true;
+      });
+      try {
+        await Promise.resolve(props.onSubmit?.(data, getComponent()));
+      } finally {
+        if (!getComponent().runtime.destroyed) {
+          flushSync(() => {
+            state.submitting = false;
           });
-        }),
-    }) as HTMLElement;
-  };
+        }
+      }
+    };
 
-  const controlView = (
-    itemAccessor: () => FormItem<FormField>,
-    fieldAccessor: () => FormField,
-    id: string,
-    indexAccessor: () => number
-  ): RenderableContent<FormControlContext> => {
-    const type = itemAccessor().type;
-    if (type === 'textarea') {
-      return jsx(
-        'textarea',
-        controlProps<HTMLTextAreaElement>(fieldAccessor, id, {
-          className: () =>
-            fieldAccessor().className || props.className.textarea,
-          placeholder: () => fieldAccessor().placeholder || '',
-          readonly: () => !!fieldAccessor().readonly,
-          ref: (element: HTMLTextAreaElement) =>
-            bindNonEmptyAttribute(
-              element,
-              'autocomplete',
-              () => fieldAccessor().autocomplete
-            ),
-          value: () => stringifyControlValue(fieldAccessor().value),
-          onInput: (event: Event) => {
-            const target = event.currentTarget;
-            if (target instanceof HTMLTextAreaElement) {
-              syncFieldValue(fieldAccessor(), target, 'textarea');
-            }
-          },
-        })
-      ) as HTMLTextAreaElement;
-    }
-    if (type === 'select') {
-      return jsx(
-        'select',
-        controlProps<HTMLSelectElement>(fieldAccessor, id, {
-          className: () =>
-            controlClassName(fieldAccessor(), props.className.select),
-          ref: (element: HTMLSelectElement) =>
-            bindNonEmptyAttribute(
-              element,
-              'autocomplete',
-              () => fieldAccessor().autocomplete
-            ),
-          multiple: () => !!fieldAccessor().multiple,
-          value: () =>
-            fieldAccessor().multiple
-              ? undefined
-              : stringifyControlValue(fieldAccessor().value),
-          onChange: (event: Event) => {
-            const target = event.currentTarget;
-            if (target instanceof HTMLSelectElement) {
-              syncFieldValue(fieldAccessor(), target, 'select');
-            }
-          },
-          children: () =>
-            (fieldAccessor().options || []).map((option) => {
-              const item = normalizeOption(option);
-              return jsx('option', {
-                value: item.value ?? '',
-                disabled: !!item.disabled,
-                selected: () => isSelected(fieldAccessor().value, item.value),
-                children: asRenderable(
-                  item.text ?? item.label ?? stringifyFormValue(item.value)
-                ),
-              });
-            }),
-        })
-      ) as HTMLSelectElement;
-    }
-    if (type === 'radio') return choiceGroupView(fieldAccessor, id, 'radio');
-    if (type === 'checkbox' && Array.isArray(fieldAccessor().options)) {
-      return choiceGroupView(fieldAccessor, id, 'checkbox');
-    }
-    if (type === 'switch') {
-      return jsx('label', {
-        className: () => {
-          const names = props.className;
-          return joinClasses(names.switch, controlSizeClass(fieldAccessor()));
-        },
-        'data-field-switch': () => fieldAccessor().name || id,
-        for: id,
-        children: [
-          jsx('input', {
-            type: 'checkbox',
-            id,
-            name: () => fieldAccessor().name,
-            value: () => fieldAccessor().value ?? '1',
-            checked: () => !!fieldAccessor().checked,
-            disabled: () => state.submitting || !!fieldAccessor().disabled,
-            required: () => !!fieldAccessor().required,
-            onChange: (event: Event) => {
-              const target = event.currentTarget;
-              if (target instanceof HTMLInputElement) {
-                syncFieldValue(fieldAccessor(), target, 'switch');
-              }
-            },
-          }),
-          jsx('span', {
-            className: () => props.className.switchSlider,
-            'data-field-switch-slider': '',
-          }),
-        ],
-      }) as HTMLLabelElement;
-    }
-    if (type === 'custom') {
-      const field = fieldAccessor();
-      return typeof field.content === 'function'
-        ? field.content({
-            form,
-            field,
-            index: indexAccessor(),
-            item: itemAccessor(),
-          })
-        : field.content;
-    }
-    const inputType = type || 'text';
-    return jsx('input', {
-      ...controlProps<HTMLInputElement>(fieldAccessor, id, {
-        type: inputType,
-        className: () =>
-          controlClassName(fieldAccessor(), props.className.input),
-        placeholder: () => fieldAccessor().placeholder || '',
-        readonly: () => !!fieldAccessor().readonly,
-        autocomplete: () =>
-          fieldAccessor().autocomplete || autoComplete(inputType),
-        value: () => fieldAccessor().value ?? '',
-        onInput: (event: Event) => {
-          const target = event.currentTarget;
-          if (target instanceof HTMLInputElement) {
-            syncFieldValue(fieldAccessor(), target, inputType);
-          }
-        },
-      }),
-      checked: () => {
-        const checked = fieldAccessor().checked;
-        return checked === undefined ? undefined : !!checked;
-      },
-    }) as HTMLInputElement;
-  };
-
-  const fieldView = (
-    itemAccessor: () => FormItem<FormField>,
-    indexAccessor: () => number
-  ): HTMLElement => {
-    const fieldAccessor = (): FormField => itemAccessor().payload;
-    const id = resolveFieldId(fieldAccessor(), indexAccessor());
-    const isGroupedControl = (): boolean => {
-      const type = itemAccessor().type;
-      return (
-        type === 'custom' ||
-        type === 'radio' ||
-        (type === 'checkbox' && Array.isArray(fieldAccessor().options))
+    const fieldControls = (field: FormField): Element[] => {
+      const root = context.element;
+      if (!field.name || !root) return [];
+      const element = root.elements.namedItem(field.name);
+      if (!element) return [];
+      return radioNodeListItems(element).filter(
+        (item) => item instanceof Element
       );
     };
-    const hasFieldLabel = (): boolean => {
-      const label = fieldAccessor().label;
-      return label !== false && label !== undefined;
+    const syncFieldValue = (
+      field: FormField,
+      control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+      type: FormControlType | 'checkbox' | 'radio' = 'text'
+    ): void => {
+      flushSync(() => {
+        if (control instanceof HTMLSelectElement) {
+          field.value = control.multiple
+            ? Array.from(control.selectedOptions).map((option) => option.value)
+            : control.value;
+          return;
+        }
+        if (control instanceof HTMLTextAreaElement) {
+          field.value = control.value;
+          return;
+        }
+        if (type === 'switch') {
+          field.checked = control.checked;
+          field.value = control.checked ? control.value : '';
+          return;
+        }
+        if (type === 'radio') {
+          if (control.checked) field.value = control.value;
+          return;
+        }
+        if (type === 'checkbox') {
+          if (Array.isArray(field.options)) {
+            field.value = fieldControls(field)
+              .filter(
+                (item): item is HTMLInputElement =>
+                  item instanceof HTMLInputElement && item.checked
+              )
+              .map((item) => item.value);
+            return;
+          }
+          field.checked = control.checked;
+          field.value = control.checked ? control.value : '';
+          return;
+        }
+        field.value = control.value;
+        if (control.type === 'checkbox') field.checked = control.checked;
+      });
+      setChainVersion((version: number) => version + 1);
     };
-    const fieldTitle = (): HTMLElement | null => {
-      if (!hasFieldLabel()) return null;
-      const labelProps = {
+
+    const controlProps = <TElement extends Element>(
+      fieldAccessor: () => FormField,
+      id: string,
+      extra: ElementProps<TElement>
+    ): ElementProps<TElement> => ({
+      ...extra,
+      name: () => fieldAccessor().name,
+      id,
+      required: () => !!fieldAccessor().required,
+      disabled: () => state.submitting || !!fieldAccessor().disabled,
+      'data-field-item': () => fieldAccessor().name || id,
+    });
+
+    const formSizeClass = (): string => (props.size ? `is-${props.size}` : '');
+
+    const controlSizeClass = (field: FormField): string => {
+      const size = field.size || props.size;
+      return size ? `is-${size}` : '';
+    };
+
+    const controlClassName = (field: FormField, base: string): string =>
+      joinClasses(field.className || base, controlSizeClass(field));
+
+    const choiceGroupView = (
+      fieldAccessor: () => FormField,
+      id: string,
+      type: 'checkbox' | 'radio'
+    ): HTMLElement => {
+      return jsx('div', {
+        className: () => {
+          const field = fieldAccessor();
+          const names = props.className;
+          return joinClasses(
+            type === 'radio' ? names.radio : names.checkbox,
+            field.group ? names.choiceGroup : '',
+            field.size ? `is-${field.size}` : ''
+          );
+        },
+        'data-field-choice-group': () => fieldAccessor().name || id,
+        'data-choice-type': type,
+        children: () =>
+          (fieldAccessor().options || []).map((option, optionIndex) => {
+            const item = normalizeOption(option);
+            const optionId = `${id}_${optionIndex}`;
+            return jsx('label', {
+              className: () =>
+                type === 'radio' ? props.className.radioLabel : '',
+              'data-field-choice': () => fieldAccessor().name || id,
+              for: optionId,
+              children: [
+                jsx('input', {
+                  type,
+                  id: optionId,
+                  name: () => fieldAccessor().name,
+                  value: item.value ?? '',
+                  checked: () =>
+                    type === 'radio'
+                      ? isSelected(fieldAccessor().value, item.value)
+                      : isChecked(
+                          fieldAccessor().value,
+                          item.value,
+                          item.checked
+                        ),
+                  disabled: () =>
+                    state.submitting ||
+                    !!item.disabled ||
+                    !!fieldAccessor().disabled,
+                  required: () => !!fieldAccessor().required,
+                  onChange: (event: Event) => {
+                    const target = event.currentTarget;
+                    if (target instanceof HTMLInputElement) {
+                      syncFieldValue(fieldAccessor(), target, type);
+                    }
+                  },
+                }),
+                jsx('span', {
+                  className: () =>
+                    type === 'radio' ? props.className.radioText : '',
+                  'data-field-choice-text': '',
+                  children: asRenderable(
+                    item.text ?? item.label ?? stringifyFormValue(item.value)
+                  ),
+                }),
+              ],
+            });
+          }),
+      }) as HTMLElement;
+    };
+
+    const controlView = (
+      itemAccessor: () => FormItem<FormField>,
+      fieldAccessor: () => FormField,
+      id: string,
+      indexAccessor: () => number
+    ): RenderableContent<FormControlContext> => {
+      const type = itemAccessor().type;
+      if (type === 'textarea') {
+        return jsx(
+          'textarea',
+          controlProps<HTMLTextAreaElement>(fieldAccessor, id, {
+            className: () =>
+              fieldAccessor().className || props.className.textarea,
+            placeholder: () => fieldAccessor().placeholder || '',
+            readonly: () => !!fieldAccessor().readonly,
+            ref: (element: HTMLTextAreaElement) =>
+              bindNonEmptyAttribute(
+                element,
+                'autocomplete',
+                () => fieldAccessor().autocomplete
+              ),
+            value: () => stringifyControlValue(fieldAccessor().value),
+            onInput: (event: Event) => {
+              const target = event.currentTarget;
+              if (target instanceof HTMLTextAreaElement) {
+                syncFieldValue(fieldAccessor(), target, 'textarea');
+              }
+            },
+          })
+        ) as HTMLTextAreaElement;
+      }
+      if (type === 'select') {
+        return jsx(
+          'select',
+          controlProps<HTMLSelectElement>(fieldAccessor, id, {
+            className: () =>
+              controlClassName(fieldAccessor(), props.className.select),
+            ref: (element: HTMLSelectElement) =>
+              bindNonEmptyAttribute(
+                element,
+                'autocomplete',
+                () => fieldAccessor().autocomplete
+              ),
+            multiple: () => !!fieldAccessor().multiple,
+            value: () =>
+              fieldAccessor().multiple
+                ? undefined
+                : stringifyControlValue(fieldAccessor().value),
+            onChange: (event: Event) => {
+              const target = event.currentTarget;
+              if (target instanceof HTMLSelectElement) {
+                syncFieldValue(fieldAccessor(), target, 'select');
+              }
+            },
+            children: () =>
+              (fieldAccessor().options || []).map((option) => {
+                const item = normalizeOption(option);
+                return jsx('option', {
+                  value: item.value ?? '',
+                  disabled: !!item.disabled,
+                  selected: () => isSelected(fieldAccessor().value, item.value),
+                  children: asRenderable(
+                    item.text ?? item.label ?? stringifyFormValue(item.value)
+                  ),
+                });
+              }),
+          })
+        ) as HTMLSelectElement;
+      }
+      if (type === 'radio') return choiceGroupView(fieldAccessor, id, 'radio');
+      if (type === 'checkbox' && Array.isArray(fieldAccessor().options)) {
+        return choiceGroupView(fieldAccessor, id, 'checkbox');
+      }
+      if (type === 'switch') {
+        return jsx('label', {
+          className: () => {
+            const names = props.className;
+            return joinClasses(names.switch, controlSizeClass(fieldAccessor()));
+          },
+          'data-field-switch': () => fieldAccessor().name || id,
+          for: id,
+          children: [
+            jsx('input', {
+              type: 'checkbox',
+              id,
+              name: () => fieldAccessor().name,
+              value: () => fieldAccessor().value ?? '1',
+              checked: () => !!fieldAccessor().checked,
+              disabled: () => state.submitting || !!fieldAccessor().disabled,
+              required: () => !!fieldAccessor().required,
+              onChange: (event: Event) => {
+                const target = event.currentTarget;
+                if (target instanceof HTMLInputElement) {
+                  syncFieldValue(fieldAccessor(), target, 'switch');
+                }
+              },
+            }),
+            jsx('span', {
+              className: () => props.className.switchSlider,
+              'data-field-switch-slider': '',
+            }),
+          ],
+        }) as HTMLLabelElement;
+      }
+      if (type === 'custom') {
+        const field = fieldAccessor();
+        return typeof field.content === 'function'
+          ? field.content({
+              form: getComponent(),
+              field,
+              index: indexAccessor(),
+              item: itemAccessor(),
+            })
+          : field.content;
+      }
+      const inputType = type || 'text';
+      return jsx('input', {
+        ...controlProps<HTMLInputElement>(fieldAccessor, id, {
+          type: inputType,
+          className: () =>
+            controlClassName(fieldAccessor(), props.className.input),
+          placeholder: () => fieldAccessor().placeholder || '',
+          readonly: () => !!fieldAccessor().readonly,
+          autocomplete: () =>
+            fieldAccessor().autocomplete || autoComplete(inputType),
+          value: () => fieldAccessor().value ?? '',
+          onInput: (event: Event) => {
+            const target = event.currentTarget;
+            if (target instanceof HTMLInputElement) {
+              syncFieldValue(fieldAccessor(), target, inputType);
+            }
+          },
+        }),
+        checked: () => {
+          const checked = fieldAccessor().checked;
+          return checked === undefined ? undefined : !!checked;
+        },
+      }) as HTMLInputElement;
+    };
+
+    const fieldView = (
+      itemAccessor: () => FormItem<FormField>,
+      indexAccessor: () => number
+    ): HTMLElement => {
+      const fieldAccessor = (): FormField => itemAccessor().payload;
+      const id = resolveFieldId(fieldAccessor(), indexAccessor());
+      const isGroupedControl = (): boolean => {
+        const type = itemAccessor().type;
+        return (
+          type === 'custom' ||
+          type === 'radio' ||
+          (type === 'checkbox' && Array.isArray(fieldAccessor().options))
+        );
+      };
+      const hasFieldLabel = (): boolean => {
+        const label = fieldAccessor().label;
+        return label !== false && label !== undefined;
+      };
+      const fieldTitle = (): HTMLElement | null => {
+        if (!hasFieldLabel()) return null;
+        const labelProps = {
+          className: () =>
+            joinClasses(
+              props.className.label,
+              fieldIsRequired(fieldAccessor(), props.validator.rules)
+                ? props.className.required
+                : ''
+            ),
+          'data-field-label': () => fieldAccessor().name || id,
+          children: () => asRenderable(fieldAccessor().label),
+        };
+        if (isGroupedControl()) return jsx('legend', labelProps) as HTMLElement;
+        return jsx('label', { ...labelProps, for: id }) as HTMLElement;
+      };
+      const controlContainer = (): HTMLElement =>
+        jsx('div', {
+          className: () => props.className.control,
+          'data-field-control': () =>
+            fieldAccessor().name || String(indexAccessor()),
+          children: [
+            asRenderable(
+              controlView(itemAccessor, fieldAccessor, id, indexAccessor)
+            ),
+            () => {
+              const current = fieldAccessor();
+              return current.help
+                ? jsx('div', {
+                    className: 'help-block',
+                    'data-field-help': () =>
+                      fieldAccessor().name || String(indexAccessor()),
+                    children: () => asRenderable(fieldAccessor().help),
+                  })
+                : null;
+            },
+          ],
+        }) as HTMLElement;
+      const rootProps = {
+        className: () => props.className.item,
+        'data-form-field': () =>
+          fieldAccessor().name || String(indexAccessor()),
+        style: () => ({
+          display: itemAccessor().type === 'hidden' ? 'none' : '',
+        }),
+      };
+      return jsx('fieldset', {
+        ...rootProps,
+        children: [fieldTitle, controlContainer],
+      }) as HTMLFieldSetElement;
+    };
+
+    const itemView = (
+      itemAccessor: () => FormItem<FormField>,
+      indexAccessor: () => number
+    ): HTMLElement => fieldView(itemAccessor, indexAccessor);
+
+    const submitButtonView = (): HTMLButtonElement =>
+      jsx('button', {
+        type: 'submit',
         className: () =>
           joinClasses(
-            props.className.label,
-            fieldIsRequired(fieldAccessor(), props.validator.rules)
-              ? props.className.required
-              : ''
+            props.className.button,
+            props.className.submitBtn,
+            formSizeClass()
           ),
-        'data-field-label': () => fieldAccessor().name || id,
-        children: () => asRenderable(fieldAccessor().label),
-      };
-      if (isGroupedControl()) return jsx('legend', labelProps) as HTMLElement;
-      return jsx('label', { ...labelProps, for: id }) as HTMLElement;
-    };
-    const controlContainer = (): HTMLElement =>
-      jsx('div', {
-        className: () => props.className.control,
-        'data-field-control': () =>
-          fieldAccessor().name || String(indexAccessor()),
-        children: [
-          asRenderable(
-            controlView(itemAccessor, fieldAccessor, id, indexAccessor)
-          ),
-          () => {
-            const current = fieldAccessor();
-            return current.help
-              ? jsx('div', {
-                  className: 'help-block',
-                  'data-field-help': () =>
-                    fieldAccessor().name || String(indexAccessor()),
-                  children: () => asRenderable(fieldAccessor().help),
-                })
-              : null;
-          },
-        ],
-      }) as HTMLElement;
-    const rootProps = {
-      className: () => props.className.item,
-      'data-form-field': () => fieldAccessor().name || String(indexAccessor()),
-      style: () => ({
-        display: itemAccessor().type === 'hidden' ? 'none' : '',
-      }),
-    };
-    return jsx('fieldset', {
-      ...rootProps,
-      children: [fieldTitle, controlContainer],
-    }) as HTMLFieldSetElement;
-  };
-
-  const itemView = (
-    itemAccessor: () => FormItem<FormField>,
-    indexAccessor: () => number
-  ): HTMLElement => fieldView(itemAccessor, indexAccessor);
-
-  const submitButtonView = (): HTMLButtonElement =>
-    jsx('button', {
-      type: 'submit',
-      className: () =>
-        joinClasses(
-          props.className.button,
-          props.className.submitBtn,
-          formSizeClass()
-        ),
-      'data-action': 'submit',
-      disabled: () => state.submitting,
-      'aria-busy': () => (state.submitting ? 'true' : 'false'),
-      children: () => {
-        const content = asRenderable(renderFormText(props.text.submit, form));
-        return state.submitting ? [createLoading(), content] : content;
-      },
-    }) as HTMLButtonElement;
-
-  const resetButtonView = (): HTMLButtonElement =>
-    jsx('button', {
-      type: 'reset',
-      className: () =>
-        joinClasses(
-          props.className.button,
-          props.className.resetBtn,
-          formSizeClass()
-        ),
-      'data-action': 'reset',
-      disabled: () => state.submitting,
-      children: () => asRenderable(renderFormText(props.text.reset, form)),
-    }) as HTMLButtonElement;
-
-  const buttonsView = (): HTMLElement =>
-    jsx('div', {
-      className: props.className.buttons,
-      style: {
-        justifyContent: resolveButtonsJustifyContent(props.buttonsPosition),
-      },
-      'data-field-buttons': '',
-      children:
-        props.buttons === 'reverse'
-          ? [resetButtonView(), submitButtonView()]
-          : [submitButtonView(), resetButtonView()],
-    }) as HTMLElement;
-
-  form = defineComponent<
-    ResolvedFormProps,
-    FormState,
-    HTMLFormElement,
-    FormActions
-  >({
-    name: 'Form',
-    props,
-    state,
-    actions: {
-      validate,
-      reset() {
-        validator?.reset();
-        return form;
-      },
-      collectData,
-      requestSubmit() {
-        const element = form.element;
-        if (!element) return form;
-        if (typeof element.requestSubmit === 'function')
-          element.requestSubmit();
-        else
-          element.dispatchEvent(
-            new Event('submit', { bubbles: true, cancelable: true })
+        'data-action': 'submit',
+        disabled: () => state.submitting,
+        'aria-busy': () => (state.submitting ? 'true' : 'false'),
+        children: () => {
+          const content = asRenderable(
+            renderFormText(props.text.submit, getComponent())
           );
-        return form;
-      },
-      setFields(fields) {
-        validateParam('fields', fields, 'array', 'Form.setFields');
-        cache.fieldIds.clear();
-        runtimeItems = new WeakMap();
-        flushSync(() => {
-          state.fields = cloneFields(fields);
-        });
-        return form;
-      },
-      resetFields() {
-        cache.fieldIds.clear();
-        runtimeItems = new WeakMap();
-        flushSync(() => {
-          state.fields = cloneFields(props.fields);
-        });
-        return form;
-      },
-    },
-    normalizeStatePatch(patch) {
-      return {
-        ...patch,
-        ...(Object.hasOwn(patch, 'fields')
-          ? { fields: cloneFields(patch.fields) }
-          : {}),
-      };
-    },
-    view: () => {
-      const element = jsx('form', {
-        className: joinClasses(props.className.form, formSizeClass()),
-        id: props.id,
-        novalidate: props.validator.vanilla === false,
-        'data-form': 'root',
-        onSubmit: (event: Event) => void handleSubmit(event),
-        onReset: (event: Event) => {
-          resetValidationState();
-          props.onReset?.(event, form);
+          return state.submitting ? [createLoading(), content] : content;
         },
-        children: [
-          For({
-            each: renderedItems,
-            key: itemKey,
-            children: itemView,
-          }),
-          props.buttons !== false ? buttonsView() : null,
-        ],
-      }) as HTMLFormElement;
-      setElementStyle(element, props.style);
-      return element;
-    },
-    onBuild() {
-      syncValidator();
-    },
-    onDestroy() {
-      validator?.destroy();
-      validator = null;
-      cache.fieldIds.clear();
-      runtimeItems = new WeakMap();
-    },
-  }) as Form;
+      }) as HTMLButtonElement;
 
-  return form;
+    const resetButtonView = (): HTMLButtonElement =>
+      jsx('button', {
+        type: 'reset',
+        className: () =>
+          joinClasses(
+            props.className.button,
+            props.className.resetBtn,
+            formSizeClass()
+          ),
+        'data-action': 'reset',
+        disabled: () => state.submitting,
+        children: () =>
+          asRenderable(renderFormText(props.text.reset, getComponent())),
+      }) as HTMLButtonElement;
+
+    const buttonsView = (): HTMLElement =>
+      jsx('div', {
+        className: props.className.buttons,
+        style: {
+          justifyContent: resolveButtonsJustifyContent(props.buttonsPosition),
+        },
+        'data-field-buttons': '',
+        children:
+          props.buttons === 'reverse'
+            ? [resetButtonView(), submitButtonView()]
+            : [submitButtonView(), resetButtonView()],
+      }) as HTMLElement;
+
+    return {
+      actions: {
+        validate,
+        reset() {
+          validator?.reset();
+          return getComponent();
+        },
+        collectData,
+        requestSubmit() {
+          const element = getComponent().element;
+          if (!element) return getComponent();
+          if (typeof element.requestSubmit === 'function')
+            element.requestSubmit();
+          else
+            element.dispatchEvent(
+              new Event('submit', { bubbles: true, cancelable: true })
+            );
+          return getComponent();
+        },
+        setFields(fields) {
+          validateParam('fields', fields, 'array', 'Form.setFields');
+          cache.fieldIds.clear();
+          runtimeItems = new WeakMap();
+          flushSync(() => {
+            state.fields = cloneFields(fields);
+          });
+          return getComponent();
+        },
+        resetFields() {
+          cache.fieldIds.clear();
+          runtimeItems = new WeakMap();
+          flushSync(() => {
+            state.fields = cloneFields(props.fields);
+          });
+          return getComponent();
+        },
+      },
+      normalizeStatePatch(patch) {
+        return {
+          ...patch,
+          ...(Object.hasOwn(patch, 'fields')
+            ? { fields: cloneFields(patch.fields) }
+            : {}),
+        };
+      },
+      view: () => {
+        const element = jsx('form', {
+          className: joinClasses(props.className.form, formSizeClass()),
+          id: props.id,
+          novalidate: props.validator.vanilla === false,
+          'data-form': 'root',
+          onSubmit: (event: Event) => void handleSubmit(event),
+          onReset: (event: Event) => {
+            resetValidationState();
+            props.onReset?.(event, getComponent());
+          },
+          children: [
+            For({
+              each: renderedItems,
+              key: itemKey,
+              children: itemView,
+            }),
+            props.buttons !== false ? buttonsView() : null,
+          ],
+        }) as HTMLFormElement;
+        setElementStyle(element, props.style);
+        return element;
+      },
+      onBuild() {
+        syncValidator();
+      },
+      onDestroy() {
+        validator?.destroy();
+        validator = null;
+        cache.fieldIds.clear();
+        runtimeItems = new WeakMap();
+      },
+    };
+  },
+});
+
+export function createForm(input: FormProps = {}): Form {
+  return instantiateForm(input);
 }

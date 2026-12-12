@@ -68,6 +68,40 @@ afterEach(() => {
 });
 
 describe('Tabs', () => {
+  it('moves the tab stop across enabled items and activates with the keyboard', async () => {
+    tabs = createTabs({
+      direction: 'left',
+      disabled: 'api',
+      data: tabItems(),
+    }).mount(app());
+    const root = tabs.element;
+    const [first, second, third] = tabElements(tabs);
+    expect(
+      root?.querySelector('[role="tablist"]')?.getAttribute('aria-orientation')
+    ).toBe('vertical');
+    expect([first.tabIndex, second.tabIndex, third.tabIndex]).toEqual([
+      0, -1, -1,
+    ]);
+    first.focus();
+    first.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', bubbles: true })
+    );
+    await tick();
+    expect(document.activeElement).toBe(second);
+    expect(tabs.current.name).toBe('intro');
+    second.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    );
+    await tick();
+    expect(tabs.current.name).toBe('usage');
+    const panel = document.getElementById(
+      second.getAttribute('aria-controls') ?? ''
+    );
+    expect(panel?.getAttribute('aria-labelledby')).toBe(second.id);
+    expect(panel?.hasAttribute('hidden')).toBe(false);
+    expect(tabs.element).toBe(root);
+  });
+
   it('remeasures resized tabs, hides a removed selection, and disposes observation', async () => {
     let notify = () => {};
     const disconnect = vi.fn();
@@ -180,7 +214,9 @@ describe('Tabs', () => {
           '[data-tabs-indicator]'
         );
         expect(indicator?.className).toBe('custom-indicator');
-        expect(indicator?.style.transform).toBe('translate3d(0px, 0px, 0)');
+        expect(indicator?.style.transform.replace(/, 0px\)$/, ', 0)')).toBe(
+          'translate3d(0px, 0px, 0)'
+        );
         expect(animate).not.toHaveBeenCalled();
 
         await tabs.activate('api');
@@ -190,7 +226,9 @@ describe('Tabs', () => {
         const destination = vertical
           ? 'translate3d(0px, 40px, 0)'
           : 'translate3d(120px, 0px, 0)';
-        expect(indicator?.style.transform).toBe(destination);
+        expect(indicator?.style.transform.replace(/, 0px\)$/, ', 0)')).toBe(
+          destination
+        );
         expect(animate.mock.calls[0]?.[0]).toEqual([
           { transform: 'translate3d(0px, 0px, 0) scale(1, 1)' },
           { transform: destination },
@@ -243,7 +281,7 @@ describe('Tabs', () => {
     app().appendChild(tabs.element);
 
     expect(tabs.element.classList.contains('j-tabs')).toBe(true);
-    expect(tabs.element.getAttribute('data-tabs-direction')).toBe('top');
+    expect(tabs.element.getAttribute('data-direction')).toBe('top');
     expect(tabs.element.getAttribute('data-tabs')).toBe('root');
     expect(tabs.element.querySelectorAll('[data-tabs-tab]')).toHaveLength(3);
     expect(tabs.element.querySelectorAll('[data-tabs-panel]')).toHaveLength(3);
@@ -525,10 +563,9 @@ describe('Tabs', () => {
       })
     );
 
-    const list = tabs.element?.querySelector<HTMLElement>('[data-tabs-list]');
-    const panelWrap = tabs.element?.querySelector<HTMLElement>(
-      '[data-tabs-panel-wrap]'
-    );
+    const list = tabs.element?.querySelector<HTMLElement>('[data-tabs-nav]');
+    const panelWrap =
+      tabs.element?.querySelector<HTMLElement>('[data-tabs-panels]');
     if (!list || !panelWrap) throw new Error('Missing Tabs containers.');
     const mutations: MutationRecord[] = [];
     const observer = new MutationObserver((records) => {

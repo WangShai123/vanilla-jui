@@ -21,6 +21,33 @@ function animation(finished: Promise<void>): Animation {
 }
 
 describe('createPresence', () => {
+  it('unmounts a failed transition and can enter again', async () => {
+    const el = document.createElement('div');
+    const fail = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('enter failed'));
+    const exit = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('leave failed'));
+    const presence = createPresence({
+      elements: () => [el],
+      mount: () => document.body.append(el),
+      activate: () => {},
+      deactivate: () => {},
+      unmount: () => el.remove(),
+      motion: { enter: fail, leave: exit, cancel: vi.fn() },
+    });
+    await expect(presence.enter()).rejects.toThrow('enter failed');
+    expect(presence.phase).toBe('hidden');
+    expect(el.isConnected).toBe(false);
+    await presence.enter();
+    await expect(presence.leave()).rejects.toThrow('leave failed');
+    expect(presence.phase).toBe('hidden');
+    expect(el.isConnected).toBe(false);
+    await presence.enter();
+    await presence.leave();
+  });
+
   it('commits mounted styles before activating the element', async () => {
     const element = document.createElement('div');
     const order: string[] = [];

@@ -1,16 +1,9 @@
-import {
-  For,
-  createDeepStore,
-  createEffect,
-  createMemo,
-  flushSync,
-  jsx,
-} from 'vanilla-signal';
+import { For, createEffect, createMemo, flushSync, jsx } from 'vanilla-signal';
 
 import {
   type FunctionalComponent,
   defineComponent,
-} from '../core/component.ts';
+} from '../core/Component.ts';
 import { icon } from '../primitives/icons.ts';
 import { isPlainObject } from '../utilities/object.ts';
 import { type ConfigSchema, resolveConfig } from '../utilities/config.ts';
@@ -265,224 +258,231 @@ function requirePageItem(item: PaginationItem): PageItem {
   return item;
 }
 
-export function createPagination(input: PaginationProps = {}): Pagination {
-  const props = normalizeProps(input);
-  const state = createDeepStore({
+const instantiatePagination = defineComponent<
+  PaginationProps,
+  ResolvedPaginationProps,
+  PaginationState,
+  HTMLElement,
+  PaginationActions & Pick<Pagination, 'pageCount'>
+>({
+  name: 'Pagination',
+  resolveProps: normalizeProps,
+  state: (props) => ({
     total: props.total,
     page: clonePage(props.page),
     count: cloneCount(props.count),
     locked: false,
-  }) as PaginationState;
-  let changeId = 0;
-  let pagination: Pagination;
+  }),
+  setup(context) {
+    const { props, state } = context;
+    let changeId = 0;
+    const getComponent = () => context.component;
 
-  const pageCount = createMemo(() =>
-    getPageCount(state.total, state.page.size)
-  );
-  const isLocked = (): boolean => props.lock && state.locked;
-  const isPrevDisabled = (): boolean => isLocked() || state.page.current <= 1;
-  const isNextDisabled = (): boolean =>
-    isLocked() || state.page.current >= pageCount();
-  const pageItems = createMemo(() =>
-    resolvePageItems(state.page.current, pageCount(), state.count)
-  );
-
-  const unlock = (id: number): void => {
-    if (props.lock && !pagination.runtime.destroyed && id === changeId) {
-      flushSync(() => {
-        state.locked = false;
-      });
-    }
-  };
-
-  const go = (page: number): Pagination => {
-    if (pagination.runtime.destroyed) {
-      throw new Error('Pagination.go: instance destroyed');
-    }
-    if (!pagination.runtime.built) {
-      throw new Error('Pagination.go: call build() first.');
-    }
-    validateParam(
-      'page',
-      page,
-      { type: 'number', integer: true },
-      'Pagination.go'
+    const pageCount = createMemo(() =>
+      getPageCount(state.total, state.page.size)
     );
-    if (isLocked()) return pagination;
+    const isLocked = (): boolean => props.lock && state.locked;
+    const isPrevDisabled = (): boolean => isLocked() || state.page.current <= 1;
+    const isNextDisabled = (): boolean =>
+      isLocked() || state.page.current >= pageCount();
+    const pageItems = createMemo(() =>
+      resolvePageItems(state.page.current, pageCount(), state.count)
+    );
 
-    const nextPage = clamp(page, 1, pageCount());
-    if (nextPage === state.page.current) return pagination;
-    const shouldLock = props.lock && typeof props.onChange === 'function';
-    const currentChangeId = shouldLock ? ++changeId : changeId;
+    const unlock = (id: number): void => {
+      if (props.lock && !getComponent().runtime.destroyed && id === changeId) {
+        flushSync(() => {
+          state.locked = false;
+        });
+      }
+    };
 
-    flushSync(() => {
-      state.page.current = nextPage;
-      if (shouldLock) state.locked = true;
-    });
+    const go = (page: number): Pagination => {
+      if (getComponent().runtime.destroyed) {
+        throw new Error('Pagination.go: instance destroyed');
+      }
+      if (!getComponent().runtime.built) {
+        throw new Error('Pagination.go: call build() first.');
+      }
+      validateParam(
+        'page',
+        page,
+        { type: 'number', integer: true },
+        'Pagination.go'
+      );
+      if (isLocked()) return getComponent();
 
-    if (props.onChange) {
-      let result: void | Promise<unknown>;
-      try {
-        result = props.onChange(nextPage, pagination);
-      } catch (error) {
-        unlock(currentChangeId);
-        throw error;
+      const nextPage = clamp(page, 1, pageCount());
+      if (nextPage === state.page.current) return getComponent();
+      const shouldLock = props.lock && typeof props.onChange === 'function';
+      const currentChangeId = shouldLock ? ++changeId : changeId;
+
+      flushSync(() => {
+        state.page.current = nextPage;
+        if (shouldLock) state.locked = true;
+      });
+
+      if (props.onChange) {
+        let result: void | Promise<unknown>;
+        try {
+          result = props.onChange(nextPage, getComponent());
+        } catch (error) {
+          unlock(currentChangeId);
+          throw error;
+        }
+
+        if (shouldLock && result && typeof result.then === 'function') {
+          const release = () => unlock(currentChangeId);
+          void Promise.resolve(result).then(release, release);
+        } else {
+          unlock(currentChangeId);
+        }
+      }
+      return getComponent();
+    };
+
+    const controlView = (type: PageAction): HTMLElement => {
+      const disabled = type === 'prev' ? isPrevDisabled : isNextDisabled;
+      return jsx('li', {
+        className: props.className.item,
+        'data-pagination-control': type,
+        children: jsx('button', {
+          className: props.className.button,
+          type: 'button',
+          'data-page-action': type,
+          'aria-label':
+            type === 'prev'
+              ? translate('Go to previous page')
+              : translate('Go to next page'),
+          'aria-disabled': () => (disabled() ? 'true' : 'false'),
+          tabindex: () => (disabled() ? '-1' : null),
+          disabled,
+          onClick: () => {
+            if (!disabled()) {
+              go(state.page.current + (type === 'prev' ? -1 : 1));
+            }
+          },
+          children: icon(type === 'prev' ? 'arrow-left' : 'arrow-right'),
+        }),
+      }) as HTMLElement;
+    };
+
+    const itemView = (itemAccessor: () => PaginationItem): HTMLElement => {
+      if (itemAccessor().type === 'more') {
+        return jsx('li', {
+          className: props.className.item,
+          'data-pagination-more': () =>
+            itemAccessor().type === 'more' ? itemAccessor().key : null,
+          children: jsx('button', {
+            className: props.className.moreBtn,
+            'aria-disabled': true,
+            disabled: true,
+            children: icon('more'),
+          }),
+        }) as HTMLElement;
       }
 
-      if (shouldLock && result && typeof result.then === 'function') {
-        const release = () => unlock(currentChangeId);
-        void Promise.resolve(result).then(release, release);
-      } else {
-        unlock(currentChangeId);
-      }
-    }
-    return pagination;
-  };
+      const page = (): number => requirePageItem(itemAccessor()).page;
+      const isCurrentPage = (): boolean => page() === state.page.current;
 
-  const controlView = (type: PageAction): HTMLElement => {
-    const disabled = type === 'prev' ? isPrevDisabled : isNextDisabled;
-    return jsx('li', {
-      className: props.className.item,
-      'data-pagination-control': type,
-      children: jsx('button', {
-        className: props.className.button,
-        type: 'button',
-        'data-page-action': type,
-        'aria-label':
-          type === 'prev'
-            ? translate('Go to previous page')
-            : translate('Go to next page'),
-        'aria-disabled': () => (disabled() ? 'true' : 'false'),
-        tabindex: () => (disabled() ? '-1' : null),
-        disabled,
-        onClick: () => {
-          if (!disabled()) {
-            go(state.page.current + (type === 'prev' ? -1 : 1));
-          }
-        },
-        children: icon(type === 'prev' ? 'arrow-left' : 'arrow-right'),
-      }),
-    }) as HTMLElement;
-  };
-
-  const itemView = (itemAccessor: () => PaginationItem): HTMLElement => {
-    if (itemAccessor().type === 'more') {
       return jsx('li', {
         className: props.className.item,
         'data-pagination-more': () =>
           itemAccessor().type === 'more' ? itemAccessor().key : null,
-        children: jsx('button', {
-          className: props.className.moreBtn,
-          'aria-disabled': true,
-          disabled: true,
-          children: icon('more'),
-        }),
-      }) as HTMLElement;
-    }
-
-    const page = (): number => requirePageItem(itemAccessor()).page;
-    const isCurrentPage = (): boolean => page() === state.page.current;
-
-    return jsx('li', {
-      className: props.className.item,
-      'data-pagination-more': () =>
-        itemAccessor().type === 'more' ? itemAccessor().key : null,
-      'data-pagination-item': () => {
-        const item = itemAccessor();
-        return item.type === 'page' ? String(item.page) : null;
-      },
-      children: jsx('button', {
-        className: () =>
-          isCurrentPage() ? props.className.currentBtn : props.className.button,
-        type: 'button',
-        'data-page': () => String(page()),
-        'data-current-page': () => (isCurrentPage() ? String(page()) : null),
-        'aria-current': () => (isCurrentPage() ? 'page' : null),
-        'aria-label': () =>
-          isCurrentPage()
-            ? `Page ${page()}, current page`
-            : `Go to page ${page()}`,
-        'aria-disabled': () =>
-          isLocked() || isCurrentPage() ? 'true' : 'false',
-        'aria-busy': () => (isLocked() ? 'true' : 'false'),
-        tabindex: () => (isLocked() || isCurrentPage() ? '-1' : null),
-        disabled: () => isLocked() || isCurrentPage(),
-        onClick: () => {
-          const current = page();
-          if (!isLocked() && !isCurrentPage()) go(current);
+        'data-pagination-item': () => {
+          const item = itemAccessor();
+          return item.type === 'page' ? String(item.page) : null;
         },
-        children: () =>
-          isLocked() && isCurrentPage() ? createLoading() : String(page()),
-      }),
-    }) as HTMLElement;
-  };
-
-  pagination = defineComponent<
-    ResolvedPaginationProps,
-    PaginationState,
-    HTMLElement,
-    PaginationActions
-  >({
-    name: 'Pagination',
-    props,
-    state,
-    actions: { go },
-    normalizeStatePatch(patch) {
-      const next = { ...patch };
-      if (Object.hasOwn(next, 'page') && isPlainObject(next.page)) {
-        next.page = { ...state.page, ...next.page } as PaginationPage;
-      }
-      if (Object.hasOwn(next, 'count') && isPlainObject(next.count)) {
-        next.count = { ...state.count, ...next.count } as PaginationCount;
-      }
-      return next;
-    },
-    validateStatePatch(patch) {
-      for (const key of Object.keys(patch)) {
-        if (!Object.hasOwn(PAGINATION_STATE_SCHEMA, key)) {
-          throw new Error(`Pagination.setState: "${key}" is not supported.`);
-        }
-        const stateKey = key as keyof typeof PAGINATION_STATE_SCHEMA;
-        validateParam(
-          key,
-          patch[key as keyof PaginationState],
-          PAGINATION_STATE_SCHEMA[stateKey],
-          'Pagination.setState'
-        );
-      }
-    },
-    view: () => {
-      createEffect(() => {
-        const current = clamp(state.page.current, 1, pageCount());
-        if (current !== state.page.current) state.page.current = current;
-      });
-      return jsx('div', {
-        className: props.className.root,
-        role: 'navigation',
-        'aria-label': 'Pagination',
-        'data-pagination': 'root',
-        children: jsx('ul', {
-          className: props.className.list,
-          'data-pagination-list': '',
-          'aria-live': 'polite',
-          children: [
-            controlView('prev'),
-            For({
-              each: pageItems,
-              key: (item: PaginationItem) => item.key,
-              children: (itemAccessor: () => PaginationItem) =>
-                itemView(itemAccessor),
-            }),
-            controlView('next'),
-          ],
+        children: jsx('button', {
+          className: () =>
+            isCurrentPage()
+              ? props.className.currentBtn
+              : props.className.button,
+          type: 'button',
+          'data-page': () => String(page()),
+          'data-current-page': () => (isCurrentPage() ? String(page()) : null),
+          'aria-current': () => (isCurrentPage() ? 'page' : null),
+          'aria-label': () =>
+            isCurrentPage()
+              ? `Page ${page()}, current page`
+              : `Go to page ${page()}`,
+          'aria-disabled': () =>
+            isLocked() || isCurrentPage() ? 'true' : 'false',
+          'aria-busy': () => (isLocked() ? 'true' : 'false'),
+          tabindex: () => (isLocked() || isCurrentPage() ? '-1' : null),
+          disabled: () => isLocked() || isCurrentPage(),
+          onClick: () => {
+            const current = page();
+            if (!isLocked() && !isCurrentPage()) go(current);
+          },
+          children: () =>
+            isLocked() && isCurrentPage() ? createLoading() : String(page()),
         }),
       }) as HTMLElement;
-    },
-  }) as Pagination;
+    };
 
-  Object.defineProperty(pagination, 'pageCount', {
-    enumerable: true,
-    get: pageCount,
-  });
-  return pagination;
+    return {
+      actions: {
+        go,
+        get pageCount() {
+          return pageCount();
+        },
+      },
+      normalizeStatePatch(patch) {
+        const next = { ...patch };
+        if (Object.hasOwn(next, 'page') && isPlainObject(next.page)) {
+          next.page = { ...state.page, ...next.page } as PaginationPage;
+        }
+        if (Object.hasOwn(next, 'count') && isPlainObject(next.count)) {
+          next.count = { ...state.count, ...next.count } as PaginationCount;
+        }
+        return next;
+      },
+      validateStatePatch(patch) {
+        for (const key of Object.keys(patch)) {
+          if (!Object.hasOwn(PAGINATION_STATE_SCHEMA, key)) {
+            throw new Error(`Pagination.setState: "${key}" is not supported.`);
+          }
+          const stateKey = key as keyof typeof PAGINATION_STATE_SCHEMA;
+          validateParam(
+            key,
+            patch[key as keyof PaginationState],
+            PAGINATION_STATE_SCHEMA[stateKey],
+            'Pagination.setState'
+          );
+        }
+      },
+      view: () => {
+        createEffect(() => {
+          const current = clamp(state.page.current, 1, pageCount());
+          if (current !== state.page.current) state.page.current = current;
+        });
+        return jsx('div', {
+          className: props.className.root,
+          role: 'navigation',
+          'aria-label': 'Pagination',
+          'data-pagination': 'root',
+          children: jsx('ul', {
+            className: props.className.list,
+            'data-pagination-list': '',
+            'aria-live': 'polite',
+            children: [
+              controlView('prev'),
+              For({
+                each: pageItems,
+                key: (item: PaginationItem) => item.key,
+                children: (itemAccessor: () => PaginationItem) =>
+                  itemView(itemAccessor),
+              }),
+              controlView('next'),
+            ],
+          }),
+        }) as HTMLElement;
+      },
+    };
+  },
+});
+
+export function createPagination(input: PaginationProps = {}): Pagination {
+  return instantiatePagination(input);
 }

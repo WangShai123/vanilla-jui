@@ -313,7 +313,8 @@ describe('Toc', () => {
     expect(indicator?.style.backgroundColor).toBe('var(--tone-solid)');
     expect(indicator?.style.position).toBe('absolute');
     expect(indicator?.style.pointerEvents).toBe('none');
-    expect(indicator?.style.transition).toBe('top 0ms ease');
+    expect(indicator?.style.transitionProperty).toBe('top');
+    expect(indicator?.style.transitionDuration).toBe('0ms');
   });
 
   it('applies configured indicator styles and height ratio', async () => {
@@ -416,8 +417,8 @@ describe('Toc', () => {
     ).toHaveLength(1);
     expect(
       container.querySelector<HTMLElement>('[data-toc-indicator]')?.style
-        .transition
-    ).toBe('top 960ms ease');
+        .transitionDuration
+    ).toBe('960ms');
   });
 
   it('keeps the clicked lower target current during pending smooth scroll', async () => {

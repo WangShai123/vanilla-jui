@@ -48,6 +48,41 @@ afterEach(() => {
 });
 
 describe('Drop', () => {
+  it('handles a failed async load and retries after reopening', async () => {
+    const error = new Error('load failed');
+    let rejectOld!: (error: Error) => void;
+    const oldRequest = new Promise<string>((_, reject) => {
+      rejectOld = reject;
+    });
+    const loader = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValueOnce(error)
+      .mockReturnValueOnce(oldRequest)
+      .mockResolvedValueOnce('Recovered');
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      drop = createDrop(target(), { content: loader });
+      const root = drop.element;
+      drop.show(false);
+      await flushMicrotasks(10);
+      expect(report).toHaveBeenCalledWith('Drop.content error:', error);
+      expect(find('[aria-busy="false"]', root)).toBeTruthy();
+
+      drop.hide(false);
+      drop.show(false);
+      await flushMicrotasks();
+      drop.hide(false);
+      drop.show(false);
+      rejectOld(new Error('obsolete'));
+      await flushMicrotasks(10);
+      expect(report).toHaveBeenCalledTimes(1);
+      expect(drop.element).toBe(root);
+      expect(root?.textContent).toBe('Recovered');
+    } finally {
+      report.mockRestore();
+    }
+  });
+
   it('builds default classes and stable data markers', () => {
     const button = target();
     drop = createDrop(button, {

@@ -1,79 +1,77 @@
-@layer components {
-  .j-toolbar-container {
-    background: var(--ui-bg);
-    border-bottom: var(--border);
+.j-toolbar-container {
+  background: var(--ui-bg);
+  border-bottom: var(--border);
 
-    position: sticky;
-    top: 0;
-    width: 100%;
-    z-index: var(--z-toolbar);
-    overflow: hidden;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-color: transparent transparent;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    scroll-behavior: smooth;
-  }
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: var(--z-toolbar);
+  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
 
+.j-toolbar {
+  gap: 0;
+  padding: 8px;
+  box-shadow: var(--shadow-sm);
+
+  position: relative;
+  display: flex;
+  justify-content: var(--toolbar-justify, center);
+  align-items: center;
+}
+
+.j-toolbar button svg {
+  --toolbar-icon-size: var(--font-size-xl);
+
+  width: var(--toolbar-icon-size);
+  height: var(--toolbar-icon-size);
+}
+
+.j-toolbar .divider {
+  width: 1px;
+  height: 16px;
+  background: var(--ui-fg);
+  align-self: center;
+}
+
+.editor-drop-color .color-panel {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.editor-drop-color .color-panel button.color-btn {
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  outline: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: var(--border);
+}
+
+.editor-drop-color .color-panel .color-btn:last-of-type {
+  grid-column: span 5;
+  width: auto;
+}
+
+.j-toolbar button.is-sm svg {
+  --toolbar-icon-size: var(--font-size-lg);
+}
+
+.j-toolbar button.is-lg svg {
+  --toolbar-icon-size: var(--font-size-2xl);
+}
+
+@media screen and (max-width: 992px) {
   .j-toolbar {
-    gap: 0;
-    padding: 8px;
-    box-shadow: var(--shadow-sm);
-
-    position: relative;
-    display: flex;
-    justify-content: var(--toolbar-justify, center);
-    align-items: center;
-  }
-
-  .j-toolbar button svg {
-    --toolbar-icon-size: var(--font-size-xl);
-
-    width: var(--toolbar-icon-size);
-    height: var(--toolbar-icon-size);
-  }
-
-  .j-toolbar .divider {
-    width: 1px;
-    height: 16px;
-    background: var(--ui-fg);
-    align-self: center;
-  }
-
-  .editor-drop-color .color-panel {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-  }
-
-  .editor-drop-color .color-panel button.color-btn {
-    cursor: pointer;
-    padding: 0;
-    margin: 0;
-    outline: none;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
-    border: var(--border);
-  }
-
-  .editor-drop-color .color-panel .color-btn:last-of-type {
-    grid-column: span 5;
-    width: auto;
-  }
-
-  .j-toolbar button.is-sm svg {
-    --toolbar-icon-size: var(--font-size-lg);
-  }
-
-  .j-toolbar button.is-lg svg {
-    --toolbar-icon-size: var(--font-size-2xl);
-  }
-
-  @media screen and (max-width: 992px) {
-    .j-toolbar {
-      --toolbar-justify: flex-start;
-    }
+    --toolbar-justify: flex-start;
   }
 }

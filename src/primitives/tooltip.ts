@@ -203,6 +203,8 @@ export function createTooltip(
     id: props.id,
     delay: props.delay,
     hoverIntent: props.hoverIntent,
+    keyboard: true,
+    role: 'tooltip',
     onShown: props.onShown,
     onHidden: props.onHidden,
     content,

@@ -22,7 +22,12 @@ export function createOwnedView<TElement extends Element>(
   const removeOnDispose = options.removeOnDispose !== false;
 
   const dispose = createRoot((disposeRoot) => {
-    element = untrack(factory);
+    try {
+      element = untrack(factory);
+    } catch (error) {
+      disposeRoot();
+      throw error;
+    }
     if (removeOnDispose) onCleanup(() => element.remove());
     return disposeRoot;
   }) as () => void;

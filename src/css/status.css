@@ -11,94 +11,92 @@
  * - element
  * - height size
  */
-@layer status {
-  /* sad mode */
-  .is-sad {
-    filter: grayscale(100%);
-  }
+/* sad mode */
+.is-sad {
+  filter: grayscale(100%);
+}
 
-  /* data-action */
-  [data-action] {
-    cursor: pointer;
-  }
+/* data-action */
+[data-action] {
+  cursor: pointer;
+}
 
-  /* shape status */
-  .is-circle {
-    border-radius: 50%;
-  }
+/* shape status */
+.is-circle {
+  border-radius: 50%;
+}
 
-  .is-round {
-    border-radius: 8px;
-  }
+.is-round {
+  border-radius: 8px;
+}
 
-  /* readonly */
-  [readonly] {
-    cursor: default;
-  }
+/* readonly */
+[readonly] {
+  cursor: default;
+}
 
-  /* disabled */
-  [disabled],
-  .is-disabled,
-  [aria-disabled='true'] {
-    cursor: not-allowed;
-    user-select: none;
-  }
+/* disabled */
+[disabled],
+.is-disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+  user-select: none;
+}
 
-  /* hidden */
-  [hidden] {
-    display: none;
-  }
+/* hidden */
+[hidden] {
+  display: none;
+}
 
-  /* cursor status */
-  .dragging {
-    cursor: move;
-    cursor: grab;
-  }
+/* cursor status */
+.dragging {
+  cursor: move;
+  cursor: grab;
+}
 
-  .dragging:active {
-    cursor: grabbing;
-  }
+.dragging:active {
+  cursor: grabbing;
+}
 
-  [aria-busy='true'] {
-    cursor: wait;
-  }
+[aria-busy='true'] {
+  cursor: wait;
+}
 
-  a[target='_blank'] {
-    cursor: alias;
-  }
+a[target='_blank'] {
+  cursor: alias;
+}
 
-  /* flex direction */
-  .is-horizontal {
-    --flex-direction: row;
-  }
+/* flex direction */
+.is-horizontal {
+  --flex-direction: row;
+}
 
-  .is-vertical {
-    --flex-direction: column;
-  }
+.is-vertical {
+  --flex-direction: column;
+}
 
-  /* element */
-  .el-text {
-    position: relative;
-  }
+/* element */
+.el-text {
+  position: relative;
+}
 
-  /* height size */
-  .is-xs {
-    --el-height: var(--el-height-xs);
-  }
+/* height size */
+.is-xs {
+  --el-height: var(--el-height-xs);
+}
 
-  .is-sm {
-    --el-height: var(--el-height-sm);
-  }
+.is-sm {
+  --el-height: var(--el-height-sm);
+}
 
-  .is-md {
-    --el-height: var(--el-height-md);
-  }
+.is-md {
+  --el-height: var(--el-height-md);
+}
 
-  .is-lg {
-    --el-height: var(--el-height-lg);
-  }
+.is-lg {
+  --el-height: var(--el-height-lg);
+}
 
-  .is-xl {
-    --el-height: var(--el-height-xl);
-  }
+.is-xl {
+  --el-height: var(--el-height-xl);
 }

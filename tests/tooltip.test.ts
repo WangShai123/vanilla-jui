@@ -41,6 +41,41 @@ afterEach(() => {
 });
 
 describe('Tooltip', () => {
+  it('uses Drop to show on focus, describe the trigger and dismiss with Escape', () => {
+    const button = target();
+    const other = target('other');
+    button.setAttribute('aria-describedby', 'existing');
+    tooltip = createTooltip(button, { message: 'Keyboard hint', delay: 0 });
+
+    button.focus();
+    const role =
+      tooltip.element?.querySelector<HTMLElement>('[role="tooltip"]');
+    expect(tooltip.drop?.isVisible).toBe(true);
+    expect(role?.isConnected).toBe(true);
+    expect(button.getAttribute('aria-describedby')).toBe(
+      `existing ${role?.id}`
+    );
+    expect(document.activeElement).toBe(button);
+
+    button.dispatchEvent(new MouseEvent('mouseenter'));
+    button.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(tooltip.drop?.isVisible).toBe(true);
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+    expect(tooltip.drop?.isVisible).toBe(false);
+    expect(button.getAttribute('aria-describedby')).toBe('existing');
+
+    other.focus();
+    button.focus();
+    expect(tooltip.drop?.isVisible).toBe(true);
+    other.focus();
+    expect(tooltip.drop?.isVisible).toBe(false);
+    button.focus();
+    tooltip.destroy();
+    expect(button.getAttribute('aria-describedby')).toBe('existing');
+  });
+
   it('builds tooltip content through Drop with stable data markers', () => {
     const button = target();
     tooltip = createTooltip(button, {

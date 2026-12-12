@@ -1,108 +1,106 @@
-@layer components {
-  .j-tabs {
-    --tab-wrap-border: none;
+.j-tabs {
+  --tab-wrap-border: none;
 
-    display: flex;
-  }
+  display: flex;
+}
 
-  .j-tabs,
-  .j-tabs[data-direction='top'] {
-    flex-direction: column;
-  }
+.j-tabs,
+.j-tabs[data-direction='top'] {
+  flex-direction: column;
+}
 
-  .j-tabs[data-direction='bottom'] {
-    flex-direction: column-reverse;
-  }
+.j-tabs[data-direction='bottom'] {
+  flex-direction: column-reverse;
+}
 
-  .j-tabs[data-direction='left'] {
-    flex-direction: row;
-  }
+.j-tabs[data-direction='left'] {
+  flex-direction: row;
+}
 
-  .j-tabs[data-direction='right'] {
-    flex-direction: row-reverse;
-  }
+.j-tabs[data-direction='right'] {
+  flex-direction: row-reverse;
+}
 
-  .j-tabs .tab-wrap {
-    overflow: hidden;
-    position: relative;
-    margin: 0;
-    padding: var(--tab-wrap-padding, 4px);
-    width: var(--tab-wrap-width, fit-content);
-    background-color: var(--tab-bg, var(--ui-bg-subtle));
-    border-radius: var(--tab-wrap-radius, var(--radius-md));
-  }
+.j-tabs .tab-wrap {
+  overflow: hidden;
+  position: relative;
+  margin: 0;
+  padding: var(--tab-wrap-padding, 4px);
+  width: var(--tab-wrap-width, fit-content);
+  background-color: var(--tab-bg, var(--ui-bg-subtle));
+  border-radius: var(--tab-wrap-radius, var(--radius-md));
+}
 
-  .j-tabs[data-direction='top'] .tab-wrap {
-    border-bottom: var(--tab-wrap-border);
-  }
+.j-tabs[data-direction='top'] .tab-wrap {
+  border-bottom: var(--tab-wrap-border);
+}
 
-  .j-tabs[data-direction='bottom'] .tab-wrap {
-    border-top: var(--tab-wrap-border);
-  }
+.j-tabs[data-direction='bottom'] .tab-wrap {
+  border-top: var(--tab-wrap-border);
+}
 
-  .j-tabs[data-direction='left'] .tab-wrap {
-    border-right: var(--tab-wrap-border);
-  }
+.j-tabs[data-direction='left'] .tab-wrap {
+  border-right: var(--tab-wrap-border);
+}
 
-  .j-tabs[data-direction='right'] .tab-wrap {
-    border-left: var(--tab-wrap-border);
-  }
+.j-tabs[data-direction='right'] .tab-wrap {
+  border-left: var(--tab-wrap-border);
+}
 
-  .j-tabs .tab-nav {
-    position: relative;
-    display: flex;
-    -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth;
-  }
+.j-tabs .tab-nav {
+  position: relative;
+  display: flex;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
 
-  .j-tabs .tab-indicator {
-    background-color: var(--tab-indicator-bg, var(--tone-soft));
-    border-radius: var(--tab-indicator-radius, var(--radius-md));
-  }
+.j-tabs .tab-indicator {
+  background-color: var(--tab-indicator-bg, var(--tone-soft));
+  border-radius: var(--tab-indicator-radius, var(--radius-md));
+}
 
-  .j-tabs[data-direction='left'] .tab-nav,
-  .j-tabs[data-direction='right'] .tab-nav {
-    flex-direction: column;
-  }
+.j-tabs[data-direction='left'] .tab-nav,
+.j-tabs[data-direction='right'] .tab-nav {
+  flex-direction: column;
+}
 
-  .j-tabs .tab-nav .tab-item {
-    padding: var(--tab-item-padding, 6px 12px);
-    margin: 0;
-    color: var(--tab-fg, var(--tone-body));
-    font-weight: 500;
+.j-tabs .tab-nav .tab-item {
+  padding: var(--tab-item-padding, 6px 12px);
+  margin: 0;
+  color: var(--tab-fg, var(--tone-body));
+  font-weight: 500;
 
-    flex-shrink: 0;
-    cursor: pointer;
-    position: relative;
-  }
+  flex-shrink: 0;
+  cursor: pointer;
+  position: relative;
+}
 
-  .j-tabs .tab-nav .tab-item:hover {
-    --tab-fg: var(--tone-solid);
-  }
+.j-tabs .tab-nav .tab-item:hover {
+  --tab-fg: var(--tone-solid);
+}
 
-  .j-tabs .tab-nav .tab-item[aria-selected='true'] {
-    --tab-fg: var(--tone-solid);
-  }
+.j-tabs .tab-nav .tab-item[aria-selected='true'] {
+  --tab-fg: var(--tone-solid);
+}
 
-  .j-tabs .tab-nav .tab-item[aria-disabled='true'] {
-    --tab-fg: var(--ui-fg-disabled);
-  }
+.j-tabs .tab-nav .tab-item[aria-disabled='true'] {
+  --tab-fg: var(--ui-fg-disabled);
+}
 
-  .j-tabs .tab-panel {
-    padding: var(--tab-panel-padding, 12px);
-    margin: 0;
-    flex: 1;
-  }
+.j-tabs .tab-panel {
+  padding: var(--tab-panel-padding, 12px);
+  margin: 0;
+  flex: 1;
+}
 
-  .j-tabs .tab-panel .panel-item {
-    margin: 0;
+.j-tabs .tab-panel .panel-item {
+  margin: 0;
 
-    display: none;
-    position: relative;
-    min-height: 22px;
-  }
+  display: none;
+  position: relative;
+  min-height: 22px;
+}
 
-  .j-tabs .tab-panel .panel-item[aria-hidden='false'] {
-    display: block;
-  }
+.j-tabs .tab-panel .panel-item[aria-hidden='false'] {
+  display: block;
 }

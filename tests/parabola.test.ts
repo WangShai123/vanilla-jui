@@ -64,10 +64,12 @@ beforeEach(() => {
       return animationFrameId;
     }),
     configurable: true,
+    writable: true,
   });
   Object.defineProperty(window, 'cancelAnimationFrame', {
     value: vi.fn(),
     configurable: true,
+    writable: true,
   });
   vi.spyOn(performance, 'now').mockReturnValue(0);
 });

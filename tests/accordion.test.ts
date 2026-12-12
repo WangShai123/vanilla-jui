@@ -212,7 +212,7 @@ describe('Accordion', () => {
     expect(accordion.element?.querySelector('.accordion-header')).toBeNull();
 
     const title = accordion.element?.querySelector<HTMLElement>(
-      '[data-accordion-title="advanced"]'
+      '[data-accordion-header="advanced"] [data-accordion-title]'
     );
     title?.click();
     await Promise.resolve();

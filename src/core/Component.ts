@@ -1,17 +1,16 @@
-import { flushSync } from 'vanilla-signal';
+import {
+  createDeepStore,
+  createScope,
+  flushSync,
+  untrack,
+} from 'vanilla-signal';
 
 import { isPlainObject } from '../utilities/object.ts';
 import { createOwnedView } from './view.ts';
 
 export type ComponentProps = Record<string, unknown>;
 export type ComponentState = Record<string, unknown>;
-export type ComponentCleanup =
-  | void
-  | (() => void)
-  | {
-      destroy: () => void;
-    };
-export type ComponentPluginOptions = Record<string, unknown> | undefined;
+export type ComponentCleanup = void | (() => void) | { destroy: () => void };
 
 export interface ComponentRuntime {
   built: boolean;
@@ -37,27 +36,18 @@ export interface ComponentController<
   setState(patch?: Partial<TState> | null): this;
   setState<TKey extends keyof TState>(key: TKey, value: TState[TKey]): this;
   own(cleanup: ComponentCleanup): this;
-  use(
-    plugin: ComponentPlugin<this> | null | undefined,
-    options?: ComponentPluginOptions
-  ): this;
   on(event: string, listener: ComponentListener): this;
   off(event: string, listener: ComponentListener): this;
   emit(event: string, ...args: unknown[]): this;
   destroy(): void;
 }
 
-export type ComponentPlugin<TComponent = ComponentController> =
-  | ((
-      component: TComponent,
-      options?: ComponentPluginOptions
-    ) => ComponentCleanup)
-  | {
-      install: (
-        component: TComponent,
-        options?: ComponentPluginOptions
-      ) => ComponentCleanup;
-    };
+export type FunctionalComponent<
+  TProps extends ComponentProps,
+  TState extends ComponentState,
+  TElement extends Element,
+  TActions extends object = object,
+> = ComponentController<TProps, TState, TElement> & TActions;
 
 export interface ComponentContext<
   TProps extends ComponentProps,
@@ -73,105 +63,147 @@ export interface ComponentContext<
   emit: (event: string, ...args: unknown[]) => void;
 }
 
-export interface ComponentDefinition<
+export interface ComponentSetupContext<
+  TProps extends ComponentProps,
+  TState extends ComponentState,
+  TElement extends Element,
+  TActions extends object,
+> extends ComponentContext<TProps, TState, TElement> {
+  readonly component: FunctionalComponent<TProps, TState, TElement, TActions>;
+}
+
+interface ComponentSetup<
   TProps extends ComponentProps,
   TState extends ComponentState,
   TElement extends Element,
   TActions extends object,
 > {
-  name: string;
-  ownsElement?: boolean;
-  props: TProps;
-  state: TState;
   view: (context: ComponentContext<TProps, TState, TElement>) => TElement;
   actions?: TActions;
   normalizeStatePatch?: (patch: Partial<TState>) => Partial<TState>;
   validateStatePatch?: (patch: Partial<TState>, state: TState) => void;
   onBuild?: (context: ComponentContext<TProps, TState, TElement>) => void;
-  onMount?: (context: ComponentContext<TProps, TState, TElement>) => void;
+  onMount?: (
+    context: ComponentContext<TProps, TState, TElement>
+  ) => ComponentCleanup;
   onUnmount?: (context: ComponentContext<TProps, TState, TElement>) => void;
   onDestroy?: (context: ComponentContext<TProps, TState, TElement>) => void;
 }
 
-export type FunctionalComponent<
+export interface ComponentDefinition<
+  TInput,
   TProps extends ComponentProps,
   TState extends ComponentState,
   TElement extends Element,
   TActions extends object = object,
-> = ComponentController<TProps, TState, TElement> & TActions;
-
-const globalPlugins = new Map<string, ComponentPlugin>();
-
-export function useComponentPlugin(
-  name: string,
-  plugin: ComponentPlugin | null | undefined
-): void {
-  if (!name || !plugin) return;
-  globalPlugins.set(name, plugin);
-}
-
-export function removeComponentPlugin(name: string): void {
-  globalPlugins.delete(name);
+> {
+  name: string;
+  ownsElement?: boolean;
+  resolveProps: (input: TInput) => TProps;
+  state: (props: TProps) => TState;
+  setup: (
+    context: ComponentSetupContext<TProps, TState, TElement, TActions>
+  ) => ComponentSetup<TProps, TState, TElement, TActions>;
 }
 
 function runCleanup(cleanup: ComponentCleanup): void {
-  if (typeof cleanup === 'function') cleanup();
-  else if (cleanup && typeof cleanup.destroy === 'function') cleanup.destroy();
+  try {
+    if (typeof cleanup === 'function') cleanup();
+    else if (cleanup) cleanup.destroy();
+  } catch {
+    // A failed disposer should leave other resources available for cleanup.
+  }
 }
 
 export function defineComponent<
+  TInput,
   TProps extends ComponentProps,
   TState extends ComponentState,
   TElement extends Element,
   TActions extends object = object,
 >(
-  definition: ComponentDefinition<TProps, TState, TElement, TActions>
-): FunctionalComponent<TProps, TState, TElement, TActions> {
-  const runtime: ComponentRuntime = {
-    built: false,
-    mounted: false,
-    destroyed: false,
+  definition: ComponentDefinition<TInput, TProps, TState, TElement, TActions>
+): (input: TInput) => FunctionalComponent<TProps, TState, TElement, TActions> {
+  return (input) => {
+    const props = definition.resolveProps(input);
+    const state = createDeepStore(definition.state(props)) as TState;
+    return instantiate(
+      definition.name,
+      props,
+      state,
+      definition.setup,
+      definition.ownsElement
+    );
   };
+}
+
+function instantiate<
+  TProps extends ComponentProps,
+  TState extends ComponentState,
+  TElement extends Element,
+  TActions extends object,
+>(
+  name: string,
+  props: TProps,
+  state: TState,
+  setup: ComponentDefinition<
+    unknown,
+    TProps,
+    TState,
+    TElement,
+    TActions
+  >['setup'],
+  ownsElement = true
+): FunctionalComponent<TProps, TState, TElement, TActions> {
+  const runtime = { built: false, mounted: false, destroyed: false };
   const listeners = new Map<string, Set<ComponentListener>>();
   const resources = new Set<ComponentCleanup>();
-  const plugins = new Map<ComponentPlugin<unknown>, ComponentCleanup>();
+  const scope = createScope();
   let element: TElement | null = null;
-  let disposeView: (() => void) | null = null;
+  let disposeView: (() => void) | undefined;
+  let disposeMount: (() => void) | undefined;
   let component: FunctionalComponent<TProps, TState, TElement, TActions>;
 
   const assertActive = (operation: string): void => {
-    if (runtime.destroyed) {
-      throw new Error(`${definition.name}.${operation}: instance destroyed`);
-    }
+    if (runtime.destroyed)
+      throw new Error(`${name}.${operation}: instance destroyed`);
   };
-
   const emit = (event: string, ...args: unknown[]): void => {
     for (const listener of listeners.get(event) || []) {
-      try {
-        listener(...args);
-      } catch {
-        // Listener failures must not interrupt the component lifecycle.
-      }
+      runCleanup(() => listener(...args));
     }
   };
+  const own = (cleanup: ComponentCleanup): void => {
+    if (!cleanup) return;
+    if (runtime.destroyed) runCleanup(cleanup);
+    else resources.add(cleanup);
+  };
+  const releaseMount = (): void => {
+    const dispose = disposeMount;
+    disposeMount = undefined;
+    runCleanup(dispose);
+  };
 
-  const context: ComponentContext<TProps, TState, TElement> = {
-    props: definition.props,
-    state: definition.state,
+  const context: ComponentSetupContext<TProps, TState, TElement, TActions> = {
+    props,
+    state,
     runtime,
     get element() {
       return element;
     },
-    own(cleanup) {
-      if (cleanup) resources.add(cleanup);
+    get component() {
+      if (!component)
+        throw new Error(`${name}: component is unavailable during setup`);
+      return component;
     },
+    own,
     assertActive,
     emit,
   };
 
   const controller: ComponentController<TProps, TState, TElement> = {
-    props: definition.props,
-    state: definition.state,
+    props,
+    state,
     runtime,
     get element() {
       return element;
@@ -179,38 +211,75 @@ export function defineComponent<
     build() {
       assertActive('build');
       if (runtime.built) return component;
-
-      const ownedView = createOwnedView(() => definition.view(context), {
-        removeOnDispose: definition.ownsElement,
-      });
-      element = ownedView.element;
-      disposeView = ownedView.dispose;
-      runtime.built = true;
-      definition.onBuild?.(context);
+      const previousResources = new Set(resources);
+      try {
+        const ownedView = scope.run(() =>
+          createOwnedView(() => definition.view(context), {
+            removeOnDispose: ownsElement,
+          })
+        );
+        if (!ownedView)
+          throw new Error(`${name}.build: instance scope disposed`);
+        element = ownedView.element;
+        disposeView = ownedView.dispose;
+        runtime.built = true;
+        definition.onBuild?.(context);
+      } catch (error) {
+        runCleanup(disposeView);
+        disposeView = undefined;
+        element = null;
+        runtime.built = false;
+        for (const cleanup of [...resources].reverse()) {
+          if (!previousResources.has(cleanup)) {
+            resources.delete(cleanup);
+            runCleanup(cleanup);
+          }
+        }
+        throw error;
+      }
       emit('build', component);
       return component;
     },
     mount(container) {
       assertActive('mount');
       if (!runtime.built) component.build();
-      if (!element) {
-        throw new Error(
-          `${definition.name}.mount: view did not create an element.`
-        );
-      }
+      if (!element)
+        throw new Error(`${name}.mount: view did not create an element.`);
+      if (runtime.mounted && element.parentNode === container) return component;
+      if (runtime.mounted) component.unmount();
       if (element.parentNode !== container) container.appendChild(element);
       runtime.mounted = true;
-      definition.onMount?.(context);
-      emit('mount', component, container);
+      const onMount = definition.onMount;
+      if (onMount) {
+        const mountScope = createScope();
+        let cleanup: ComponentCleanup;
+        const dispose = () => {
+          runCleanup(cleanup);
+          mountScope.dispose();
+        };
+        disposeMount = dispose;
+        try {
+          cleanup = mountScope.run(() => untrack(() => onMount(context)));
+          if (disposeMount !== dispose) runCleanup(cleanup);
+        } catch (error) {
+          if (disposeMount === dispose) component.unmount();
+          throw error;
+        }
+      }
+      if (runtime.mounted) emit('mount', component, container);
       return component;
     },
     unmount() {
       assertActive('unmount');
       if (!runtime.mounted && !element?.parentNode) return component;
-      definition.onUnmount?.(context);
-      if (definition.ownsElement !== false) element?.remove();
       runtime.mounted = false;
-      emit('unmount', component);
+      try {
+        definition.onUnmount?.(context);
+      } finally {
+        releaseMount();
+        if (ownsElement) element?.remove();
+        emit('unmount', component);
+      }
       return component;
     },
     setState(
@@ -223,48 +292,32 @@ export function defineComponent<
           ? { [keyOrPatch]: value }
           : keyOrPatch;
       if (!isPlainObject(patch)) {
-        throw new Error(
-          `${definition.name}.setState: expects a plain object patch.`
-        );
+        throw new Error(`${name}.setState: expects a plain object patch.`);
       }
-
       const normalized = definition.normalizeStatePatch
         ? definition.normalizeStatePatch(patch as Partial<TState>)
         : (patch as Partial<TState>);
       if (!isPlainObject(normalized)) {
-        throw new Error(
-          `${definition.name}.setState: expects a plain object patch.`
-        );
+        throw new Error(`${name}.setState: expects a plain object patch.`);
       }
-
       if (definition.validateStatePatch) {
-        definition.validateStatePatch(normalized, definition.state);
+        definition.validateStatePatch(normalized, state);
       } else {
         for (const key of Object.keys(normalized)) {
-          if (!Object.hasOwn(definition.state, key)) {
+          if (!Object.hasOwn(state, key)) {
             throw new Error(
-              `${definition.name}.setState: "${key}" is not a supported state key.`
+              `${name}.setState: "${key}" is not a supported state key.`
             );
           }
         }
       }
-
       flushSync(() => {
-        Object.assign(definition.state, normalized);
+        Object.assign(state, normalized);
       });
       return component;
     },
     own(cleanup) {
-      if (cleanup) resources.add(cleanup);
-      return component;
-    },
-    use(plugin, options) {
-      if (!plugin) return component;
-      const cleanup =
-        typeof plugin === 'function'
-          ? plugin(component, options)
-          : plugin.install(component, options);
-      plugins.set(plugin as ComponentPlugin<unknown>, cleanup);
+      own(cleanup);
       return component;
     },
     on(event, listener) {
@@ -288,45 +341,48 @@ export function defineComponent<
     destroy() {
       if (runtime.destroyed) return;
       runtime.destroyed = true;
-      definition.onDestroy?.(context);
-      emit('destroy', component);
-
-      for (const cleanup of resources) {
-        try {
-          runCleanup(cleanup);
-        } catch {
-          // Cleanup is best-effort; remaining resources must still be released.
-        }
+      try {
+        definition.onDestroy?.(context);
+      } finally {
+        emit('destroy', component);
+        releaseMount();
+        releaseInstance();
+        runCleanup(disposeView);
+        if (ownsElement) element?.remove();
+        element = null;
+        runtime.built = false;
+        runtime.mounted = false;
+        listeners.clear();
       }
-      resources.clear();
-
-      for (const cleanup of plugins.values()) {
-        try {
-          runCleanup(cleanup);
-        } catch {
-          // Plugin cleanup must not prevent view disposal.
-        }
-      }
-      plugins.clear();
-
-      disposeView?.();
-      disposeView = null;
-      if (definition.ownsElement !== false) element?.remove();
-      element = null;
-      runtime.built = false;
-      runtime.mounted = false;
-      listeners.clear();
     },
   };
+  const releaseInstance = (): void => {
+    for (const cleanup of [...resources].reverse()) runCleanup(cleanup);
+    resources.clear();
+    runCleanup(() => scope.dispose());
+  };
 
-  component = Object.assign(
-    controller,
-    definition.actions || {}
-  ) as FunctionalComponent<TProps, TState, TElement, TActions>;
-
-  for (const plugin of globalPlugins.values()) {
-    component.use(plugin as ComponentPlugin<typeof component>);
+  let definition: ComponentSetup<TProps, TState, TElement, TActions>;
+  try {
+    const configuration = scope.run(() => untrack(() => setup(context)));
+    if (!configuration) throw new Error(`${name}: setup did not return a view`);
+    definition = configuration;
+    const actions = Object.getOwnPropertyDescriptors(definition.actions ?? {});
+    for (const key of Reflect.ownKeys(actions)) {
+      if (Object.hasOwn(controller, key)) {
+        throw new Error(
+          `${name}: action "${String(key)}" conflicts with the component API`
+        );
+      }
+    }
+    component = Object.defineProperties(
+      controller,
+      actions
+    ) as typeof component;
+  } catch (error) {
+    runtime.destroyed = true;
+    releaseInstance();
+    throw error;
   }
-
   return component;
 }

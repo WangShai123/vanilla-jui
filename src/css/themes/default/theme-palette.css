@@ -1,67 +1,65 @@
-@layer components {
-  .j-themes {
-    padding: 16px 16px 32px;
-  }
+.j-themes {
+  padding: 16px 16px 32px;
+}
 
-  .j-themes .theme-title {
-    margin: 0 0 16px;
-  }
+.j-themes .theme-title {
+  margin: 0 0 16px;
+}
 
-  .j-themes .theme-container,
-  .j-themes .theme-item {
-    display: flex;
-    flex-direction: column;
-  }
+.j-themes .theme-container,
+.j-themes .theme-item {
+  display: flex;
+  flex-direction: column;
+}
 
-  .j-themes .theme-container {
-    gap: 16px;
-  }
+.j-themes .theme-container {
+  gap: 16px;
+}
 
-  .j-themes .theme-item {
-    gap: 8px;
-  }
+.j-themes .theme-item {
+  gap: 8px;
+}
 
-  .j-themes .item-title {
-    font-size: var(--font-size-md);
-    font-weight: 700;
-  }
+.j-themes .item-title {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
 
-  .j-themes .items {
-    gap: 4px;
+.j-themes .items {
+  gap: 4px;
 
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
 
-  .j-themes .j-btn {
-    min-width: 0;
-    overflow: hidden;
-  }
+.j-themes .j-btn {
+  min-width: 0;
+  overflow: hidden;
+}
 
-  .j-themes [data-theme-group='theme'] .j-btn {
-    justify-content: flex-start;
-    --btn-padding: 0 8px;
-  }
+.j-themes [data-theme-group='theme'] .j-btn {
+  justify-content: flex-start;
+  --btn-padding: 0 8px;
+}
 
-  .j-themes .j-btn .item-hex {
-    width: var(--font-size-xs);
-    height: var(--font-size-xs);
+.j-themes .j-btn .item-hex {
+  width: var(--font-size-xs);
+  height: var(--font-size-xs);
 
-    display: inline-block;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
+  display: inline-block;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
 
-  .mobile .j-themes {
-    padding: 16px 16px 64px;
-  }
+.mobile .j-themes {
+  padding: 16px 16px 64px;
+}
 
-  .mobile .j-themes [data-theme-group='theme'] .j-btn {
-    --btn-padding: 0 6px;
-  }
+.mobile .j-themes [data-theme-group='theme'] .j-btn {
+  --btn-padding: 0 6px;
+}
 
-  .j-themes .j-btn .el-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
+.j-themes .j-btn .el-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

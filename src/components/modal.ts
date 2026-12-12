@@ -1,5 +1,4 @@
 import {
-  createDeepStore,
   createEffect,
   createSignal,
   flushSync,
@@ -10,24 +9,25 @@ import { translate } from '../utilities/locale.ts';
 import {
   type FunctionalComponent,
   defineComponent,
-} from '../core/component.ts';
+} from '../core/Component.ts';
 import { icon } from '../primitives/icons.ts';
 import { createLoading } from '../primitives/loading.ts';
-import { createPopup } from '../primitives/popup.ts';
 import {
-  all,
   asRenderable,
   joinClasses,
-  q,
   type RenderableContent,
 } from '../utilities/dom.ts';
 import { domId } from '../utilities/id.ts';
+import { createBackdrop } from '../core/backdrop.ts';
+import { createPortal } from '../core/portal.ts';
+import { popupLayoutStyle } from '../core/popup-layout.ts';
 import {
   createMotionGroup,
   createTransition,
   type TransitionTarget,
 } from '../core/motion.ts';
 import { createPresence } from '../core/presence.ts';
+import { createOverlayLayer } from '../core/overlay.ts';
 import {
   type ConfigRule,
   type ConfigSchema,
@@ -66,6 +66,9 @@ export interface ModalText {
 }
 
 type ModalStyle = string | Partial<CSSStyleDeclaration> | null;
+
+const MODAL_ENTER = { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
+const MODAL_LEAVE = { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)' };
 
 export interface ModalProps extends Record<string, unknown> {
   content?: ModalContent;
@@ -124,7 +127,6 @@ interface ModalState extends Record<string, unknown> {
 
 interface ModalCache {
   initial: ResolvedModalProps;
-  previousActiveElement: HTMLElement | null;
   content: ModalContentResult;
   contentSource: ModalContent | null;
   hasContent: boolean;
@@ -134,7 +136,7 @@ interface ModalCache {
 type ModalStatePatch = Partial<ModalState>;
 
 const DEFAULT_CLASS_NAMES: ModalClassNames = {
-  layout: 'j-popup-layout',
+  layout: '',
   modal: 'j-modal',
   header: 'modal-header',
   body: 'modal-body',
@@ -285,9 +287,6 @@ function normalizeProps(input: ModalProps): ResolvedModalProps {
   };
 }
 
-let modalScrollLockCount = 0;
-let modalBodyOverflow = '';
-
 interface ModalActions {
   show(): Modal;
   hide(): Modal;
@@ -325,527 +324,562 @@ function createModalTransition(
   return createTransition(target, {
     enter: {
       keyframes: keyframes(hidden, visible),
-      options: { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+      options: MODAL_ENTER,
     },
     leave: {
       keyframes: keyframes(visible, hidden),
-      options: { duration: 150, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+      options: MODAL_LEAVE,
     },
   });
 }
 
-export function createModal(input: ModalProps = {}): Modal {
-  const props = normalizeProps(input);
-  const state = createDeepStore(createModalState(props)) as ModalState;
-  const cache: ModalCache = {
-    initial: cloneProps(props),
-    previousActiveElement: null,
-    content: null,
-    contentSource: null,
-    hasContent: false,
-    updatedAt: 0,
-  };
-  const events = new Map<string, () => void>();
-  const [motionVisible, setMotionVisible] = createSignal(false);
-  const [resolvedContent, setResolvedContent] =
-    createSignal<ResolvedModalContent>({ value: null });
-  let modal!: Modal;
-  let dialog: HTMLElement | null = null;
-  let loadingElement: HTMLDivElement | null = null;
-  let scrollLocked = false;
-  let contentLoadId = 0;
+const instantiateModal = defineComponent<
+  ModalProps,
+  ResolvedModalProps,
+  ModalState,
+  HTMLElement,
+  ModalActions
+>({
+  name: 'Modal',
+  resolveProps: normalizeProps,
+  state: createModalState,
+  setup(context) {
+    const { props, state } = context;
+    const cache: ModalCache = {
+      initial: cloneProps(props),
+      content: null,
+      contentSource: null,
+      hasContent: false,
+      updatedAt: 0,
+    };
+    const events = new Map<string, () => void>();
+    const [motionVisible, setMotionVisible] = createSignal(false);
+    const [resolvedContent, setResolvedContent] =
+      createSignal<ResolvedModalContent>({ value: null });
+    const instance = () => context.component;
+    let dialog: HTMLElement | null = null;
+    let loadingElement: HTMLDivElement | null = null;
+    let contentLoadId = 0;
+    let actionId = 0;
 
-  const isBusy = (): boolean => state.processing;
-  const isContentCacheValid = (source: ModalContent): boolean => {
-    if (!props.cache || !cache.hasContent || cache.contentSource !== source) {
-      return false;
-    }
-    const ttl = normalizeTtl(props.ttl);
-    return !ttl || Date.now() - cache.updatedAt <= ttl;
-  };
-  const setContentCache = (
-    source: ModalContent,
-    content: ModalContentResult
-  ): void => {
-    if (!props.cache) return;
-    cache.content = content;
-    cache.contentSource = source;
-    cache.hasContent = true;
-    cache.updatedAt = Date.now();
-  };
-  const clearContentCache = (): void => {
-    cache.content = null;
-    cache.contentSource = null;
-    cache.hasContent = false;
-    cache.updatedAt = 0;
-  };
-  const clearEvents = (): void => {
-    for (const dispose of events.values()) dispose();
-    events.clear();
-  };
-  const listen = (
-    key: string,
-    target: EventTarget,
-    type: string,
-    listener: EventListener
-  ): void => {
-    events.get(key)?.();
-    target.addEventListener(type, listener);
-    events.set(key, () => target.removeEventListener(type, listener));
-  };
-  const lockScroll = (): void => {
-    if (scrollLocked) return;
-    if (modalScrollLockCount === 0) {
-      modalBodyOverflow = document.documentElement.style.overflow;
-      document.documentElement.style.overflow = 'hidden';
-    }
-    modalScrollLockCount += 1;
-    scrollLocked = true;
-  };
-  const unlockScroll = (): void => {
-    if (!scrollLocked) return;
-    modalScrollLockCount = Math.max(0, modalScrollLockCount - 1);
-    if (modalScrollLockCount === 0) {
-      document.documentElement.style.overflow = modalBodyOverflow;
-      modalBodyOverflow = '';
-    }
-    scrollLocked = false;
-  };
-  const restoreFocus = (): void => {
-    const target = cache.previousActiveElement;
-    cache.previousActiveElement = null;
-    if (target && document.contains(target)) target.focus();
-  };
-  const motion = createMotionGroup(
-    createModalTransition(() => modal.element, { opacity: 0 }, { opacity: 1 }),
-    createModalTransition(
-      () => dialog,
-      { opacity: 0, transform: 'translateY(8px) scale(0.98)' },
-      { opacity: 1, transform: 'translateY(0) scale(1)' }
-    )
-  );
-  const presence = createPresence({
-    elements: () => [modal.element, dialog],
-    mount: () => {
-      modal.mount(document.body);
-      lockScroll();
-    },
-    activate: () => setMotionVisible(true),
-    deactivate: () => setMotionVisible(false),
-    motion,
-    unmount: () => {
-      modal.unmount();
-      unlockScroll();
-      restoreFocus();
-    },
-  });
-  const syncLoadingElement = (): void => {
-    const busy = state.loading || state.processing;
-    if (busy) {
-      if (!loadingElement) loadingElement = createLoading();
-      if (dialog && loadingElement.parentElement !== dialog) {
-        dialog.append(loadingElement);
+    const isBusy = (): boolean => state.processing;
+    const isContentCacheValid = (source: ModalContent): boolean => {
+      if (!props.cache || !cache.hasContent || cache.contentSource !== source) {
+        return false;
       }
-      return;
-    }
-    loadingElement?.remove();
-    loadingElement = null;
-  };
-  const setProcessing = (value: boolean): void => {
-    if (state.processing === value) return;
-    flushSync(() => {
-      state.processing = value;
+      const ttl = normalizeTtl(props.ttl);
+      return !ttl || Date.now() - cache.updatedAt <= ttl;
+    };
+    const setContentCache = (
+      source: ModalContent,
+      content: ModalContentResult
+    ): void => {
+      if (!props.cache) return;
+      cache.content = content;
+      cache.contentSource = source;
+      cache.hasContent = true;
+      cache.updatedAt = Date.now();
+    };
+    const clearContentCache = (): void => {
+      cache.content = null;
+      cache.contentSource = null;
+      cache.hasContent = false;
+      cache.updatedAt = 0;
+    };
+    const clearEvents = (): void => {
+      for (const dispose of events.values()) dispose();
+      events.clear();
+    };
+    const listen = (
+      key: string,
+      target: EventTarget,
+      type: string,
+      listener: EventListener
+    ): void => {
+      events.get(key)?.();
+      target.addEventListener(type, listener);
+      events.set(key, () => target.removeEventListener(type, listener));
+    };
+    const layer = createOverlayLayer({
+      panel: () => dialog,
+      surface: () => context.element,
+      backdrop: () => backdrop.element,
+      modal: true,
+      lockScroll: true,
+      dismiss(reason) {
+        if (!state.visible || isBusy()) return false;
+        if (reason === 'escape-key' ? !props.escClose : !props.bgClose)
+          return false;
+        instance().hide();
+        return true;
+      },
     });
-  };
-  const finishProcessing = (): void => {
-    if (state.visible && presence.phase !== 'leaving') {
-      setProcessing(false);
-    }
-  };
-  const loadContent = (source: ModalContent = state.content): void => {
-    if (isContentCacheValid(source)) {
-      contentLoadId += 1;
-      flushSync(() => {
-        setResolvedContent({ value: cache.content });
-        state.loading = false;
-      });
-      return;
-    }
-
-    const loadId = ++contentLoadId;
-    if (typeof source !== 'function') {
-      clearContentCache();
-      flushSync(() => {
-        setResolvedContent({ value: source });
-        state.loading = false;
-      });
-      return;
-    }
-
-    let result: ModalContentResult | Promise<ModalContentResult>;
-    try {
-      result = source(modal);
-    } catch (error) {
-      console.error('Modal.content error:', error);
-      flushSync(() => {
-        setResolvedContent({ value: null });
-        state.loading = false;
-      });
-      return;
-    }
-    if (!isPromiseLike<ModalContentResult>(result)) {
-      setContentCache(source, result);
-      flushSync(() => {
-        setResolvedContent({ value: result });
-        state.loading = false;
-      });
-      return;
-    }
-
-    flushSync(() => {
-      state.loading = true;
-      setResolvedContent({ value: null });
+    const backdrop = createBackdrop({
+      blur: '4px',
+      visible: motionVisible,
+      onPress: (event) => layer.backdrop(event),
+      enter: MODAL_ENTER,
+      leave: MODAL_LEAVE,
     });
-    void Promise.resolve(result)
-      .then((content) => {
-        if (modal.runtime.destroyed || loadId !== contentLoadId) return;
-        setContentCache(source, content);
+    const portal = createPortal(() => context.element, {
+      before: () => backdrop.element,
+    });
+    const motion = createMotionGroup(
+      backdrop.motion,
+      createModalTransition(
+        () => dialog,
+        { opacity: 0, transform: 'translateY(8px) scale(0.98)' },
+        { opacity: 1, transform: 'translateY(0) scale(1)' }
+      )
+    );
+    const presence = createPresence({
+      elements: () => [backdrop.element, instance().element],
+      mount: () => {
+        portal.mount((target) => instance().mount(target));
+      },
+      activate() {
+        setMotionVisible(true);
+        layer.open();
+      },
+      deactivate() {
+        setMotionVisible(false);
+        layer.leave();
+      },
+      motion,
+      unmount: () => {
+        instance().unmount();
+      },
+    });
+    context.own(() => {
+      presence.cancel();
+      portal.unmount();
+      layer.close();
+    });
+    const syncLoadingElement = (): void => {
+      const busy = state.loading || state.processing;
+      if (busy) {
+        if (!loadingElement) loadingElement = createLoading();
+        if (dialog && loadingElement.parentElement !== dialog) {
+          dialog.append(loadingElement);
+        }
+        return;
+      }
+      loadingElement?.remove();
+      loadingElement = null;
+    };
+    const setProcessing = (value: boolean): void => {
+      if (state.processing === value) return;
+      flushSync(() => {
+        state.processing = value;
+      });
+    };
+    const finishProcessing = (): void => {
+      if (state.visible && presence.phase !== 'leaving') {
+        setProcessing(false);
+      }
+    };
+    const loadContent = (source: ModalContent = state.content): void => {
+      if (isContentCacheValid(source)) {
+        contentLoadId += 1;
         flushSync(() => {
-          setResolvedContent({ value: content });
+          setResolvedContent({ value: cache.content });
+          state.loading = false;
         });
-      })
-      .catch((error) => {
-        if (modal.runtime.destroyed || loadId !== contentLoadId) return;
+        return;
+      }
+
+      const loadId = ++contentLoadId;
+      if (typeof source !== 'function') {
+        clearContentCache();
+        flushSync(() => {
+          setResolvedContent({ value: source });
+          state.loading = false;
+        });
+        return;
+      }
+
+      let result: ModalContentResult | Promise<ModalContentResult>;
+      try {
+        result = source(instance());
+      } catch (error) {
         console.error('Modal.content error:', error);
         flushSync(() => {
           setResolvedContent({ value: null });
+          state.loading = false;
         });
-      })
-      .finally(() => {
-        if (!modal.runtime.destroyed && loadId === contentLoadId) {
+        return;
+      }
+      if (!isPromiseLike<ModalContentResult>(result)) {
+        setContentCache(source, result);
+        flushSync(() => {
+          setResolvedContent({ value: result });
+          state.loading = false;
+        });
+        return;
+      }
+
+      flushSync(() => {
+        state.loading = true;
+        setResolvedContent({ value: null });
+      });
+      void Promise.resolve(result)
+        .then((content) => {
+          if (instance().runtime.destroyed || loadId !== contentLoadId) return;
+          setContentCache(source, content);
+          flushSync(() => {
+            setResolvedContent({ value: content });
+          });
+        })
+        .catch((error) => {
+          if (instance().runtime.destroyed || loadId !== contentLoadId) return;
+          console.error('Modal.content error:', error);
+          flushSync(() => {
+            setResolvedContent({ value: null });
+          });
+        })
+        .finally(() => {
+          if (!instance().runtime.destroyed && loadId === contentLoadId) {
+            flushSync(() => {
+              state.loading = false;
+            });
+          }
+        });
+    };
+    const handleConfirm = (): void => {
+      if (isBusy()) return;
+      const id = ++actionId;
+      let result: void | Promise<void> | undefined;
+      try {
+        result = props.onConfirm?.(instance());
+      } catch (error) {
+        console.error('Modal.onConfirm error:', error);
+        return;
+      }
+      if (!isPromiseLike<void>(result) || id !== actionId) return;
+      setProcessing(true);
+      void Promise.resolve(result)
+        .catch((error) => {
+          if (id === actionId) console.error('Modal.onConfirm error:', error);
+        })
+        .finally(() => {
+          if (id === actionId) finishProcessing();
+        });
+    };
+    const handleCancel = (): void => {
+      if (isBusy()) return;
+      const id = ++actionId;
+      let result: void | Promise<void> | undefined;
+      try {
+        result = props.onCancel?.(instance());
+      } catch (error) {
+        console.error('Modal.onCancel error:', error);
+        return;
+      }
+      if (id !== actionId) return;
+      if (!isPromiseLike<void>(result)) {
+        instance().hide();
+        return;
+      }
+      setProcessing(true);
+      void Promise.resolve(result)
+        .then(() => {
+          if (id !== actionId) return;
+          instance().hide();
+        })
+        .catch((error) => {
+          if (id === actionId) console.error('Modal.onCancel error:', error);
+        })
+        .finally(() => {
+          if (id === actionId) {
+            finishProcessing();
+          }
+        });
+    };
+    const bindVisibleEvents = (): void => {
+      if (!dialog) return;
+      clearEvents();
+      listen('dialog', dialog, 'click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const action =
+          target?.closest<HTMLElement>('[data-action]')?.dataset.action;
+        if (action === 'cancel' || action === 'close') handleCancel();
+        else if (action === 'confirm') handleConfirm();
+      });
+    };
+    const notify = (
+      name: 'onShow' | 'onShown' | 'onHide' | 'onHidden'
+    ): void => {
+      const report = (error: unknown): void => {
+        console.error(`Modal.${name} error:`, error);
+      };
+      try {
+        void Promise.resolve(props[name]?.(instance())).catch(report);
+      } catch (error) {
+        report(error);
+      }
+    };
+    const showFromState = (): void => {
+      if (presence.phase === 'visible' || presence.phase === 'entering') return;
+      if (!instance().element) {
+        throw new Error('Modal.show: build() must be called before show().');
+      }
+      if (presence.phase === 'leaving') setProcessing(false);
+      notify('onShow');
+      if (!state.visible || context.runtime.destroyed) return;
+      const entering = presence.enter();
+      bindVisibleEvents();
+      void entering
+        .then((completed) => {
+          if (completed && !context.runtime.destroyed) notify('onShown');
+        })
+        .catch((error) => console.error('Modal enter error:', error));
+    };
+    const hideFromState = (): void => {
+      if (presence.phase === 'hidden' || presence.phase === 'leaving') return;
+      actionId += 1;
+      notify('onHide');
+      if (state.visible || context.runtime.destroyed) return;
+      clearEvents();
+      contentLoadId += 1;
+      const clearClosedState = (): void => {
+        if (!state.visible && !context.runtime.destroyed) {
           flushSync(() => {
             state.loading = false;
+            state.processing = false;
+            if (!props.cache) setResolvedContent({ value: null });
           });
+          notify('onHidden');
         }
-      });
-  };
-  const handleConfirm = (): void => {
-    if (isBusy()) return;
-    let result: void | Promise<void> | undefined;
-    try {
-      result = props.onConfirm?.(modal);
-    } catch (error) {
-      console.error('Modal.onConfirm error:', error);
-      return;
-    }
-    if (!isPromiseLike<void>(result)) return;
-    setProcessing(true);
-    void Promise.resolve(result)
-      .catch((error) => {
-        console.error('Modal.onConfirm error:', error);
-      })
-      .finally(() => {
-        if (!modal.runtime.destroyed) finishProcessing();
-      });
-  };
-  const handleCancel = (): void => {
-    if (isBusy()) return;
-    let result: void | Promise<void> | undefined;
-    try {
-      result = props.onCancel?.(modal);
-    } catch (error) {
-      console.error('Modal.onCancel error:', error);
-      return;
-    }
-    if (!isPromiseLike<void>(result)) {
-      modal.hide();
-      return;
-    }
-    setProcessing(true);
-    void Promise.resolve(result)
-      .then(() => {
-        if (modal.runtime.destroyed) return;
-        modal.hide();
-      })
-      .catch((error) => {
-        console.error('Modal.onCancel error:', error);
-      })
-      .finally(() => {
-        if (!modal.runtime.destroyed) {
-          finishProcessing();
-        }
-      });
-  };
-  const trapFocus = (event: KeyboardEvent): void => {
-    if (!dialog) return;
-    const focusable = all<HTMLElement>(
-      'a[href], button:not([disabled]):not([data-action=close]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      dialog
-    ).filter(
-      (element) =>
-        element.offsetParent !== null || element === document.activeElement
-    );
-    if (!focusable.length) {
-      event.preventDefault();
-      dialog.focus();
-      return;
-    }
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first?.focus();
-    }
-  };
-  const focusFirst = (): void => {
-    if (!dialog) return;
-    const first = q<HTMLElement>(
-      'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]):not([data-action=close]), [tabindex]:not([tabindex="-1"])',
-      dialog
-    );
-    if (first) first.focus();
-    else {
-      dialog.setAttribute('tabindex', '-1');
-      dialog.focus();
-    }
-  };
-  const bindVisibleEvents = (): void => {
-    const root = modal.element;
-    if (!root || !dialog) return;
-    clearEvents();
-    listen('root', root, 'click', (event) => {
-      if (props.bgClose && !isBusy() && event.target === root) modal.hide();
-    });
-    listen('dialog', dialog, 'click', (event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      const action =
-        target?.closest<HTMLElement>('[data-action]')?.dataset.action;
-      if (action === 'cancel' || action === 'close') handleCancel();
-      else if (action === 'confirm') handleConfirm();
-    });
-    listen('keyboard', document, 'keydown', (event) => {
-      if (!(event instanceof KeyboardEvent) || !state.visible) return;
-      if (event.key === 'Escape' && props.escClose && !isBusy()) {
-        event.preventDefault();
-        modal.hide();
-      } else if (event.key === 'Tab') trapFocus(event);
-    });
-  };
-  const showFromState = (): void => {
-    if (presence.phase === 'visible' || presence.phase === 'entering') return;
-    if (!modal.element) {
-      throw new Error('Modal.show: build() must be called before show().');
-    }
-    void props.onShow?.(modal);
-    cache.previousActiveElement =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    const entering = presence.enter();
-    bindVisibleEvents();
-    focusFirst();
-    void entering.then((completed) => {
-      if (completed && !modal.runtime.destroyed) void props.onShown?.(modal);
-    });
-  };
-  const hideFromState = (): void => {
-    if (presence.phase === 'hidden' || presence.phase === 'leaving') return;
-    void props.onHide?.(modal);
-    clearEvents();
-    contentLoadId += 1;
-    void presence.leave().then((completed) => {
-      if (completed && !modal.runtime.destroyed) {
-        flushSync(() => {
-          state.loading = false;
-          state.processing = false;
-          if (!props.cache) setResolvedContent({ value: null });
-        });
-        void props.onHidden?.(modal);
-      }
-    });
-  };
-
-  modal = defineComponent({
-    name: 'Modal',
-    props,
-    state,
-    actions: {
-      show() {
-        if (!modal.runtime.built) {
-          throw new Error('Modal.show: build() must be called before show().');
-        }
-        modal.setState('visible', true);
-        return modal;
-      },
-      hide() {
-        flushSync(() => {
-          state.visible = false;
-        });
-        return modal;
-      },
-      reset() {
-        modal.setState({
-          content: cache.initial.content,
-          loading: false,
-          processing: false,
-        });
-        clearContentCache();
-        setResolvedContent({ value: null });
-        return modal;
-      },
-    },
-    normalizeStatePatch(patch: ModalStatePatch) {
-      return {
-        ...patch,
       };
-    },
-    validateStatePatch(patch: ModalStatePatch) {
-      validateParam('state', patch, MODAL_UPDATE_RULE, 'Modal.setState');
-      for (const key of Object.keys(patch)) {
-        if (!Object.hasOwn(MODAL_STATE_SCHEMA, key)) {
-          throw new Error(
-            `Modal.setState: "${key}" is not a supported state key.`
+      void presence
+        .leave()
+        .then((completed) => {
+          if (completed) clearClosedState();
+        })
+        .catch((error) => {
+          console.error('Modal leave error:', error);
+          clearClosedState();
+        });
+    };
+
+    return {
+      actions: {
+        show() {
+          if (!instance().runtime.built) {
+            throw new Error(
+              'Modal.show: build() must be called before show().'
+            );
+          }
+          instance().setState('visible', true);
+          return instance();
+        },
+        hide() {
+          flushSync(() => {
+            state.visible = false;
+          });
+          return instance();
+        },
+        reset() {
+          actionId += 1;
+          contentLoadId += 1;
+          const unchanged = state.content === cache.initial.content;
+          clearContentCache();
+          if (!state.visible) setResolvedContent({ value: null });
+          instance().setState({
+            content: cache.initial.content,
+            loading: false,
+            processing: false,
+          });
+          if (state.visible && unchanged) loadContent();
+          return instance();
+        },
+      },
+      normalizeStatePatch(patch: ModalStatePatch) {
+        return {
+          ...patch,
+        };
+      },
+      validateStatePatch(patch: ModalStatePatch) {
+        validateParam('state', patch, MODAL_UPDATE_RULE, 'Modal.setState');
+        for (const key of Object.keys(patch)) {
+          if (!Object.hasOwn(MODAL_STATE_SCHEMA, key)) {
+            throw new Error(
+              `Modal.setState: "${key}" is not a supported state key.`
+            );
+          }
+          validateParam(
+            key,
+            patch[key as keyof ModalStatePatch],
+            MODAL_STATE_SCHEMA[key as keyof typeof MODAL_STATE_SCHEMA],
+            'Modal.setState'
           );
         }
-        validateParam(
-          key,
-          patch[key as keyof ModalStatePatch],
-          MODAL_STATE_SCHEMA[key as keyof typeof MODAL_STATE_SCHEMA],
-          'Modal.setState'
-        );
-      }
-    },
-    view: () => {
-      dialog = jsx('div', {
-        className: joinClasses(
-          props.className.modal,
-          props.fullscreen ? 'is-fullscreen' : ''
-        ),
-        id: props.id,
-        role: 'document',
-        'data-modal-dialog': props.id,
-        ...(props.style ? { style: props.style } : {}),
-        'data-mount': () => (motionVisible() ? 'true' : 'false'),
-        'aria-busy': () => (state.loading ? 'true' : 'false'),
-        children: [
-          props.header
-            ? jsx('div', {
-                className: props.className.header,
-                'data-modal-header': '',
-                children: () =>
-                  state.loading
-                    ? null
-                    : [
-                        jsx('div', {
-                          className: props.className.title,
-                          id: `${props.id}_title`,
-                          'aria-label': props.text.title,
-                          children: props.text.title,
-                        }),
-                        props.showClose
-                          ? jsx('button', {
-                              type: 'button',
-                              className: joinClasses(
-                                props.className.button,
-                                props.className.closeBtn
-                              ),
-                              'data-action': 'close',
-                              'aria-label': translate('Close'),
-                              disabled: isBusy,
-                              children: icon('close'),
-                            })
-                          : null,
-                      ],
-              })
-            : null,
-          jsx('div', {
-            className: props.className.body,
-            'data-modal-body': '',
-            children: () => {
-              return asRenderable(resolvedContent().value);
-            },
-          }),
-          props.footer
-            ? jsx('div', {
-                className: props.className.footer,
-                'data-modal-footer': '',
-                children: () =>
-                  state.loading
-                    ? null
-                    : [
-                        props.showCancel
-                          ? jsx('button', {
-                              type: 'button',
-                              className: joinClasses(
-                                props.className.button,
-                                props.className.cancelBtn
-                              ),
-                              'data-action': 'cancel',
-                              disabled: isBusy,
-                              children: props.text.cancel,
-                            })
-                          : null,
-                        jsx('button', {
+      },
+      view: () => {
+        backdrop.build();
+        dialog = jsx('div', {
+          className: joinClasses(
+            props.className.modal,
+            props.fullscreen ? 'is-fullscreen' : ''
+          ),
+          id: props.id,
+          role: 'document',
+          tabIndex: -1,
+          'data-modal-dialog': props.id,
+          style: {
+            position: 'relative',
+            pointerEvents: 'auto',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            ...(props.fullscreen
+              ? { width: '100%', height: '100%' }
+              : {
+                  minWidth: 'min(320px, 100%)',
+                  maxWidth: 'min(512px, 100%)',
+                  maxHeight: 'min(90dvh, 100%)',
+                }),
+          },
+          'data-mount': () => (motionVisible() ? 'true' : 'false'),
+          'aria-busy': () => (state.loading ? 'true' : 'false'),
+          children: [
+            props.header
+              ? jsx('div', {
+                  className: props.className.header,
+                  'data-modal-header': '',
+                  children: [
+                    jsx('div', {
+                      className: props.className.title,
+                      id: `${props.id}_title`,
+                      'aria-label': props.text.title || 'Modal',
+                      children: props.text.title,
+                    }),
+                    props.showClose
+                      ? jsx('button', {
                           type: 'button',
                           className: joinClasses(
                             props.className.button,
-                            props.className.confirmBtn
+                            props.className.closeBtn
                           ),
-                          'data-action': 'confirm',
-                          disabled: isBusy,
-                          children: props.text.confirm,
-                        }),
-                      ],
-              })
-            : null,
-        ],
-      }) as HTMLElement;
-      const root = createPopup({
-        className: props.className.layout,
-        position: props.position,
-        component: 'modal',
-        labelledby: props.header ? `${props.id}_title` : '',
-        content: dialog,
-      });
-      root.setAttribute('data-mount', 'false');
-      if (!props.header)
-        root.setAttribute('aria-label', props.text.title || 'Modal');
-      createEffect(() => {
-        root.setAttribute('data-mount', motionVisible() ? 'true' : 'false');
-      });
-      createEffect(syncLoadingElement);
-      createEffect(() => {
-        const visible = state.visible;
-        untrack(() => (visible ? showFromState() : hideFromState()));
-      });
-      createEffect(() => {
-        const visible = state.visible;
-        const content = state.content;
-        untrack(() => {
-          if (visible) loadContent(content);
-          else {
-            contentLoadId += 1;
-          }
+                          'data-action': 'close',
+                          'aria-label': translate('Close'),
+                          disabled: () => isBusy() || state.loading,
+                          children: icon('close'),
+                        })
+                      : null,
+                  ],
+                })
+              : null,
+            jsx('div', {
+              className: props.className.body,
+              'data-modal-body': '',
+              style: { flex: '1', position: 'relative', overflowY: 'auto' },
+              children: () => {
+                return asRenderable(resolvedContent().value);
+              },
+            }),
+            props.footer
+              ? jsx('div', {
+                  className: props.className.footer,
+                  'data-modal-footer': '',
+                  children: () =>
+                    state.loading
+                      ? null
+                      : [
+                          props.showCancel
+                            ? jsx('button', {
+                                type: 'button',
+                                className: joinClasses(
+                                  props.className.button,
+                                  props.className.cancelBtn
+                                ),
+                                'data-action': 'cancel',
+                                disabled: isBusy,
+                                children: props.text.cancel,
+                              })
+                            : null,
+                          jsx('button', {
+                            type: 'button',
+                            className: joinClasses(
+                              props.className.button,
+                              props.className.confirmBtn
+                            ),
+                            'data-action': 'confirm',
+                            disabled: isBusy,
+                            children: props.text.confirm,
+                          }),
+                        ],
+                })
+              : null,
+          ],
+        }) as HTMLElement;
+        if (typeof props.style === 'string') {
+          dialog.style.cssText += props.style;
+        } else if (props.style) {
+          Object.assign(dialog.style, props.style);
+        }
+        const root = jsx('div', {
+          className: props.className.layout || undefined,
+          'data-portal': '',
+          'data-modal': 'root',
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': props.header ? `${props.id}_title` : undefined,
+          'aria-label': props.header ? undefined : props.text.title || 'Modal',
+          'data-mount': () => String(motionVisible()),
+          style: {
+            ...popupLayoutStyle(props.position, props.fullscreen),
+            pointerEvents: 'none',
+          },
+          children: dialog,
         });
-      });
-      return root;
-    },
-    onDestroy() {
-      const wasVisible = presence.phase !== 'hidden';
-      if (wasVisible) void props.onHide?.(modal);
-      presence.cancel();
-      clearEvents();
-      unlockScroll();
-      restoreFocus();
-      loadingElement?.remove();
-      loadingElement = null;
-      dialog = null;
-      if (wasVisible) void props.onHidden?.(modal);
-    },
-  }) as Modal;
+        createEffect(syncLoadingElement);
+        createEffect(() => {
+          const visible = state.visible;
+          untrack(() => (visible ? showFromState() : hideFromState()));
+        });
+        createEffect(() => {
+          const visible = state.visible;
+          const content = state.content;
+          untrack(() => {
+            if (visible) loadContent(content);
+            else {
+              contentLoadId += 1;
+            }
+          });
+        });
+        return root;
+      },
+      onUnmount() {
+        portal.unmount();
+        layer.close();
+        if (!state.visible) return;
+        actionId += 1;
+        presence.cancel();
+        state.visible = false;
+        state.processing = false;
+        setMotionVisible(false);
+        clearEvents();
+        contentLoadId += 1;
+      },
+      onDestroy() {
+        actionId += 1;
+        const wasVisible = presence.phase !== 'hidden';
+        if (wasVisible) notify('onHide');
+        presence.cancel();
+        clearEvents();
+        portal.unmount();
+        layer.close();
+        loadingElement?.remove();
+        loadingElement = null;
+        dialog = null;
+        if (wasVisible) notify('onHidden');
+      },
+    };
+  },
+});
 
-  return modal;
+export function createModal(input: ModalProps = {}): Modal {
+  return instantiateModal(input);
 }

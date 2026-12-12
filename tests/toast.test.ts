@@ -132,7 +132,9 @@ describe('Toast', () => {
       else reject(new Error('Failed'));
       await flushAnimation();
       expect(toast.classList.contains(`is-${outcome}`)).toBe(true);
-      expect(message?.textContent).toBe(outcome);
+      expect(message?.textContent).toBe(
+        outcome === 'error' ? 'Error' : 'Success'
+      );
       expect(toast.getAttribute('aria-live')).toBe(
         outcome === 'error' ? 'assertive' : 'polite'
       );
@@ -267,10 +269,10 @@ describe('Toast', () => {
   });
 
   it('allows className overrides without using class selectors internally', async () => {
+    Toast.configure({ className: { container: 'qa-toast-container' } });
     const toast = Toast.success('Saved', {
       duration: 0,
       className: {
-        container: 'qa-toast-container',
         toast: 'qa-toast',
         success: 'qa-success',
         message: 'qa-message',
@@ -291,6 +293,20 @@ describe('Toast', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(document.body.contains(toast)).toBe(false);
+  });
+
+  it('uses the global class for the shared container across individual toasts', () => {
+    Toast.configure({ className: { container: 'shared-host' } });
+    const original = Toast.show('Original', { duration: 0 });
+    const itemClasses = { container: 'legacy-item-host', toast: 'custom-item' };
+    const newer = Toast.show('New', { duration: 0, className: itemClasses });
+    const host = original.parentElement;
+    expect(newer.parentElement).toBe(host);
+    expect(host?.className).toBe('shared-host');
+    expect(newer.className).toBe('custom-item');
+    Toast.configure({ className: { container: 'updated-host' } });
+    expect(original.parentElement).toBe(host);
+    expect(host?.className).toBe('updated-host');
   });
 
   it('keeps a toast mounted until its leave animation finishes', async () => {
@@ -378,12 +394,12 @@ describe('Toast', () => {
     expect(duplicate).toBe(toast);
     expect(document.querySelectorAll('[data-toast-confirm]')).toHaveLength(1);
     expect(
-      toast.querySelector('[data-toast-button="close"]')?.textContent
+      toast.querySelector('[data-toast-action="close"]')?.textContent
     ).toBe('No');
-    expect(toast.querySelector('[data-toast-buttons]')).toBeTruthy();
+    expect(toast.querySelector('[data-toast-btns]')).toBeTruthy();
 
     const confirm = toast.querySelector<HTMLButtonElement>(
-      '[data-toast-button="confirm"]'
+      '[data-toast-action="confirm"]'
     );
     confirm?.click();
     await Promise.resolve();

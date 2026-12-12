@@ -1,86 +1,84 @@
-@layer components {
-  .j-avatar {
-    --avatar-size: var(--el-height-md);
-    --avatar-border-radius: var(--radius-sm);
+.j-avatar {
+  --avatar-size: var(--el-height-md);
+  --avatar-border-radius: var(--radius-sm);
 
-    width: var(--avatar-size);
-    height: var(--avatar-size);
-    box-shadow: var(--avatar-box-shadow, var(--shadow-sm));
-    border: var(--avatar-border);
-    border-radius: var(--avatar-border-radius);
-    background: var(--avatar-bg);
-    color: var(--avatar-fg);
-    font-size: var(--avatar-font-size);
-    font-weight: var(--avatar-font-weight);
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  box-shadow: var(--avatar-box-shadow, var(--shadow-sm));
+  border: var(--avatar-border);
+  border-radius: var(--avatar-border-radius);
+  background: var(--avatar-bg);
+  color: var(--avatar-fg);
+  font-size: var(--avatar-font-size);
+  font-weight: var(--avatar-font-weight);
 
-    display: inline-block;
-    vertical-align: middle;
-    overflow: hidden;
-    object-fit: cover;
-  }
+  display: inline-block;
+  vertical-align: middle;
+  overflow: hidden;
+  object-fit: cover;
+}
 
-  .j-avatar img {
-    border-radius: var(--avatar-border-radius);
-  }
+.j-avatar img {
+  border-radius: var(--avatar-border-radius);
+}
 
-  .j-avatar img,
-  .j-avatar svg {
-    margin: 0;
-  }
+.j-avatar img,
+.j-avatar svg {
+  margin: 0;
+}
 
-  .j-avatar.is-2xs {
-    --avatar-size: var(--el-height-2xs);
-  }
+.j-avatar.is-2xs {
+  --avatar-size: var(--el-height-2xs);
+}
 
-  .j-avatar.is-xs {
-    --avatar-size: var(--el-height-xs);
-  }
+.j-avatar.is-xs {
+  --avatar-size: var(--el-height-xs);
+}
 
-  .j-avatar.is-sm {
-    --avatar-size: var(--el-height-sm);
-  }
+.j-avatar.is-sm {
+  --avatar-size: var(--el-height-sm);
+}
 
-  .j-avatar.is-lg {
-    --avatar-size: var(--el-height-lg);
-  }
+.j-avatar.is-lg {
+  --avatar-size: var(--el-height-lg);
+}
 
-  .j-avatar.is-xl {
-    --avatar-size: var(--el-height-xl);
-  }
+.j-avatar.is-xl {
+  --avatar-size: var(--el-height-xl);
+}
 
-  .j-avatar.is-2xl {
-    --avatar-size: var(--el-height-2xl);
-  }
+.j-avatar.is-2xl {
+  --avatar-size: var(--el-height-2xl);
+}
 
-  .j-avatar.is-round {
-    --avatar-border-radius: var(--radius-lg);
-  }
+.j-avatar.is-round {
+  --avatar-border-radius: var(--radius-lg);
+}
 
-  .j-avatar.is-text {
-    --avatar-bg: var(--tone-subtle);
-    --avatar-fg: var(--tone-solid);
-    --avatar-font-weight: 500;
-  }
+.j-avatar.is-text {
+  --avatar-bg: var(--tone-subtle);
+  --avatar-fg: var(--tone-solid);
+  --avatar-font-weight: 500;
+}
 
-  .j-avatar.is-text,
-  .j-avatar-group {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: nowrap;
-  }
+.j-avatar.is-text,
+.j-avatar-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+}
 
-  .j-avatar-group .j-avatar {
-    --avatar-border: 1.5px solid var(--ui-bg);
-  }
+.j-avatar-group .j-avatar {
+  --avatar-border: 1.5px solid var(--ui-bg);
+}
 
-  .j-avatar-group .j-avatar:not(:first-child) {
-    margin-left: -12px;
-  }
+.j-avatar-group .j-avatar:not(:first-child) {
+  margin-left: -12px;
+}
 
-  .j-avatar-group .j-avatar:last-child {
-    --avatar-font-size: var(--font-size-sm);
-    --avatar-bg: var(--ui-bg);
-    --avatar-box-shadow: var(--shadow-sm);
-  }
+.j-avatar-group .j-avatar:last-child {
+  --avatar-font-size: var(--font-size-sm);
+  --avatar-bg: var(--ui-bg);
+  --avatar-box-shadow: var(--shadow-sm);
 }

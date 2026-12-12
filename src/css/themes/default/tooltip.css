@@ -1,57 +1,55 @@
-@layer comopnents {
-  .j-tooltip {
-    background: var(--tooltip-bg, var(--ui-fg));
-    color: var(--tooltip-fg, var(--ui-bg));
-    border: 1px solid var(--tooltip-border-color, var(--ui-border));
-    border-radius: var(--radius-md);
-    max-width: 260px;
-    padding: 2px 4px;
+.j-tooltip {
+  background: var(--tooltip-bg, var(--ui-fg));
+  color: var(--tooltip-fg, var(--ui-bg));
+  border: 1px solid var(--tooltip-border-color, var(--ui-border));
+  border-radius: var(--radius-md);
+  max-width: 260px;
+  padding: 2px 4px;
 
-    position: relative;
-    width: fit-content;
-  }
+  position: relative;
+  width: fit-content;
+}
 
-  .j-tooltip.is-reverse {
-    --tooltip-fg: var(--ui-fg);
-    --tooltip-bg: var(--ui-bg);
-    --tooltip-border-color: var(--ui-border);
-  }
+.j-tooltip.is-reverse {
+  --tooltip-fg: var(--ui-fg);
+  --tooltip-bg: var(--ui-bg);
+  --tooltip-border-color: var(--ui-border);
+}
 
-  .j-tooltip.is-info {
-    --tooltip-fg: var(--state-info-fg);
-    --tooltip-bg: var(--state-info-text);
-    --tooltip-border-color: var(--state-info-border);
-  }
+.j-tooltip.is-info {
+  --tooltip-fg: var(--state-info-fg);
+  --tooltip-bg: var(--state-info-text);
+  --tooltip-border-color: var(--state-info-border);
+}
 
-  .j-tooltip.is-success {
-    --tooltip-fg: var(--state-success-fg);
-    --tooltip-bg: var(--state-success-text);
-    --tooltip-border-color: var(--state-success-border);
-  }
+.j-tooltip.is-success {
+  --tooltip-fg: var(--state-success-fg);
+  --tooltip-bg: var(--state-success-text);
+  --tooltip-border-color: var(--state-success-border);
+}
 
-  .j-tooltip.is-warning {
-    --tooltip-fg: var(--state-warning-fg);
-    --tooltip-bg: var(--state-warning-text);
-    --tooltip-border-color: var(--state-warning-border);
-  }
+.j-tooltip.is-warning {
+  --tooltip-fg: var(--state-warning-fg);
+  --tooltip-bg: var(--state-warning-text);
+  --tooltip-border-color: var(--state-warning-border);
+}
 
-  .j-tooltip.is-error {
-    --tooltip-fg: var(--state-error-fg);
-    --tooltip-bg: var(--state-error-text);
-    --tooltip-border-color: var(--state-error-border);
-  }
+.j-tooltip.is-error {
+  --tooltip-fg: var(--state-error-fg);
+  --tooltip-bg: var(--state-error-text);
+  --tooltip-border-color: var(--state-error-border);
+}
 
-  .j-tooltip .el-text {
-    padding: 2px 8px;
-    font-size: var(--font-size-md);
-    line-height: var(--line-height);
+.j-tooltip .el-text {
+  padding: 2px 8px;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height);
 
-    word-wrap: break-word;
-  }
+  word-wrap: break-word;
+}
 
-  .drop-container:has(.j-tooltip) {
-    border: unset;
-    background: unset;
-    box-shadow: unset;
-  }
+.drop-container:has(.j-tooltip) {
+  border: unset;
+  background: unset;
+  box-shadow: unset;
 }

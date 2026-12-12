@@ -2,7 +2,6 @@ import {
   For,
   type MaybeAccessor,
   access,
-  createDeepStore,
   createEffect,
   createMemo,
   flushSync,
@@ -13,7 +12,7 @@ import { translate } from '../utilities/locale.ts';
 import {
   type FunctionalComponent,
   defineComponent,
-} from '../core/component.ts';
+} from '../core/Component.ts';
 import { icon } from '../primitives/icons.ts';
 import { joinClasses } from '../utilities/dom.ts';
 import { createEventManager } from '../utilities/events.ts';
@@ -224,226 +223,239 @@ export type Menu = FunctionalComponent<
   HTMLElement
 >;
 
-export function createMenu(input: MenuProps = {}): Menu {
-  const props = normalizeProps(input);
-  const state = createDeepStore({
+const instantiateMenu = defineComponent<
+  MenuProps,
+  ResolvedMenuProps,
+  MenuState,
+  HTMLElement,
+  object
+>({
+  name: 'Menu',
+  resolveProps: normalizeProps,
+  state: (props) => ({
     user: resolveMenuUser(props.user),
     data: resolveMenuData(props.data),
     activeKeys: [],
-  }) as MenuState;
-  const generatedKeys = new WeakMap<object, string>();
-  const events = createEventManager();
-  let menu: Menu;
+  }),
+  setup(context) {
+    const { props, state } = context;
+    const generatedKeys = new WeakMap<object, string>();
+    const events = createEventManager();
 
-  const itemKey = (item: MenuItem): string => {
-    if (item.id != null) return String(item.id);
-    if (!generatedKeys.has(item)) generatedKeys.set(item, domId());
-    return generatedKeys.get(item) as string;
-  };
-  const isActive = (key: string): boolean => state.activeKeys.includes(key);
-  const isLoggedIn = (): boolean => state.user > 0;
-  const shouldRenderItem = (item: MenuItem): boolean => {
-    if (item.type === 1) return isLoggedIn();
-    if (item.type === 2) return !isLoggedIn();
-    return true;
-  };
-  const visibleItems = (items: readonly MenuItem[] | undefined): MenuItem[] => {
-    if (!Array.isArray(items)) return [];
-    return items.filter(shouldRenderItem);
-  };
-  const open = (key: string): void => {
-    flushSync(() => {
-      state.activeKeys =
-        props.type === 'bottom'
-          ? [key]
-          : state.activeKeys.includes(key)
-            ? state.activeKeys
-            : [...state.activeKeys, key];
-    });
-  };
-  const close = (key: string): void => {
-    flushSync(() => {
-      state.activeKeys = state.activeKeys.filter((item) => item !== key);
-    });
-  };
-  const toggle = (key: string): void => {
-    flushSync(() => {
-      state.activeKeys = isActive(key) ? [] : [key];
-    });
-  };
+    const itemKey = (item: MenuItem): string => {
+      if (item.id != null) return String(item.id);
+      if (!generatedKeys.has(item)) generatedKeys.set(item, domId());
+      return generatedKeys.get(item) as string;
+    };
+    const isActive = (key: string): boolean => state.activeKeys.includes(key);
+    const isLoggedIn = (): boolean => state.user > 0;
+    const shouldRenderItem = (item: MenuItem): boolean => {
+      if (item.type === 1) return isLoggedIn();
+      if (item.type === 2) return !isLoggedIn();
+      return true;
+    };
+    const visibleItems = (
+      items: readonly MenuItem[] | undefined
+    ): MenuItem[] => {
+      if (!Array.isArray(items)) return [];
+      return items.filter(shouldRenderItem);
+    };
+    const open = (key: string): void => {
+      flushSync(() => {
+        state.activeKeys =
+          props.type === 'bottom'
+            ? [key]
+            : state.activeKeys.includes(key)
+              ? state.activeKeys
+              : [...state.activeKeys, key];
+      });
+    };
+    const close = (key: string): void => {
+      flushSync(() => {
+        state.activeKeys = state.activeKeys.filter((item) => item !== key);
+      });
+    };
+    const toggle = (key: string): void => {
+      flushSync(() => {
+        state.activeKeys = isActive(key) ? [] : [key];
+      });
+    };
 
-  const backView = (key: string): HTMLElement =>
-    jsx('li', {
-      className: props.className.backItem,
-      'data-menu-back': '',
-      children: jsx('a', {
-        className: props.className.link,
-        href: '',
-        'data-menu-link': '',
-        onClick: (event: Event) => {
-          event.preventDefault();
-          close(key);
-        },
-        children: [
-          jsx('span', {
-            className: props.className.backIcon,
-            children: icon('arrow-left'),
-          }),
-          jsx('span', {
-            className: props.className.text,
-            children: props.backText,
-          }),
-        ],
-      }),
-    }) as HTMLElement;
-
-  const listView = (
-    items: () => MenuItem[],
-    root = false,
-    parentKey?: string
-  ): HTMLElement =>
-    jsx('ul', {
-      className: root ? props.className.list : props.className.subMenu,
-      ...(root ? { id: props.id } : {}),
-      'data-menu-list': root ? 'root' : 'sub',
-      children: [
-        For({
-          each: () =>
-            props.type === 'mobile' && parentKey && isActive(parentKey)
-              ? [parentKey]
-              : [],
-          key: (key: string) => key,
-          children: (key: () => string) => backView(key()),
+    const backView = (key: string): HTMLElement =>
+      jsx('li', {
+        className: props.className.backItem,
+        'data-menu-back': '',
+        children: jsx('a', {
+          className: props.className.link,
+          href: '',
+          'data-menu-link': '',
+          onClick: (event: Event) => {
+            event.preventDefault();
+            close(key);
+          },
+          children: [
+            jsx('span', {
+              className: props.className.backIcon,
+              children: icon('arrow-left'),
+            }),
+            jsx('span', {
+              className: props.className.text,
+              children: props.backText,
+            }),
+          ],
         }),
-        For({
-          each: items,
-          key: (item: MenuItem) => itemKey(item),
-          children: (itemAccessor: () => MenuItem) => {
-            const key = itemKey(itemAccessor());
-            const childrenAccessor = createMemo(() =>
-              visibleItems(itemAccessor().children)
-            );
-            const hasChildren = (): boolean => childrenAccessor().length > 0;
-            return jsx('li', {
-              className: () => {
-                const item = itemAccessor();
-                return joinClasses(
-                  props.className.item,
-                  hasChildren() ? props.className.hasChildren : '',
-                  ...normalizeItemClasses(item.classes),
-                  isActive(key) ? props.className.active : ''
-                );
-              },
-              id: () =>
-                itemAccessor().id == null
-                  ? `menu-item-${key}`
-                  : itemId(itemAccessor().id),
-              'data-menu-item': () =>
-                itemAccessor().id == null ? '' : String(itemAccessor().id),
-              'data-menu-has-children': () => (hasChildren() ? '' : null),
-              onClick: (event: Event) => {
-                if (
-                  props.type === 'mobile' &&
-                  event.target === event.currentTarget &&
-                  hasChildren()
-                ) {
-                  open(key);
-                }
-              },
-              children: [
-                () => {
+      }) as HTMLElement;
+
+    const listView = (
+      items: () => MenuItem[],
+      root = false,
+      parentKey?: string
+    ): HTMLElement =>
+      jsx('ul', {
+        className: root ? props.className.list : props.className.subMenu,
+        ...(root ? { id: props.id } : {}),
+        'data-menu-list': root ? 'root' : 'sub',
+        children: [
+          For({
+            each: () =>
+              props.type === 'mobile' && parentKey && isActive(parentKey)
+                ? [parentKey]
+                : [],
+            key: (key: string) => key,
+            children: (key: () => string) => backView(key()),
+          }),
+          For({
+            each: items,
+            key: (item: MenuItem) => itemKey(item),
+            children: (itemAccessor: () => MenuItem) => {
+              const key = itemKey(itemAccessor());
+              const childrenAccessor = createMemo(() =>
+                visibleItems(itemAccessor().children)
+              );
+              const hasChildren = (): boolean => childrenAccessor().length > 0;
+              return jsx('li', {
+                className: () => {
                   const item = itemAccessor();
-                  const itemHasChildren = hasChildren();
-                  const url = itemUrl(item.url);
-                  if (!itemHasChildren && !url) {
-                    return jsx('span', {
+                  return joinClasses(
+                    props.className.item,
+                    hasChildren() ? props.className.hasChildren : '',
+                    ...normalizeItemClasses(item.classes),
+                    isActive(key) ? props.className.active : ''
+                  );
+                },
+                id: () =>
+                  itemAccessor().id == null
+                    ? `menu-item-${key}`
+                    : itemId(itemAccessor().id),
+                'data-menu-item': () =>
+                  itemAccessor().id == null ? '' : String(itemAccessor().id),
+                'data-menu-has-children': () => (hasChildren() ? '' : null),
+                onClick: (event: Event) => {
+                  if (
+                    props.type === 'mobile' &&
+                    event.target === event.currentTarget &&
+                    hasChildren()
+                  ) {
+                    open(key);
+                  }
+                },
+                children: [
+                  () => {
+                    const item = itemAccessor();
+                    const itemHasChildren = hasChildren();
+                    const url = itemUrl(item.url);
+                    if (!itemHasChildren && !url) {
+                      return jsx('span', {
+                        className: props.className.link,
+                        'data-menu-link': '',
+                        children: item.title,
+                      });
+                    }
+                    return jsx('a', {
                       className: props.className.link,
+                      href: url,
+                      target: item.target,
                       'data-menu-link': '',
+                      onClick: (event: Event) => {
+                        if (!itemHasChildren) return;
+                        if (
+                          props.type === 'mobile' ||
+                          props.type === 'bottom'
+                        ) {
+                          event.preventDefault();
+                          if (props.type === 'bottom') toggle(key);
+                          else open(key);
+                        }
+                      },
                       children: item.title,
                     });
-                  }
-                  return jsx('a', {
-                    className: props.className.link,
-                    href: url,
-                    target: item.target,
-                    'data-menu-link': '',
-                    onClick: (event: Event) => {
-                      if (!itemHasChildren) return;
-                      if (props.type === 'mobile' || props.type === 'bottom') {
-                        event.preventDefault();
-                        if (props.type === 'bottom') toggle(key);
-                        else open(key);
-                      }
-                    },
-                    children: item.title,
-                  });
-                },
-                () => {
-                  if (!hasChildren()) return null;
-                  return listView(childrenAccessor, false, key);
-                },
-              ],
-            });
-          },
-        }),
-      ],
-    }) as HTMLElement;
-
-  menu = defineComponent({
-    name: 'Menu',
-    props,
-    state,
-    normalizeStatePatch(patch) {
-      const next = { ...patch };
-      if (Object.hasOwn(next, 'user')) {
-        next.user = resolveMenuUser(next.user as MaybeAccessor<number>);
-      }
-      if (Object.hasOwn(next, 'data')) next.data = cloneMenuData(next.data);
-      return next;
-    },
-    validateStatePatch(patch) {
-      for (const key of Object.keys(patch)) {
-        if (!Object.hasOwn(MENU_STATE_SCHEMA, key)) {
-          throw new Error(`Menu.setState: "${key}" is not supported.`);
-        }
-        const stateKey = key as keyof typeof MENU_STATE_SCHEMA;
-        validateParam(
-          key,
-          patch[key as keyof MenuState],
-          MENU_STATE_SCHEMA[stateKey],
-          'Menu.setState'
-        );
-      }
-    },
-    view: () => {
-      const renderedData = createMemo(() => visibleItems(state.data));
-      createEffect(() => {
-        state.user = resolveMenuUser(props.user);
-        state.data = resolveMenuData(props.data);
-      });
-      createEffect(() =>
-        validateParam('data', state.data, MENU_DATA_RULE, 'Menu')
-      );
-      return jsx('nav', {
-        className: props.className.root,
-        'data-menu': 'root',
-        'data-menu-type': props.type,
-        children: listView(renderedData, true),
+                  },
+                  () => {
+                    if (!hasChildren()) return null;
+                    return listView(childrenAccessor, false, key);
+                  },
+                ],
+              });
+            },
+          }),
+        ],
       }) as HTMLElement;
-    },
-    onBuild(context) {
-      if (props.type !== 'bottom') return;
-      events.on('outside', document, 'click', (event) => {
-        const target = event.target;
-        if (!(target instanceof Node) || context.element?.contains(target))
-          return;
-        flushSync(() => {
-          state.activeKeys = [];
-        });
-      });
-      context.own(() => events.clear());
-    },
-  });
 
-  return menu;
+    return {
+      normalizeStatePatch(patch) {
+        const next = { ...patch };
+        if (Object.hasOwn(next, 'user')) {
+          next.user = resolveMenuUser(next.user as MaybeAccessor<number>);
+        }
+        if (Object.hasOwn(next, 'data')) next.data = cloneMenuData(next.data);
+        return next;
+      },
+      validateStatePatch(patch) {
+        for (const key of Object.keys(patch)) {
+          if (!Object.hasOwn(MENU_STATE_SCHEMA, key)) {
+            throw new Error(`Menu.setState: "${key}" is not supported.`);
+          }
+          const stateKey = key as keyof typeof MENU_STATE_SCHEMA;
+          validateParam(
+            key,
+            patch[key as keyof MenuState],
+            MENU_STATE_SCHEMA[stateKey],
+            'Menu.setState'
+          );
+        }
+      },
+      view: () => {
+        const renderedData = createMemo(() => visibleItems(state.data));
+        createEffect(() => {
+          state.user = resolveMenuUser(props.user);
+          state.data = resolveMenuData(props.data);
+        });
+        createEffect(() =>
+          validateParam('data', state.data, MENU_DATA_RULE, 'Menu')
+        );
+        return jsx('nav', {
+          className: props.className.root,
+          'data-menu': 'root',
+          'data-menu-type': props.type,
+          children: listView(renderedData, true),
+        }) as HTMLElement;
+      },
+      onBuild(context) {
+        if (props.type !== 'bottom') return;
+        events.on('outside', document, 'click', (event) => {
+          const target = event.target;
+          if (!(target instanceof Node) || context.element?.contains(target))
+            return;
+          flushSync(() => {
+            state.activeKeys = [];
+          });
+        });
+        context.own(() => events.clear());
+      },
+    };
+  },
+});
+
+export function createMenu(input: MenuProps = {}): Menu {
+  return instantiateMenu(input);
 }

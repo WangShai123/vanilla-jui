@@ -1,9 +1,6 @@
 import { createDeepStore, createMemo, flushSync, jsx } from 'vanilla-signal';
 
-import {
-  type FunctionalComponent,
-  defineComponent,
-} from '../core/component.ts';
+import { defineComponent } from '../core/Component.ts';
 import { asRenderable, type RenderableContent } from '../utilities/dom.ts';
 import { domId } from '../utilities/id.ts';
 import { isPlainObject } from '../utilities/object.ts';
@@ -21,6 +18,18 @@ export type FlowSlotName = 'renderHeader' | 'renderBody' | 'renderFooter';
 export type FlowCleanup = () => void;
 export type FlowTarget = string | number;
 export type FlowStepResult = string | { id: string; data?: FlowPayload };
+
+const createFlowView = defineComponent<
+  () => HTMLElement,
+  { view: () => HTMLElement },
+  Record<string, never>,
+  HTMLElement
+>({
+  name: 'FlowView',
+  resolveProps: (view: () => HTMLElement) => ({ view }),
+  state: () => ({}),
+  setup: ({ props }) => ({ view: (): HTMLElement => props.view() }),
+});
 
 export interface FlowClassNames {
   root: string;
@@ -560,12 +569,7 @@ export function createFlow(input: FlowProps = {}): Flow {
   const cancelledActions = new Set<number>();
   let actionToken = 0;
   let activeActionToken: number | null = null;
-  let ui: FunctionalComponent<
-    Record<string, unknown>,
-    FlowState,
-    HTMLElement,
-    object
-  > | null = null;
+  let ui: ReturnType<typeof createFlowView> | null = null;
   let flow!: Flow;
 
   const assertActive = (method: string): void => {
@@ -982,17 +986,9 @@ export function createFlow(input: FlowProps = {}): Flow {
       ? (content(createContext()) as RenderableContent<FlowRenderContext>)
       : ((content ?? '') as RenderableContent<FlowRenderContext>);
   };
-  const buildUi = (): FunctionalComponent<
-    Record<string, unknown>,
-    FlowState,
-    HTMLElement,
-    object
-  > =>
-    defineComponent({
-      name: 'FlowView',
-      props: {},
-      state,
-      view: () =>
+  const buildUi = () =>
+    createFlowView(
+      () =>
         jsx('div', {
           className: props.className.root,
           id: props.id,
@@ -1126,8 +1122,8 @@ export function createFlow(input: FlowProps = {}): Flow {
               ),
             }),
           ],
-        }) as HTMLElement,
-    });
+        }) as HTMLElement
+    );
 
   flow = {
     props,

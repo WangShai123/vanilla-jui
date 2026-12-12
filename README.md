@@ -29,20 +29,23 @@ import { createModal } from 'vanilla-jui';
 
 ### CDN
 
-UMD global variable: `jui`
+Load the three UMD dependencies before Vanilla JUI. The bundle exposes the `jui` global.
 
 ```html
-<script src="https://unpkg.com/vanilla-jui/dist/index.umd.js"></script>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/vanilla-jui@latest/dist/style.css"
+/>
+<script src="https://unpkg.com/vanilla-signal@latest/dist/index.umd.js"></script>
+<script src="https://unpkg.com/vanilla-signal-i18n@latest/dist/index.umd.js"></script>
+<script src="https://unpkg.com/vanilla-create-storage@latest/dist/index.umd.js"></script>
+<script src="https://unpkg.com/vanilla-jui@latest/dist/index.umd.js"></script>
 <script>
   const { createModal } = jui;
 </script>
 ```
 
-```html
-<script type="module">
-  import { createModal } from 'https://unpkg.com/vanilla-jui/dist/index.js';
-</script>
-```
+The ESM bundle uses bare package imports. Use it through a bundler or configure an import map.
 
 ## Documentation And Preview
 

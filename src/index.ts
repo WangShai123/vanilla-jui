@@ -22,6 +22,7 @@ export * from './core/scheduler.ts';
 export * from './core/view.ts';
 export * from './core/motion.ts';
 export * from './core/presence.ts';
+export * from './core/portal.ts';
 
 // UI primitives
 export * from './primitives/icons.ts';
@@ -35,7 +36,7 @@ export * from './primitives/parabola.ts';
 export * from './primitives/sticky.ts';
 
 // Components
-export * from './core/component.ts';
+export * from './core/Component.ts';
 export * from './components/toc.ts';
 export * from './components/accordion.ts';
 export * from './components/form.ts';

@@ -34,6 +34,13 @@ function dialog(instance: Modal): HTMLElement | null {
   );
 }
 
+function backdrop(instance: Modal): HTMLElement | null {
+  const sibling = instance.element?.previousElementSibling;
+  return sibling instanceof HTMLElement && sibling.hasAttribute('data-backdrop')
+    ? sibling
+    : null;
+}
+
 function body(instance: Modal): HTMLElement | null {
   return (
     instance.element?.querySelector<HTMLElement>('[data-modal-body]') || null
@@ -97,13 +104,40 @@ afterEach(() => {
 });
 
 describe('Modal', () => {
+  it('ignores an earlier cancel handler after the modal reopens', async () => {
+    const pending = deferred();
+    modal = createModal({ onCancel: () => pending.promise })
+      .build()
+      .show();
+    const root = modal.element;
+    root?.querySelector<HTMLButtonElement>('[data-action="cancel"]')?.click();
+    expect(modal.state.processing).toBe(true);
+    modal.hide();
+    await flushPresence();
+    modal.show();
+    pending.resolve(undefined);
+    await flushPresence();
+    expect(modal.state.visible).toBe(true);
+    expect(modal.element).toBe(root);
+    expect(root?.parentElement).toBe(document.body);
+  });
+
+  it('reset preserves the initial content when its state value is unchanged', () => {
+    modal = createModal({ content: 'Initial' }).build().show();
+    const root = modal.element;
+    modal.reset();
+    expect(modal.element).toBe(root);
+    expect(body(modal)?.textContent).toBe('Initial');
+  });
+
   it('builds default classes, data markers and renderable content', () => {
     modal = createModal({
       id: 'default-modal',
       content: ['Count: ', 1, false, null],
     }).build();
 
-    expect(modal.element?.classList.contains('j-popup-layout')).toBe(true);
+    expect(modal.element?.hasAttribute('data-portal')).toBe(true);
+    expect(modal.element?.className).toBe('');
     expect(dialog(modal)?.classList.contains('j-modal')).toBe(true);
     expect(modal.element?.getAttribute('data-modal')).toBe('root');
     expect(modal.element?.getAttribute('aria-modal')).toBe('true');
@@ -133,8 +167,7 @@ describe('Modal', () => {
       },
     }).build();
 
-    expect(modal.element?.classList.contains('qa-modal-layout')).toBe(true);
-    expect(modal.element?.classList.contains('j-popup-layout')).toBe(false);
+    expect(modal.element?.className).toBe('qa-modal-layout');
     expect(dialog(modal)?.classList.contains('qa-modal')).toBe(true);
     expect(
       modal.element?.querySelector('[data-modal-dialog="custom-modal"]')
@@ -145,6 +178,96 @@ describe('Modal', () => {
       '[data-action="confirm"]'
     );
     expect(confirm?.classList.contains('qa-confirm')).toBe(true);
+  });
+
+  it.each([
+    ['center', 'center', 'center'],
+    ['top', 'flex-start', 'center'],
+    ['bottom-center', 'flex-end', 'center'],
+    ['right-center', 'center', 'flex-end'],
+    ['left', 'center', 'flex-start'],
+    ['right-top', 'flex-start', 'flex-end'],
+    ['bottom-left', 'flex-end', 'flex-start'],
+  ])(
+    'positions %s with inline styles and a separate backdrop',
+    (position, align, justify) => {
+      modal = createModal({ position, className: { layout: 'custom-layout' } })
+        .build()
+        .show();
+      const root = modal.element;
+      const mask = backdrop(modal);
+      expect(root?.style.position).toBe('fixed');
+      expect(root?.style.alignItems).toBe(align);
+      expect(root?.style.justifyContent).toBe(justify);
+      expect(root?.style.pointerEvents).toBe('none');
+      expect(dialog(modal)?.style.pointerEvents).toBe('auto');
+      expect(mask?.parentElement).toBe(root?.parentElement);
+      expect(mask?.style.position).toBe('fixed');
+      expect(mask?.style.inset).toBe('0px');
+      expect(mask?.style.pointerEvents).toBe('auto');
+      expect(mask?.getAttribute('aria-hidden')).toBe('true');
+      mask?.click();
+      expect(modal.state.visible).toBe(true);
+    }
+  );
+
+  it('keeps full-screen layout and authored panel styles', () => {
+    modal = createModal({ fullscreen: true, style: 'color: red' }).build();
+    expect(modal.element?.style.padding).toBe('0px');
+    expect(dialog(modal)?.style.width).toBe('100%');
+    expect(dialog(modal)?.style.height).toBe('100%');
+    expect(dialog(modal)?.style.color).toBe('red');
+  });
+
+  it('stacks multiple modals and restores focus to the trigger in the lower modal', async () => {
+    const opener = document.createElement('button');
+    const alreadyInert = document.createElement('div');
+    alreadyInert.setAttribute('inert', '');
+    document.body.append(alreadyInert);
+    document.body.append(opener);
+    opener.focus();
+    const nestedTrigger = document.createElement('button');
+    const upper = createModal({ bgClose: true, escClose: true }).build();
+    nestedTrigger.addEventListener('click', () => upper.show());
+    modal = createModal({
+      bgClose: true,
+      escClose: true,
+      content: nestedTrigger,
+    })
+      .build()
+      .show();
+    try {
+      nestedTrigger.focus();
+      nestedTrigger.click();
+      const lowerMask = backdrop(modal);
+      const upperMask = backdrop(upper);
+      expect(opener.hasAttribute('inert')).toBe(true);
+      expect(modal.element?.hasAttribute('inert')).toBe(true);
+      expect(upperMask).toBeTruthy();
+      expect(Number(upperMask?.style.zIndex)).toBeGreaterThan(
+        Number(modal.element?.style.zIndex)
+      );
+      expect(Number(upper.element?.style.zIndex)).toBeGreaterThan(
+        Number(upperMask?.style.zIndex)
+      );
+      lowerMask?.click();
+      expect(modal.state.visible).toBe(true);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await flushPresence();
+      expect(upperMask?.isConnected).toBe(false);
+      expect(lowerMask?.isConnected).toBe(true);
+      expect(modal.element?.hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(nestedTrigger);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      lowerMask?.click();
+      await flushPresence();
+      expect(document.activeElement).toBe(opener);
+      expect(opener.hasAttribute('inert')).toBe(false);
+      expect(alreadyInert.hasAttribute('inert')).toBe(true);
+      expect(document.documentElement.style.overflow).toBe('');
+    } finally {
+      upper.destroy();
+    }
   });
 
   it('reacts to direct visible state changes', async () => {
@@ -159,7 +282,7 @@ describe('Modal', () => {
     await Promise.resolve();
 
     expect(document.body.contains(modal.element)).toBe(true);
-    expect(modal.element?.classList.contains('is-top')).toBe(true);
+    expect(modal.element?.style.alignItems).toBe('flex-start');
 
     modal.state.visible = false;
     await Promise.resolve();
@@ -169,18 +292,29 @@ describe('Modal', () => {
     expect(document.body.contains(modal.element)).toBe(false);
   });
 
-  it('uses distinct enter and leave motion and awaits both leave animations', async () => {
+  it('uses distinct enter and leave motion and awaits both leave animations', async ({
+    onTestFinished,
+  }) => {
     modal = createModal({ content: 'Animated content' }).build();
     const root = modal.element;
     const panel = dialog(modal);
     if (!root || !panel) throw new Error('Expected modal dialog.');
-    const rootMotion = pendingAnimation();
+    const backdropMotion = pendingAnimation();
     const panelMotion = pendingAnimation();
-    const animateRoot = vi.fn(() => rootMotion.animation);
+    const animateBackdrop = vi.fn(() => backdropMotion.animation);
     const animatePanel = vi.fn(() => panelMotion.animation);
-    Object.defineProperty(root, 'animate', {
+    const previous = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'animate'
+    );
+    Object.defineProperty(HTMLElement.prototype, 'animate', {
       configurable: true,
-      value: animateRoot,
+      value: animateBackdrop,
+    });
+    onTestFinished(() => {
+      if (previous)
+        Object.defineProperty(HTMLElement.prototype, 'animate', previous);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
     });
     Object.defineProperty(panel, 'animate', {
       configurable: true,
@@ -195,7 +329,7 @@ describe('Modal', () => {
       easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
     });
     expect(animatePanel).toHaveBeenCalledWith([hidden, shown], enter);
-    expect(animateRoot).toHaveBeenCalledWith(
+    expect(animateBackdrop).toHaveBeenCalledExactlyOnceWith(
       [{ opacity: 0 }, { opacity: 1 }],
       enter
     );
@@ -206,7 +340,7 @@ describe('Modal', () => {
       easing: 'cubic-bezier(0.4, 0, 1, 1)',
     });
     expect(animatePanel).toHaveBeenLastCalledWith([shown, hidden], leave);
-    expect(animateRoot).toHaveBeenLastCalledWith(
+    expect(animateBackdrop).toHaveBeenLastCalledWith(
       [{ opacity: 1 }, { opacity: 0 }],
       leave
     );
@@ -215,24 +349,23 @@ describe('Modal', () => {
     expect(modal.element?.getAttribute('data-mount')).toBe('false');
     expect(document.body.contains(modal.element)).toBe(true);
 
-    rootMotion.resolve();
-    await flushPresence();
-    expect(document.body.contains(root)).toBe(true);
+    const mask = backdrop(modal);
+    expect(mask?.isConnected).toBe(true);
     panelMotion.resolve();
     await flushPresence();
+    expect(document.body.contains(root)).toBe(true);
+    expect(mask?.isConnected).toBe(true);
+    backdropMotion.resolve();
+    await flushPresence();
     expect(document.body.contains(modal.element)).toBe(false);
+    expect(mask?.isConnected).toBe(false);
   });
 
   it('keeps body content stable while leaving', async () => {
     modal = createModal({ content: 'Closing body' }).build();
     const panel = dialog(modal);
     if (!panel) throw new Error('Expected modal dialog.');
-    const rootMotion = pendingAnimation();
     const panelMotion = pendingAnimation();
-    Object.defineProperty(modal.element, 'animate', {
-      configurable: true,
-      value: () => rootMotion.animation,
-    });
     Object.defineProperty(panel, 'animate', {
       configurable: true,
       value: () => panelMotion.animation,
@@ -248,7 +381,6 @@ describe('Modal', () => {
     expect(document.body.contains(modal.element)).toBe(true);
     expect(body(modal)?.textContent).toBe('Closing body');
 
-    rootMotion.resolve();
     panelMotion.resolve();
     await flushPresence();
 
@@ -271,6 +403,7 @@ describe('Modal', () => {
     Object.defineProperty(panel, 'animate', { value: animatePanel });
 
     modal.show();
+    const mask = backdrop(modal);
     enter.resolve();
     await flushPresence();
     modal.hide();
@@ -289,9 +422,11 @@ describe('Modal', () => {
     );
     expect(modal.element).toBe(root);
     expect(root.parentElement).toBe(document.body);
+    expect(backdrop(modal)).toBe(mask);
     expect(onHidden).not.toHaveBeenCalled();
     modal.destroy();
     expect(root.isConnected).toBe(false);
+    expect(mask?.isConnected).toBe(false);
   });
 
   it('handles confirm, cancel, Escape and background close by data actions', async () => {
@@ -336,7 +471,9 @@ describe('Modal', () => {
 
     await flushPresence();
     modal.show();
-    modal.element?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    modal.element?.click();
+    expect(modal.state.visible).toBe(true);
+    backdrop(modal)?.click();
     expect(modal.state.visible).toBe(false);
   });
 
@@ -458,7 +595,7 @@ describe('Modal', () => {
     ).toBe(true);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    modal.element?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    backdrop(modal)?.click();
     expect(modal.state.visible).toBe(true);
 
     confirm.resolve(undefined);
@@ -494,12 +631,7 @@ describe('Modal', () => {
     }).build();
     const panel = dialog(modal);
     if (!panel) throw new Error('Expected modal dialog.');
-    const rootMotion = pendingAnimation();
     const panelMotion = pendingAnimation();
-    Object.defineProperty(modal.element, 'animate', {
-      configurable: true,
-      value: () => rootMotion.animation,
-    });
     Object.defineProperty(panel, 'animate', {
       configurable: true,
       value: () => panelMotion.animation,
@@ -520,7 +652,6 @@ describe('Modal', () => {
     expect(document.body.contains(modal.element)).toBe(true);
     expect(dialog(modal)?.querySelector('[aria-live="polite"]')).toBeTruthy();
 
-    rootMotion.resolve();
     panelMotion.resolve();
     await flushPresence();
 

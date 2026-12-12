@@ -173,6 +173,11 @@ export function createPresence(options: PresenceOptions): PresenceController {
     return motionController.signal;
   };
 
+  const finishLeaving = (): void => {
+    phase = 'hidden';
+    options.unmount();
+  };
+
   const enter = (): Promise<boolean> => {
     if (phase === 'visible') return Promise.resolve(false);
     if (phase === 'entering' && entering) return entering;
@@ -181,12 +186,26 @@ export function createPresence(options: PresenceOptions): PresenceController {
     const signal = nextMotion();
     phase = 'entering';
     entering = (async () => {
-      options.mount();
-      const elements = connectedElements(options.elements());
-      commitInitialStyles(elements);
-      flushSync(options.activate);
-      if (options.motion) await options.motion.enter(signal);
-      else await waitForMotion(elements, signal);
+      try {
+        options.mount();
+        if (currentOperation !== operation) return false;
+        const elements = connectedElements(options.elements());
+        commitInitialStyles(elements);
+        flushSync(options.activate);
+        if (currentOperation !== operation) return false;
+        if (options.motion) await options.motion.enter(signal);
+        else await waitForMotion(elements, signal);
+      } catch (error) {
+        if (currentOperation !== operation) return false;
+        motionController?.abort();
+        try {
+          options.motion?.cancel();
+          flushSync(options.deactivate);
+        } finally {
+          if (currentOperation === operation) finishLeaving();
+        }
+        throw error;
+      }
       if (currentOperation !== operation) return false;
       phase = 'visible';
       return true;
@@ -202,13 +221,24 @@ export function createPresence(options: PresenceOptions): PresenceController {
     const signal = nextMotion();
     phase = 'leaving';
     leaving = (async () => {
-      flushSync(options.deactivate);
-      const elements = connectedElements(options.elements());
-      if (options.motion) await options.motion.leave(signal);
-      else await waitForMotion(elements, signal);
+      try {
+        flushSync(options.deactivate);
+        if (currentOperation !== operation) return false;
+        const elements = connectedElements(options.elements());
+        if (options.motion) await options.motion.leave(signal);
+        else await waitForMotion(elements, signal);
+      } catch (error) {
+        if (currentOperation !== operation) return false;
+        motionController?.abort();
+        try {
+          options.motion?.cancel();
+        } finally {
+          if (currentOperation === operation) finishLeaving();
+        }
+        throw error;
+      }
       if (currentOperation !== operation) return false;
-      options.unmount();
-      phase = 'hidden';
+      finishLeaving();
       return true;
     })();
     return leaving;

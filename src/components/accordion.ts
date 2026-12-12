@@ -1,7 +1,6 @@
 import {
   For,
   Show,
-  createDeepStore,
   createEffect,
   createSignal,
   flushSync,
@@ -12,7 +11,7 @@ import {
 import {
   type FunctionalComponent,
   defineComponent,
-} from '../core/component.ts';
+} from '../core/Component.ts';
 import { createLoading } from '../primitives/loading.ts';
 import { icon } from '../primitives/icons.ts';
 import {
@@ -298,431 +297,451 @@ function normalizeTtl(ttl: unknown): number {
   return typeof ttl === 'number' && ttl > 0 ? ttl : 0;
 }
 
-export function createAccordion(props: AccordionProps): AccordionInstance {
-  const resolvedProps = normalizeProps(props);
-  const activeNames = resolveActiveItemNames(
-    resolvedProps.active,
-    resolvedProps.data,
-    resolvedProps.multiple
-  );
-  const state = createDeepStore({
-    data: resolvedProps.data,
-    activeNames,
-    loading: false,
-  }) as AccordionState;
-  const generatedNames = new WeakMap<object, string>();
-  const headers = createKeyedElementRefs<string, HTMLElement>();
-  const panels = createKeyedElementRefs<string, HTMLElement>();
-  const panelMotions = new Map<string, CollapseMotionController>();
-  const contentCache = new Map<string, AccordionContentCacheEntry>();
-  const contentLoaders = new Map<string, () => Promise<void>>();
-  let motionActiveNames = new Set(activeNames);
-  let motionPromise = Promise.resolve();
-  let contentLoadId = 0;
-  let loadingCount = 0;
-  let loading = false;
-  let accordion: AccordionInstance;
-
-  const itemName = (item: AccordionItem): string => {
-    const explicit = typeof item.name === 'string' ? item.name.trim() : '';
-    if (explicit) return explicit;
-    if (!generatedNames.has(item)) generatedNames.set(item, domId());
-    return generatedNames.get(item) as string;
-  };
-  const current = (): AccordionCurrent => {
-    const data = state.data.map((item) => ({
-      ...item,
-      name: itemName(item),
-    }));
-    return createCurrentState(
-      reconcileActiveNames(state.activeNames, data, resolvedProps.multiple),
-      data
+const instantiateAccordion = defineComponent<
+  AccordionProps,
+  ResolvedAccordionProps,
+  AccordionState,
+  HTMLElement,
+  AccordionActions & Pick<AccordionInstance, 'current'>
+>({
+  name: 'Accordion',
+  resolveProps: normalizeProps,
+  state: (resolvedProps) => {
+    const activeNames = resolveActiveItemNames(
+      resolvedProps.active,
+      resolvedProps.data,
+      resolvedProps.multiple
     );
-  };
-
-  const isActive = (name: string): boolean => state.activeNames.includes(name);
-
-  const beginLoading = (): void => {
-    loadingCount += 1;
-    if (!loading && !accordion.runtime.destroyed) {
-      loading = true;
-      flushSync(() => {
-        state.loading = true;
-      });
-    }
-  };
-
-  const endLoading = (): void => {
-    loadingCount = Math.max(0, loadingCount - 1);
-    if (loadingCount === 0 && loading && !accordion.runtime.destroyed) {
-      loading = false;
-      flushSync(() => {
-        state.loading = false;
-      });
-    }
-  };
-
-  const getIndex = (value: number | string | undefined | null): number => {
-    if (typeof value === 'number') return value;
-    if (typeof value !== 'string') return -1;
-    return state.data.findIndex((item) => itemName(item) === value);
-  };
-
-  const transitionPanels = (activeNames: readonly string[]): Promise<void> => {
-    const nextActiveNames = new Set(activeNames);
-    const names = new Set([...motionActiveNames, ...nextActiveNames]);
-    const transitions: Promise<void>[] = [];
-
-    for (const name of names) {
-      const wasActive = motionActiveNames.has(name);
-      const active = nextActiveNames.has(name);
-      if (wasActive === active) continue;
-
-      const panel = panels.get(name);
-      if (panel) panel.inert = !active;
-      const motion = panelMotions.get(name);
-      if (motion) transitions.push(active ? motion.enter() : motion.leave());
-    }
-
-    motionActiveNames = nextActiveNames;
-    if (transitions.length > 0) {
-      motionPromise = Promise.all(transitions).then(() => undefined);
-    }
-    return motionPromise;
-  };
-
-  const bindPanel =
-    (name: string) =>
-    (panel: HTMLElement): void => {
-      panels.bind(name)(panel);
-      panelMotions.get(name)?.cancel();
-      const motion = createCollapseTransition(() => panels.get(name), {
-        axis: resolvedProps.direction,
-        options: { duration: 250, easing: 'ease' },
-      });
-      panelMotions.set(name, motion);
-      const active = isActive(name);
-      panel.inert = !active;
-      motion.setExpanded(active);
-      onCleanup(() => {
-        if (panelMotions.get(name) !== motion) return;
-        motion.cancel();
-        panelMotions.delete(name);
-        motionActiveNames.delete(name);
-        if (state.activeNames.includes(name)) {
-          flushSync(() => {
-            state.activeNames = state.activeNames.filter(
-              (activeName) => activeName !== name
-            );
-          });
-        }
-      });
-    };
-
-  const activate = async (
-    value: number | string | undefined
-  ): Promise<void> => {
-    if (accordion.runtime.destroyed) {
-      throw new Error('Accordion.activate: instance destroyed');
-    }
-    if (!accordion.runtime.built) {
-      throw new Error('Accordion.activate: call build() first.');
-    }
-
-    const index = getIndex(value);
-    const item = state.data[index];
-    if (!item) return;
-    const name = itemName(item);
-    const active = isActive(name);
-    if (active && !resolvedProps.multiple && !resolvedProps.collapsible) return;
-
-    let next: string[];
-    if (resolvedProps.multiple) {
-      if (active) {
-        const remaining = state.activeNames.filter(
-          (itemName) => itemName !== name
-        );
-        next =
-          !resolvedProps.collapsible && remaining.length === 0
-            ? [...state.activeNames]
-            : remaining;
-      } else {
-        next = [...state.activeNames, name];
-      }
-    } else if (active) {
-      next = resolvedProps.collapsible ? [] : [...state.activeNames];
-    } else {
-      next = [name];
-    }
-
-    flushSync(() => {
-      state.activeNames = next;
-    });
-    const transitioned = transitionPanels(next);
-    const loaded = next.includes(name)
-      ? contentLoaders.get(name)?.() || Promise.resolve()
-      : Promise.resolve();
-
-    const header = headers.get(name);
-    const panel = panels.get(name);
-    const changed =
-      resolvedProps.onChange && header && panel
-        ? loaded.then(() =>
-            resolvedProps.onChange?.(index, name, header, panel, accordion)
-          )
-        : Promise.resolve();
-    await Promise.all([transitioned, changed]);
-  };
-
-  const contentContext = (
-    item: AccordionItem,
-    index: number,
-    type: 'title' | 'content'
-  ): AccordionContentContext => {
-    const name = itemName(item);
     return {
-      accordion,
-      item,
-      index,
-      type,
-      active: isActive(name),
+      data: resolvedProps.data,
+      activeNames,
+      loading: false,
     };
-  };
+  },
+  setup(context) {
+    const { props: resolvedProps, state } = context;
+    const generatedNames = new WeakMap<object, string>();
+    const headers = createKeyedElementRefs<string, HTMLElement>();
+    const panels = createKeyedElementRefs<string, HTMLElement>();
+    const panelMotions = new Map<string, CollapseMotionController>();
+    const contentCache = new Map<string, AccordionContentCacheEntry>();
+    const contentLoaders = new Map<string, () => Promise<void>>();
+    let motionActiveNames = new Set(state.activeNames);
+    let motionPromise = Promise.resolve();
+    let contentLoadId = 0;
+    let loadingCount = 0;
+    let loading = false;
+    const getComponent = () => context.component;
 
-  const titleView = (
-    content: RenderableContent<AccordionContentContext>,
-    item: AccordionItem,
-    index: number
-  ): RenderableContent<AccordionContentContext> => {
-    if (typeof content !== 'function') return content;
-    return content(contentContext(item, index, 'title'));
-  };
+    const itemName = (item: AccordionItem): string => {
+      const explicit = typeof item.name === 'string' ? item.name.trim() : '';
+      if (explicit) return explicit;
+      if (!generatedNames.has(item)) generatedNames.set(item, domId());
+      return generatedNames.get(item) as string;
+    };
+    const current = (): AccordionCurrent => {
+      const data = state.data.map((item) => ({
+        ...item,
+        name: itemName(item),
+      }));
+      return createCurrentState(
+        reconcileActiveNames(state.activeNames, data, resolvedProps.multiple),
+        data
+      );
+    };
 
-  const createContentRenderer = (
-    itemAccessor: () => AccordionItem,
-    indexAccessor: () => number,
-    name: string
-  ) => {
-    const initial = itemAccessor().content;
-    const [content, setContent] = createSignal<
-      RenderableContent<AccordionContentContext>
-    >(typeof initial === 'function' ? null : initial);
-    const [loading, setLoading] = createSignal(false);
-    let source: AccordionContent = initial;
-    let localLoadId = 0;
-    let pending: Promise<void> | null = null;
+    const isActive = (name: string): boolean =>
+      state.activeNames.includes(name);
 
-    const context = (): AccordionContentContext =>
-      contentContext(itemAccessor(), indexAccessor(), 'content');
-
-    const load = async (): Promise<void> => {
-      const current = itemAccessor();
-      const source = current.content;
-      if (typeof source !== 'function') {
-        setContent(source);
-        return;
+    const beginLoading = (): void => {
+      loadingCount += 1;
+      if (!loading && !getComponent().runtime.destroyed) {
+        loading = true;
+        flushSync(() => {
+          state.loading = true;
+        });
       }
-      const cached = current.cache ? contentCache.get(name) : null;
-      const ttlValue = normalizeTtl(current.ttl);
-      if (cached && (!ttlValue || Date.now() - cached.updatedAt <= ttlValue)) {
-        setContent(cached.content);
-        return;
+    };
+
+    const endLoading = (): void => {
+      loadingCount = Math.max(0, loadingCount - 1);
+      if (loadingCount === 0 && loading && !getComponent().runtime.destroyed) {
+        loading = false;
+        flushSync(() => {
+          state.loading = false;
+        });
       }
-      if (pending) return pending;
-      const request = ++localLoadId;
-      contentLoadId += 1;
-      const activeLoad = contentLoadId;
-      setLoading(true);
-      beginLoading();
-      const task = Promise.resolve()
-        .then(() =>
-          (source as (context: AccordionContentContext) => unknown)(context())
-        )
-        .then((result) => {
-          if (request !== localLoadId || accordion.runtime.destroyed) return;
-          if (itemAccessor().cache) {
-            contentCache.set(name, {
-              content: result as RenderableContent<AccordionContentContext>,
-              updatedAt: Date.now(),
+    };
+
+    const getIndex = (value: number | string | undefined | null): number => {
+      if (typeof value === 'number') return value;
+      if (typeof value !== 'string') return -1;
+      return state.data.findIndex((item) => itemName(item) === value);
+    };
+
+    const transitionPanels = (
+      activeNames: readonly string[]
+    ): Promise<void> => {
+      const nextActiveNames = new Set(activeNames);
+      const names = new Set([...motionActiveNames, ...nextActiveNames]);
+      const transitions: Promise<void>[] = [];
+
+      for (const name of names) {
+        const wasActive = motionActiveNames.has(name);
+        const active = nextActiveNames.has(name);
+        if (wasActive === active) continue;
+
+        const panel = panels.get(name);
+        if (panel) panel.inert = !active;
+        const motion = panelMotions.get(name);
+        if (motion) transitions.push(active ? motion.enter() : motion.leave());
+      }
+
+      motionActiveNames = nextActiveNames;
+      if (transitions.length > 0) {
+        motionPromise = Promise.all(transitions).then(() => undefined);
+      }
+      return motionPromise;
+    };
+
+    const bindPanel =
+      (name: string) =>
+      (panel: HTMLElement): void => {
+        panels.bind(name)(panel);
+        panelMotions.get(name)?.cancel();
+        const motion = createCollapseTransition(() => panels.get(name), {
+          axis: resolvedProps.direction,
+          options: { duration: 250, easing: 'ease' },
+        });
+        panelMotions.set(name, motion);
+        const active = isActive(name);
+        panel.inert = !active;
+        motion.setExpanded(active);
+        onCleanup(() => {
+          if (panelMotions.get(name) !== motion) return;
+          motion.cancel();
+          panelMotions.delete(name);
+          motionActiveNames.delete(name);
+          if (state.activeNames.includes(name)) {
+            flushSync(() => {
+              state.activeNames = state.activeNames.filter(
+                (activeName) => activeName !== name
+              );
             });
           }
-          setContent(result as RenderableContent<AccordionContentContext>);
-        })
-        .finally(() => {
-          if (request === localLoadId && !accordion.runtime.destroyed) {
-            setLoading(false);
-          }
-          if (activeLoad <= contentLoadId) endLoading();
-          if (pending === task) pending = null;
         });
-      pending = task;
-      return task;
-    };
-    contentLoaders.set(name, load);
-    onCleanup(() => {
-      localLoadId += 1;
-      contentCache.delete(name);
-      contentLoaders.delete(name);
-      pending = null;
-    });
+      };
 
-    createEffect(() => {
-      const nextContent = itemAccessor().content;
-      if (nextContent !== source) {
-        source = nextContent;
-        localLoadId += 1;
-        pending = null;
-        contentCache.delete(name);
-        setContent(typeof nextContent === 'function' ? null : nextContent);
+    const activate = async (
+      value: number | string | undefined
+    ): Promise<void> => {
+      if (getComponent().runtime.destroyed) {
+        throw new Error('Accordion.activate: instance destroyed');
       }
-      if (isActive(name)) void load();
-    });
+      if (!getComponent().runtime.built) {
+        throw new Error('Accordion.activate: call build() first.');
+      }
 
-    return {
-      loading,
-      isAsync: () => typeof itemAccessor().content === 'function',
-      render: (): RenderableContent<AccordionContentContext> => {
-        if (loading()) return createLoading('flex-start', 'flex-start');
-        const value = content();
-        if (typeof value === 'function') return value(context());
-        return value;
-      },
+      const index = getIndex(value);
+      const item = state.data[index];
+      if (!item) return;
+      const name = itemName(item);
+      const active = isActive(name);
+      if (active && !resolvedProps.multiple && !resolvedProps.collapsible)
+        return;
+
+      let next: string[];
+      if (resolvedProps.multiple) {
+        if (active) {
+          const remaining = state.activeNames.filter(
+            (itemName) => itemName !== name
+          );
+          next =
+            !resolvedProps.collapsible && remaining.length === 0
+              ? [...state.activeNames]
+              : remaining;
+        } else {
+          next = [...state.activeNames, name];
+        }
+      } else if (active) {
+        next = resolvedProps.collapsible ? [] : [...state.activeNames];
+      } else {
+        next = [name];
+      }
+
+      flushSync(() => {
+        state.activeNames = next;
+      });
+      const transitioned = transitionPanels(next);
+      const loaded = next.includes(name)
+        ? contentLoaders.get(name)?.() || Promise.resolve()
+        : Promise.resolve();
+
+      const header = headers.get(name);
+      const panel = panels.get(name);
+      const changed =
+        resolvedProps.onChange && header && panel
+          ? loaded.then(() =>
+              resolvedProps.onChange?.(
+                index,
+                name,
+                header,
+                panel,
+                getComponent()
+              )
+            )
+          : Promise.resolve();
+      await Promise.all([transitioned, changed]);
     };
-  };
 
-  const itemView = (
-    itemAccessor: () => AccordionItem,
-    indexAccessor: () => number
-  ): Node[] => {
-    const name = itemName(itemAccessor());
-    const content = createContentRenderer(itemAccessor, indexAccessor, name);
-    const headerId = `${resolvedProps.id}_header_${name}`;
-    const panelId = `${resolvedProps.id}_panel_${name}`;
-    const handleKeyDown = (event: Event): void => {
-      if (!(event instanceof KeyboardEvent)) return;
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      void activate(name);
+    const contentContext = (
+      item: AccordionItem,
+      index: number,
+      type: 'title' | 'content'
+    ): AccordionContentContext => {
+      const name = itemName(item);
+      return {
+        accordion: getComponent(),
+        item,
+        index,
+        type,
+        active: isActive(name),
+      };
     };
 
-    return [
-      jsx('div', {
-        className: resolvedProps.className.header,
-        id: headerId,
-        'data-accordion-header': name,
-        role: 'button',
-        tabindex: '0',
-        'aria-controls': panelId,
-        'aria-expanded': () => (isActive(name) ? 'true' : 'false'),
-        ref: headers.bind(name),
-        onClick: () => void activate(name),
-        onKeyDown: handleKeyDown,
-        children: [
-          jsx('span', {
-            className: resolvedProps.className.title,
-            'data-accordion-title': '',
-            role: 'heading',
-            children: () => {
-              const item = itemAccessor();
-              return asRenderable(titleView(item.title, item, indexAccessor()));
-            },
-          }),
-          Show({
-            when: () => resolvedProps.direction !== 'horizontal',
-            children: jsx('span', {
-              className: resolvedProps.className.arrow,
-              'data-accordion-arrow': '',
-              children: Show({
-                when: () => isActive(name),
-                children: icon('minus'),
-                fallback: icon('add'),
+    const titleView = (
+      content: RenderableContent<AccordionContentContext>,
+      item: AccordionItem,
+      index: number
+    ): RenderableContent<AccordionContentContext> => {
+      if (typeof content !== 'function') return content;
+      return content(contentContext(item, index, 'title'));
+    };
+
+    const createContentRenderer = (
+      itemAccessor: () => AccordionItem,
+      indexAccessor: () => number,
+      name: string
+    ) => {
+      const initial = itemAccessor().content;
+      const [content, setContent] = createSignal<
+        RenderableContent<AccordionContentContext>
+      >(typeof initial === 'function' ? null : initial);
+      const [loading, setLoading] = createSignal(false);
+      let source: AccordionContent = initial;
+      let localLoadId = 0;
+      let pending: Promise<void> | null = null;
+
+      const context = (): AccordionContentContext =>
+        contentContext(itemAccessor(), indexAccessor(), 'content');
+
+      const load = async (): Promise<void> => {
+        const current = itemAccessor();
+        const source = current.content;
+        if (typeof source !== 'function') {
+          setContent(source);
+          return;
+        }
+        const cached = current.cache ? contentCache.get(name) : null;
+        const ttlValue = normalizeTtl(current.ttl);
+        if (
+          cached &&
+          (!ttlValue || Date.now() - cached.updatedAt <= ttlValue)
+        ) {
+          setContent(cached.content);
+          return;
+        }
+        if (pending) return pending;
+        const request = ++localLoadId;
+        contentLoadId += 1;
+        const activeLoad = contentLoadId;
+        setLoading(true);
+        beginLoading();
+        const task = Promise.resolve()
+          .then(() =>
+            (source as (context: AccordionContentContext) => unknown)(context())
+          )
+          .then((result) => {
+            if (request !== localLoadId || getComponent().runtime.destroyed)
+              return;
+            if (itemAccessor().cache) {
+              contentCache.set(name, {
+                content: result as RenderableContent<AccordionContentContext>,
+                updatedAt: Date.now(),
+              });
+            }
+            setContent(result as RenderableContent<AccordionContentContext>);
+          })
+          .finally(() => {
+            if (request === localLoadId && !getComponent().runtime.destroyed) {
+              setLoading(false);
+            }
+            if (activeLoad <= contentLoadId) endLoading();
+            if (pending === task) pending = null;
+          });
+        pending = task;
+        return task;
+      };
+      contentLoaders.set(name, load);
+      onCleanup(() => {
+        localLoadId += 1;
+        contentCache.delete(name);
+        contentLoaders.delete(name);
+        pending = null;
+      });
+
+      createEffect(() => {
+        const nextContent = itemAccessor().content;
+        if (nextContent !== source) {
+          source = nextContent;
+          localLoadId += 1;
+          pending = null;
+          contentCache.delete(name);
+          setContent(typeof nextContent === 'function' ? null : nextContent);
+        }
+        if (isActive(name)) void load();
+      });
+
+      return {
+        loading,
+        isAsync: () => typeof itemAccessor().content === 'function',
+        render: (): RenderableContent<AccordionContentContext> => {
+          if (loading()) return createLoading('flex-start', 'flex-start');
+          const value = content();
+          if (typeof value === 'function') return value(context());
+          return value;
+        },
+      };
+    };
+
+    const itemView = (
+      itemAccessor: () => AccordionItem,
+      indexAccessor: () => number
+    ): Node[] => {
+      const name = itemName(itemAccessor());
+      const content = createContentRenderer(itemAccessor, indexAccessor, name);
+      const headerId = `${resolvedProps.id}_header_${name}`;
+      const panelId = `${resolvedProps.id}_panel_${name}`;
+      const handleKeyDown = (event: Event): void => {
+        if (!(event instanceof KeyboardEvent)) return;
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        void activate(name);
+      };
+
+      return [
+        jsx('div', {
+          className: resolvedProps.className.header,
+          id: headerId,
+          'data-accordion-header': name,
+          role: 'button',
+          tabindex: '0',
+          'aria-controls': panelId,
+          'aria-expanded': () => (isActive(name) ? 'true' : 'false'),
+          ref: headers.bind(name),
+          onClick: () => void activate(name),
+          onKeyDown: handleKeyDown,
+          children: [
+            jsx('span', {
+              className: resolvedProps.className.title,
+              'data-accordion-title': '',
+              role: 'heading',
+              children: () => {
+                const item = itemAccessor();
+                return asRenderable(
+                  titleView(item.title, item, indexAccessor())
+                );
+              },
+            }),
+            Show({
+              when: () => resolvedProps.direction !== 'horizontal',
+              children: jsx('span', {
+                className: resolvedProps.className.arrow,
+                'data-accordion-arrow': '',
+                children: Show({
+                  when: () => isActive(name),
+                  children: icon('minus'),
+                  fallback: icon('add'),
+                }),
               }),
             }),
+          ],
+        }),
+        jsx('div', {
+          className: resolvedProps.className.panel,
+          'data-accordion-panel': name,
+          id: panelId,
+          role: 'region',
+          'aria-labelledby': headerId,
+          'aria-hidden': () => (isActive(name) ? 'false' : 'true'),
+          'aria-live': () => (content.isAsync() ? 'polite' : null),
+          'aria-busy': () => String(content.loading()),
+          'data-state': () => (isActive(name) ? 'open' : 'closed'),
+          ref: bindPanel(name),
+          children: jsx('div', {
+            className: resolvedProps.className.content,
+            'data-accordion-body': '',
+            children: () => asRenderable(content.render()),
           }),
-        ],
-      }),
-      jsx('div', {
-        className: resolvedProps.className.panel,
-        'data-accordion-panel': name,
-        id: panelId,
-        role: 'region',
-        'aria-labelledby': headerId,
-        'aria-hidden': () => (isActive(name) ? 'false' : 'true'),
-        'aria-live': () => (content.isAsync() ? 'polite' : null),
-        'aria-busy': () => String(content.loading()),
-        'data-state': () => (isActive(name) ? 'open' : 'closed'),
-        ref: bindPanel(name),
-        children: jsx('div', {
-          className: resolvedProps.className.content,
-          'data-accordion-body': '',
-          children: () => asRenderable(content.render()),
         }),
-      }),
-    ];
-  };
+      ];
+    };
 
-  accordion = defineComponent<
-    ResolvedAccordionProps,
-    AccordionState,
-    HTMLElement,
-    AccordionActions
-  >({
-    name: 'Accordion',
-    props: resolvedProps,
-    state,
-    actions: {
-      isActive,
-      getIndex,
-      activate,
-    },
-    normalizeStatePatch(patch) {
-      return {
-        ...patch,
-        ...(Object.hasOwn(patch, 'data')
-          ? { data: normalizeData(patch.data) }
-          : {}),
-      };
-    },
-    view: () => {
-      const root = jsx('div', {
-        className: joinClasses(
-          resolvedProps.className.root,
-          resolvedProps.direction === 'horizontal' && 'is-horizontal'
-        ),
-        id: resolvedProps.id,
-        'data-accordion': 'root',
-        children: For({
-          each: () => state.data,
-          key: (item: AccordionItem) => itemName(item),
-          children: (
-            itemAccessor: () => AccordionItem,
-            indexAccessor: () => number
-          ) => itemView(itemAccessor, indexAccessor),
-        }),
-      }) as HTMLElement;
-      motionActiveNames = new Set(state.activeNames);
-      createEffect(() => {
-        void transitionPanels([...state.activeNames]);
-      });
-      return root;
-    },
-    onDestroy() {
-      contentLoadId += 1;
-      loadingCount = 0;
-      loading = false;
-      contentCache.clear();
-      contentLoaders.clear();
-      for (const motion of panelMotions.values()) motion.cancel();
-      panelMotions.clear();
-      headers.clear();
-      panels.clear();
-    },
-  }) as AccordionInstance;
+    return {
+      actions: {
+        get current() {
+          return current();
+        },
+        isActive,
+        getIndex,
+        activate,
+      },
+      normalizeStatePatch(patch) {
+        return {
+          ...patch,
+          ...(Object.hasOwn(patch, 'data')
+            ? { data: normalizeData(patch.data) }
+            : {}),
+        };
+      },
+      view: () => {
+        const root = jsx('div', {
+          className: joinClasses(
+            resolvedProps.className.root,
+            resolvedProps.direction === 'horizontal' && 'is-horizontal'
+          ),
+          id: resolvedProps.id,
+          'data-accordion': 'root',
+          children: For({
+            each: () => state.data,
+            key: (item: AccordionItem) => itemName(item),
+            children: (
+              itemAccessor: () => AccordionItem,
+              indexAccessor: () => number
+            ) => itemView(itemAccessor, indexAccessor),
+          }),
+        }) as HTMLElement;
+        motionActiveNames = new Set(state.activeNames);
+        createEffect(() => {
+          void transitionPanels([...state.activeNames]);
+        });
+        return root;
+      },
+      onDestroy() {
+        contentLoadId += 1;
+        loadingCount = 0;
+        loading = false;
+        contentCache.clear();
+        contentLoaders.clear();
+        for (const motion of panelMotions.values()) motion.cancel();
+        panelMotions.clear();
+        headers.clear();
+        panels.clear();
+      },
+    };
+  },
+});
 
-  Object.defineProperty(accordion, 'current', {
-    enumerable: true,
-    get: current,
-  });
-
-  return accordion;
+export function createAccordion(props: AccordionProps): AccordionInstance {
+  return instantiateAccordion(props);
 }

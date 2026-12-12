@@ -11,6 +11,7 @@ import {
 import { jsx } from 'vanilla-signal';
 
 import { createOffcanvas } from '../src/components/offcanvas.ts';
+import { createModal } from '../src/components/modal.ts';
 
 type OffcanvasInstance = ReturnType<typeof createOffcanvas>;
 
@@ -23,9 +24,10 @@ function mount(instance: OffcanvasInstance): OffcanvasInstance {
 }
 
 function overlay(instance: OffcanvasInstance): HTMLElement | null {
-  return document.querySelector<HTMLElement>(
-    `[data-offcanvas-overlay="${instance.props.id}"]`
-  );
+  const sibling = instance.element?.previousElementSibling;
+  return sibling instanceof HTMLElement && sibling.hasAttribute('data-backdrop')
+    ? sibling
+    : null;
 }
 
 function content(instance: OffcanvasInstance): HTMLElement | null {
@@ -74,7 +76,7 @@ function mockTransition(element: HTMLElement): {
 beforeEach(() => {
   document.body.innerHTML = '';
   document.body.className = '';
-  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
   vi.useFakeTimers();
 });
 
@@ -85,10 +87,154 @@ afterEach(() => {
   vi.useRealTimers();
   document.body.innerHTML = '';
   document.body.className = '';
-  document.body.style.overflow = '';
+  document.documentElement.style.overflow = '';
 });
 
 describe('Offcanvas', () => {
+  it('mounts and unmounts from changes to visible state', async () => {
+    offcanvas = createOffcanvas({ ariaLabel: 'Settings' }).build();
+    const root = offcanvas.element;
+    offcanvas.setState('visible', true);
+    await tick();
+    expect(root?.parentNode).toBe(document.body);
+    expect(root?.getAttribute('aria-label')).toBe('Settings');
+    offcanvas.setState('visible', false);
+    await offcanvas.hide();
+    expect(offcanvas.element).toBe(root);
+    expect(root?.isConnected).toBe(false);
+  });
+
+  it('cancels a show still waiting for its before-show callback', async () => {
+    let finish!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    offcanvas = createOffcanvas({ onShow: () => pending }).build();
+    const show = offcanvas.show();
+    await offcanvas.hide();
+    finish();
+    await show;
+    expect(offcanvas.state.visible).toBe(false);
+    expect(offcanvas.element?.isConnected).toBe(false);
+    expect(document.querySelector('[data-backdrop]')).toBeNull();
+  });
+
+  it('restores hidden state after a failed onShow and permits retry', async () => {
+    const onShow = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error('show failed'))
+      .mockResolvedValue(undefined);
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      offcanvas = createOffcanvas({ onShow }).build();
+      await expect(offcanvas.show()).rejects.toThrow('show failed');
+      expect(offcanvas.state.visible).toBe(false);
+      expect(offcanvas.element?.isConnected).toBe(false);
+      await offcanvas.show();
+      expect(offcanvas.state.visible).toBe(true);
+      expect(offcanvas.element?.isConnected).toBe(true);
+    } finally {
+      report.mockRestore();
+    }
+  });
+
+  it('handles a rejected replacement loader and accepts new content afterwards', async () => {
+    const error = new Error('load failed');
+    const report = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      offcanvas = createOffcanvas({ content: 'Original' }).build();
+      await offcanvas.show();
+      offcanvas.setState('content', async () => {
+        throw error;
+      });
+      await tick();
+      expect(report).toHaveBeenCalledWith('Offcanvas.content error:', error);
+      expect(offcanvas.state.loading).toBe(false);
+      offcanvas.setState('content', 'Recovered');
+      expect(content(offcanvas)?.textContent).toBe('Recovered');
+    } finally {
+      report.mockRestore();
+    }
+  });
+
+  it.each([
+    ['left', 'top', 'bottom', 'width'],
+    ['right', 'top', 'bottom', 'width'],
+    ['top', 'left', 'right', 'height'],
+    ['bottom', 'left', 'right', 'height'],
+  ] as const)(
+    'positions the %s panel and backdrop without stylesheets',
+    async (direction, start, end, size) => {
+      offcanvas = createOffcanvas({
+        direction,
+        filter: false,
+        className: { root: 'custom-panel', overlay: 'custom-overlay' },
+      }).build();
+      await offcanvas.show();
+      const panel = offcanvas.element;
+      const mask = overlay(offcanvas);
+      expect(panel?.style.position).toBe('fixed');
+      expect(panel?.style.getPropertyValue(direction)).toBe('0px');
+      expect(panel?.style.getPropertyValue(start)).toBe('0px');
+      expect(panel?.style.getPropertyValue(end)).toBe('0px');
+      expect(panel?.style.getPropertyValue(size)).toBe(
+        `var(--offcanvas-${size}, ${size === 'width' ? 300 : 200}px)`
+      );
+      expect(mask?.parentElement).toBe(panel?.parentElement);
+      expect(mask?.classList.contains('custom-overlay')).toBe(true);
+      expect(mask?.style.inset).toBe('0px');
+      expect(mask?.style.backdropFilter).toBe('none');
+      await offcanvas.hide();
+      expect(mask?.isConnected).toBe(false);
+    }
+  );
+
+  it('shares scroll ownership, Escape and focus across Modal and Offcanvas', async () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    document.documentElement.style.overflow = 'auto';
+    const modal = createModal({ content: 'Modal' }).build().show();
+    offcanvas = createOffcanvas({ content: 'Offcanvas' }).build();
+    try {
+      await offcanvas.show();
+      expect(document.activeElement).toBe(offcanvas.element);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      expect(Number(overlay(offcanvas)?.style.zIndex)).toBeGreaterThan(
+        Number(modal.element?.style.zIndex)
+      );
+      expect(Number(offcanvas.element?.style.zIndex)).toBeGreaterThan(
+        Number(overlay(offcanvas)?.style.zIndex)
+      );
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(offcanvas.state.visible).toBe(false);
+      expect(modal.state.visible).toBe(true);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      expect(modal.element?.contains(document.activeElement)).toBe(true);
+
+      await offcanvas.show();
+      offcanvas.unmount();
+      expect(offcanvas.state.visible).toBe(false);
+      expect(overlay(offcanvas)).toBeNull();
+      expect(offcanvas.element?.style.zIndex).toBe('');
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      await offcanvas.show();
+      modal.hide();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(document.documentElement.style.overflow).toBe('hidden');
+      expect(offcanvas.state.visible).toBe(true);
+
+      await offcanvas.hide();
+      expect(document.documentElement.style.overflow).toBe('auto');
+      expect(document.activeElement).toBe(opener);
+    } finally {
+      modal.destroy();
+    }
+  });
+
   it('requires build before show and hide', async () => {
     offcanvas = createOffcanvas({
       id: 'unbuilt-offcanvas',
@@ -136,8 +282,9 @@ describe('Offcanvas', () => {
 
     expect(document.body.contains(offcanvas.element)).toBe(true);
     expect(document.body.contains(overlay(offcanvas))).toBe(true);
+    expect(overlay(offcanvas)?.className).toBe('');
     expect(offcanvas.element.getAttribute('aria-expanded')).toBe('true');
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
 
     await offcanvas.hide();
     expect(document.body.contains(offcanvas.element)).toBe(false);
@@ -247,7 +394,7 @@ describe('Offcanvas', () => {
   });
 
   it('can skip body overflow control', async () => {
-    document.body.style.overflow = 'auto';
+    document.documentElement.style.overflow = 'auto';
     offcanvas = mount(
       createOffcanvas({
         id: 'body-overflow-offcanvas',
@@ -258,17 +405,17 @@ describe('Offcanvas', () => {
 
     await offcanvas.show();
     vi.advanceTimersByTime(11);
-    expect(document.body.style.overflow).toBe('auto');
+    expect(document.documentElement.style.overflow).toBe('auto');
 
     await offcanvas.hide();
-    expect(document.body.style.overflow).toBe('auto');
+    expect(document.documentElement.style.overflow).toBe('auto');
 
     offcanvas.destroy();
-    expect(document.body.style.overflow).toBe('auto');
+    expect(document.documentElement.style.overflow).toBe('auto');
   });
 
   it('keeps body overflow locked until every visible offcanvas is hidden', async () => {
-    document.body.style.overflow = 'auto';
+    document.documentElement.style.overflow = 'auto';
     const first = mount(
       createOffcanvas({
         id: 'first-scroll-offcanvas',
@@ -287,13 +434,13 @@ describe('Offcanvas', () => {
 
     await first.show();
     await second.show();
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
 
     await first.hide();
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflow).toBe('hidden');
 
     await second.hide();
-    expect(document.body.style.overflow).toBe('auto');
+    expect(document.documentElement.style.overflow).toBe('auto');
 
     first.destroy();
   });
@@ -322,7 +469,7 @@ describe('Offcanvas', () => {
     await offcanvas.show();
     vi.advanceTimersByTime(11);
     expect(overlay(offcanvas)?.getAttribute('data-mount')).toBe('true');
-    expect(overlay(offcanvas)?.hasAttribute('aria-hidden')).toBe(false);
+    expect(overlay(offcanvas)?.getAttribute('aria-hidden')).toBe('true');
     overlay(offcanvas)?.click();
     expect(offcanvas.state.visible).toBe(false);
 

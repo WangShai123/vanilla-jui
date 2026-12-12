@@ -50,8 +50,7 @@ function mount(instance: SwiperInstance): SwiperInstance {
 
 function wrapper(instance: SwiperInstance): HTMLElement | null {
   return (
-    instance.element?.querySelector<HTMLElement>('[data-swiper-wrapper]') ||
-    null
+    instance.element?.querySelector<HTMLElement>('[data-swiper-wrap]') || null
   );
 }
 
@@ -125,7 +124,7 @@ describe('Swiper', () => {
     setWidth(swiper.element);
     vi.advanceTimersByTime(16);
 
-    expect(wrapper(swiper)?.hasAttribute('data-swiper-wrapper')).toBe(true);
+    expect(wrapper(swiper)?.hasAttribute('data-swiper-wrap')).toBe(true);
     expect(slides(swiper)).toHaveLength(5);
     expect(
       slides(swiper).every((slide) => slide.hasAttribute('data-swiper-slide'))

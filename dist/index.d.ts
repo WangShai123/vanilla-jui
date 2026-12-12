@@ -491,6 +491,15 @@ export interface PresenceController {
 }
 export declare function waitForMotion(elements: readonly Element[], signal?: AbortSignal): Promise<void>;
 export declare function createPresence(options: PresenceOptions): PresenceController;
+type PortalContainer = Element | DocumentFragment;
+export interface PortalOptions {
+  target?: (document: Document) => PortalContainer | null;
+  before?: () => Element | null;
+}
+export declare function createPortal(surface: () => Element | null, options?: PortalOptions): {
+  mount(attach?: (container: PortalContainer) => void): void;
+  unmount(): void;
+};
 export type IconPathMap = Record<string, string>;
 export type IconName = string;
 export type IconAttributeValue = string | number | boolean | null | undefined;
@@ -542,6 +551,8 @@ export interface PopupProps extends Record<string, unknown> {
   position?: string;
   component?: string;
   labelledby?: string;
+  fullscreen?: boolean;
+  backdrop?: boolean;
   content?: RenderableContent;
 }
 export declare function createPopup(props?: PopupProps): HTMLElement;
@@ -569,6 +580,8 @@ interface DropProps extends Record<string, unknown> {
   id?: string | null;
   delay?: number | DropDelay$1;
   hoverIntent?: boolean;
+  keyboard?: boolean;
+  role?: 'tooltip';
   onShown?: ((drop: DropInstance) => void | Promise<void>) | null;
   onHidden?: ((drop: DropInstance) => void | Promise<void>) | null;
 }
@@ -584,6 +597,8 @@ interface ResolvedDropProps extends Record<string, unknown> {
   id: string;
   delay: number | DropDelay$1;
   hoverIntent: boolean;
+  keyboard: boolean;
+  role: DropProps['role'] | null;
   onShown: NonNullable<DropProps['onShown']> | null;
   onHidden: NonNullable<DropProps['onHidden']> | null;
 }
@@ -677,10 +692,12 @@ export interface ToastClassNames {
   error: string;
 }
 export type ToastClassNameConfig = Partial<ToastClassNames>;
+export type ToastItemClassNameConfig = Omit<ToastClassNameConfig, 'container'>;
 export interface ToastClassNameOptions {
   className?: ToastClassNameConfig;
 }
-export interface ToastThemeOptions extends ToastClassNameOptions {
+export interface ToastThemeOptions {
+  className?: ToastItemClassNameConfig;
   theme?: ToastTheme;
 }
 export interface ToastOptions extends ToastThemeOptions {
@@ -704,7 +721,8 @@ export interface ConfirmToastOptions extends ToastOptions {
   onConfirm?: () => void | Promise<void>;
 }
 export type ToastConfirmProps = ConfirmToastOptions;
-export interface PromiseToastOptions extends ToastClassNameOptions {
+export interface PromiseToastOptions {
+  className?: ToastItemClassNameConfig;
   duration?: number;
   text?: {
     loading?: string;
@@ -720,7 +738,7 @@ declare function hide(toast: HTMLElement | null | undefined): void;
 declare function show(message?: string, options?: ToastOptions): HTMLElement;
 declare function loading(message?: string, options?: LoadingToastOptions): HTMLElement;
 declare function promise<T>(task: Promise<T>, options?: PromiseToastOptions): HTMLElement;
-declare function lite(message?: string, duration?: number, className?: ToastClassNameConfig): HTMLElement;
+declare function lite(message?: string, duration?: number, className?: ToastItemClassNameConfig): HTMLElement;
 declare function confirm(message?: string, props?: ConfirmToastOptions): HTMLElement;
 declare function clearAll(): void;
 export declare const Toast: {
@@ -874,7 +892,6 @@ export type ComponentState = Record<string, unknown>;
 export type ComponentCleanup = void | (() => void) | {
   destroy: () => void;
 };
-export type ComponentPluginOptions = Record<string, unknown> | undefined;
 export interface ComponentRuntime {
   built: boolean;
   mounted: boolean;
@@ -893,15 +910,12 @@ export interface ComponentController<TProps extends ComponentProps = ComponentPr
   setState(patch?: Partial<TState> | null): this;
   setState<TKey extends keyof TState>(key: TKey, value: TState[TKey]): this;
   own(cleanup: ComponentCleanup): this;
-  use(plugin: ComponentPlugin<this> | null | undefined, options?: ComponentPluginOptions): this;
   on(event: string, listener: ComponentListener): this;
   off(event: string, listener: ComponentListener): this;
   emit(event: string, ...args: unknown[]): this;
   destroy(): void;
 }
-export type ComponentPlugin<TComponent = ComponentController> = ((component: TComponent, options?: ComponentPluginOptions) => ComponentCleanup) | {
-  install: (component: TComponent, options?: ComponentPluginOptions) => ComponentCleanup;
-};
+export type FunctionalComponent<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object = object> = ComponentController<TProps, TState, TElement> & TActions;
 export interface ComponentContext<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element> {
   readonly props: TProps;
   readonly state: TState;
@@ -911,24 +925,27 @@ export interface ComponentContext<TProps extends ComponentProps, TState extends 
   assertActive: (operation: string) => void;
   emit: (event: string, ...args: unknown[]) => void;
 }
-export interface ComponentDefinition<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object> {
-  name: string;
-  ownsElement?: boolean;
-  props: TProps;
-  state: TState;
+export interface ComponentSetupContext<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object> extends ComponentContext<TProps, TState, TElement> {
+  readonly component: FunctionalComponent<TProps, TState, TElement, TActions>;
+}
+interface ComponentSetup<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object> {
   view: (context: ComponentContext<TProps, TState, TElement>) => TElement;
   actions?: TActions;
   normalizeStatePatch?: (patch: Partial<TState>) => Partial<TState>;
   validateStatePatch?: (patch: Partial<TState>, state: TState) => void;
   onBuild?: (context: ComponentContext<TProps, TState, TElement>) => void;
-  onMount?: (context: ComponentContext<TProps, TState, TElement>) => void;
+  onMount?: (context: ComponentContext<TProps, TState, TElement>) => ComponentCleanup;
   onUnmount?: (context: ComponentContext<TProps, TState, TElement>) => void;
   onDestroy?: (context: ComponentContext<TProps, TState, TElement>) => void;
 }
-export type FunctionalComponent<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object = object> = ComponentController<TProps, TState, TElement> & TActions;
-export declare function useComponentPlugin(name: string, plugin: ComponentPlugin | null | undefined): void;
-export declare function removeComponentPlugin(name: string): void;
-export declare function defineComponent<TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object = object>(definition: ComponentDefinition<TProps, TState, TElement, TActions>): FunctionalComponent<TProps, TState, TElement, TActions>;
+export interface ComponentDefinition<TInput, TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object = object> {
+  name: string;
+  ownsElement?: boolean;
+  resolveProps: (input: TInput) => TProps;
+  state: (props: TProps) => TState;
+  setup: (context: ComponentSetupContext<TProps, TState, TElement, TActions>) => ComponentSetup<TProps, TState, TElement, TActions>;
+}
+export declare function defineComponent<TInput, TProps extends ComponentProps, TState extends ComponentState, TElement extends Element, TActions extends object = object>(definition: ComponentDefinition<TInput, TProps, TState, TElement, TActions>): (input: TInput) => FunctionalComponent<TProps, TState, TElement, TActions>;
 interface TocClassNames {
   toc: string;
   title: string;
@@ -1652,6 +1669,8 @@ export interface OffcanvasClassNames {
 export type OffcanvasClassNameConfig = Partial<OffcanvasClassNames>;
 export type OffcanvasContent = RenderableContent<Offcanvas> | ((offcanvas: Offcanvas) => Promise<RenderableContent<Offcanvas>>);
 export interface OffcanvasProps extends Record<string, unknown> {
+  ariaLabel?: string;
+  ariaLabelledBy?: string;
   content?: OffcanvasContent;
   overlay?: boolean;
   filter?: boolean;
@@ -1670,6 +1689,8 @@ export interface OffcanvasProps extends Record<string, unknown> {
   onHidden?: ((offcanvas: Offcanvas) => void | Promise<void>) | null;
 }
 interface ResolvedOffcanvasProps extends Record<string, unknown> {
+  ariaLabel: string;
+  ariaLabelledBy: string;
   content: OffcanvasContent;
   overlay: boolean;
   filter: boolean;

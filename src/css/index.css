@@ -1,5 +1,3 @@
-@layer tokens, layout, animation, gradient, icon, font, components, status;
-
 @import url('./tokens.css');
 @import url('./layout.css');
 @import url('./animation.css');

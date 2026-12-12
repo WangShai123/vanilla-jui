@@ -16,6 +16,7 @@ import { domId } from '../utilities/id.ts';
 import { mergeShallowConfig } from '../utilities/merge.ts';
 import { timer } from '../utilities/timer.ts';
 import { validateParam } from '../utilities/types.ts';
+import { createTransition, type MotionController } from '../core/motion.ts';
 
 export type ToastTheme = '' | 'info' | 'success' | 'warning' | 'error';
 
@@ -38,12 +39,14 @@ export interface ToastClassNames {
 }
 
 export type ToastClassNameConfig = Partial<ToastClassNames>;
+export type ToastItemClassNameConfig = Omit<ToastClassNameConfig, 'container'>;
 
 export interface ToastClassNameOptions {
   className?: ToastClassNameConfig;
 }
 
-export interface ToastThemeOptions extends ToastClassNameOptions {
+export interface ToastThemeOptions {
+  className?: ToastItemClassNameConfig;
   theme?: ToastTheme;
 }
 
@@ -72,7 +75,8 @@ export interface ConfirmToastOptions extends ToastOptions {
 
 export type ToastConfirmProps = ConfirmToastOptions;
 
-export interface PromiseToastOptions extends ToastClassNameOptions {
+export interface PromiseToastOptions {
+  className?: ToastItemClassNameConfig;
   duration?: number;
   text?: { loading?: string; success?: string; error?: string };
   onCancel?: () => void | Promise<void>;
@@ -114,8 +118,7 @@ const LITE_DURATION_RULE = { type: 'number', greaterThan: 0 };
 
 const timers = new Set<string>();
 const disposers = new Map<HTMLElement, () => void>();
-const animations = new Map<HTMLElement, Animation>();
-const operations = new Map<HTMLElement, number>();
+const motions = new Map<HTMLElement, MotionController>();
 type ToastKind = 'show' | 'confirm' | 'loading';
 const singletonToasts = new Map<ToastKind, HTMLElement>();
 let classNames = DEFAULT_CLASS_NAMES;
@@ -166,16 +169,24 @@ function toastIconStyle(loading: boolean): Record<string, string> {
     : {};
 }
 
-function getOrCreateContainer(names: ToastClassNames): HTMLElement {
+function getOrCreateContainer(): HTMLElement {
   let container = q<HTMLElement>('[data-toast-container]');
   if (!container) {
     container = jsx('div', {
-      className: names.container,
+      className: classNames.container,
       'data-toast-container': '',
+      style: {
+        position: 'fixed',
+        inset: '16px',
+        zIndex: 'var(--z-toast, 9600)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: '8px',
+        pointerEvents: 'none',
+      },
     }) as HTMLElement;
     insert(document.body, container);
-  } else {
-    container.className = names.container;
   }
   return container;
 }
@@ -204,39 +215,14 @@ function cancelToastTimers(id: string): void {
 }
 
 function removeToastElement(element: HTMLElement): void {
-  animations.get(element)?.cancel();
-  animations.delete(element);
-  operations.delete(element);
+  motions.get(element)?.cancel();
+  motions.delete(element);
   element.remove();
   disposers.get(element)?.();
   disposers.delete(element);
   clearSingletonToast(element);
   const container = q<HTMLElement>('[data-toast-container]');
   if (container && container.children.length === 0) container.remove();
-}
-
-function toastAnimationOptions(
-  element: HTMLElement,
-  duration: number,
-  easing: string
-): KeyframeAnimationOptions {
-  const reducedMotion =
-    element.ownerDocument.defaultView?.matchMedia?.(
-      '(prefers-reduced-motion: reduce)'
-    ).matches || false;
-  return {
-    duration: reducedMotion ? 0 : duration,
-    easing,
-    fill: 'both',
-  };
-}
-
-function waitForAnimation(animation: Animation): Promise<void> {
-  const finished = animation.finished.then(
-    () => undefined,
-    () => undefined
-  );
-  return finished;
 }
 
 function toastKeyframes(
@@ -267,30 +253,32 @@ function toastKeyframes(
       ];
 }
 
-async function playToastAnimation(
+function playToastAnimation(
   element: HTMLElement,
   phase: 'enter' | 'leave'
 ): Promise<void> {
-  const operation = (operations.get(element) || 0) + 1;
-  operations.set(element, operation);
-  animations.get(element)?.cancel();
-  animations.delete(element);
-  if (typeof element.animate !== 'function') return;
-  const lite = element.hasAttribute('data-toast-lite');
-  const animation = element.animate(
-    toastKeyframes(element, phase),
-    toastAnimationOptions(
-      element,
-      phase === 'enter' ? (lite ? 150 : 240) : lite ? 120 : 180,
-      phase === 'enter'
-        ? 'cubic-bezier(0.16, 1, 0.3, 1)'
-        : 'cubic-bezier(0.4, 0, 1, 1)'
-    )
-  );
-  animations.set(element, animation);
-  await waitForAnimation(animation);
-  if (operations.get(element) !== operation) return;
-  if (animations.get(element) === animation) animations.delete(element);
+  let motion = motions.get(element);
+  if (!motion) {
+    const lite = element.hasAttribute('data-toast-lite');
+    motion = createTransition(() => element, {
+      enter: {
+        keyframes: toastKeyframes(element, 'enter'),
+        options: {
+          duration: lite ? 150 : 240,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        },
+      },
+      leave: {
+        keyframes: toastKeyframes(element, 'leave'),
+        options: {
+          duration: lite ? 120 : 180,
+          easing: 'cubic-bezier(0.4, 0, 1, 1)',
+        },
+      },
+    });
+    motions.set(element, motion);
+  }
+  return motion[phase]();
 }
 
 function mountToast(
@@ -397,7 +385,7 @@ function createToast(
     addToastDisposer(toast, dispose);
     mountToast(
       toast,
-      () => insert(getOrCreateContainer(names), toast),
+      () => insert(getOrCreateContainer(), toast),
       status().theme === 'error' ? 'assertive' : 'polite'
     );
     setSingletonToast(kind, toast, once);
@@ -486,7 +474,7 @@ function promise<T>(
 function lite(
   message = '',
   duration = 2000,
-  className?: ToastClassNameConfig
+  className?: ToastItemClassNameConfig
 ): HTMLElement {
   validateParam('message', message, 'string', 'Toast.lite');
   validateParam('duration', duration, LITE_DURATION_RULE, 'Toast.lite');
@@ -498,7 +486,6 @@ function lite(
   const previous = q<HTMLElement>('[data-toast-lite]');
   if (previous) {
     cancelToastTimers(previous.dataset.toast || '');
-    animations.get(previous)?.cancel();
     removeToastElement(previous);
   }
   const id = domId();
@@ -579,7 +566,7 @@ function confirm(message = '', props: ConfirmToastOptions = {}): HTMLElement {
   }) as HTMLElement;
   mountToast(
     element,
-    () => insert(getOrCreateContainer(names), element),
+    () => insert(getOrCreateContainer(), element),
     'polite',
     () => {
       q<HTMLButtonElement>('[data-toast-action="confirm"]', element)?.focus();
@@ -595,9 +582,8 @@ function clearAll(): void {
   timers.clear();
   for (const dispose of disposers.values()) dispose();
   disposers.clear();
-  for (const animation of animations.values()) animation.cancel();
-  animations.clear();
-  operations.clear();
+  for (const motion of motions.values()) motion.cancel();
+  motions.clear();
   singletonToasts.clear();
   q<HTMLElement>('[data-toast-container]')?.remove();
   q<HTMLElement>('[data-toast-lite]')?.remove();
@@ -611,6 +597,11 @@ export const Toast = {
       DEFAULT_CLASS_NAMES,
       options.className ?? {}
     ) as ToastClassNames;
+    const container =
+      typeof document === 'undefined'
+        ? null
+        : q<HTMLElement>('[data-toast-container]');
+    if (container) container.className = classNames.container;
     return { className: classNames };
   },
   show,

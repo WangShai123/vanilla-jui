@@ -1,194 +1,192 @@
-@layer components {
+.j-swiper {
+  --swiper-inset: 12px;
+  --swiper-font-size: var(--font-size-lg);
+  --swiper-icon-size: 32px;
+
+  position: relative;
+  display: block;
+  overflow: hidden;
+  touch-action: pan-y;
+  width: 100%;
+  min-height: var(--swiper-min-height, 120px);
+  border-radius: var(--radius-md);
+}
+
+.j-swiper .swiper-wrap {
+  display: flex;
+  will-change: transform;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: inherit;
+  border-radius: inherit;
+}
+
+.j-swiper .swiper-slide {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  width: var(--swiper-slide-width, 100%);
+  min-width: 100%;
+  aspect-ratio: inherit;
+  border-radius: inherit;
+}
+
+.j-swiper .swiper-slide::before {
+  color: var(--ui-fg-soft);
+  font-size: var(--font-size-xl);
+  background-color: var(--tone-wash);
+  background-image: radial-gradient(
+    circle,
+    var(--ui-border) 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+
+  position: absolute;
+  content: 'LOADING';
+  font-family: Courier, monospace;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: inherit;
+  border-radius: inherit;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  letter-spacing: 1px;
+}
+
+.j-swiper .swiper-image {
+  position: relative;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  min-height: var(--swiper-min-height);
+  aspect-ratio: inherit;
+  border-radius: inherit;
+}
+
+.j-swiper .swiper-slide-title {
+  right: var(--swiper-inset);
+  bottom: var(--swiper-inset);
+  left: var(--swiper-inset);
+  padding: 6px 8px;
+  color: #fff;
+  font-size: var(--swiper-font-size);
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: inherit;
+  line-height: var(--line-height-heading);
+
+  display: block;
+  position: absolute;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.j-swiper .swiper-pagination {
+  gap: 6px;
+
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.j-swiper .swiper-pagination.is-horizontal {
+  right: 12px;
+  bottom: 8px;
+  left: 12px;
+}
+
+.j-swiper .swiper-pagination-indicator {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.62);
+  border: 0;
+
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 999px;
+  outline: none;
+  transition: width 0.2s ease;
+}
+
+.j-swiper .swiper-pagination-indicator:hover,
+.j-swiper .swiper-pagination-indicator:focus-visible {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.j-swiper .swiper-pagination-indicator.is-active,
+.j-swiper .swiper-pagination-indicator.active {
+  width: 20px;
+  background: #fff;
+}
+
+.j-swiper .swiper-navigation {
+  width: var(--swiper-icon-size);
+  height: var(--swiper-icon-size);
+  padding: 0;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  border: 0;
+  transform: translateY(-50%);
+  opacity: 0;
+
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: opacity 0.2s ease;
+}
+
+.j-swiper:hover .swiper-navigation {
+  opacity: 1;
+}
+
+.j-swiper .swiper-navigation:hover,
+.j-swiper .swiper-navigation:focus-visible {
+  background: rgba(0, 0, 0, 0.65);
+  outline: none;
+}
+
+.j-swiper .swiper-navigation.is-prev {
+  left: 8px;
+}
+
+.j-swiper .swiper-navigation.is-next {
+  right: 8px;
+}
+
+.j-swiper .swiper-navigation svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.j-swiper .swiper-navigation.is-disabled,
+.j-swiper .swiper-navigation:disabled {
+  cursor: default;
+  opacity: 0.36;
+}
+
+@media (max-width: 640px) {
   .j-swiper {
-    --swiper-inset: 12px;
-    --swiper-font-size: var(--font-size-lg);
-    --swiper-icon-size: 32px;
-
-    position: relative;
-    display: block;
-    overflow: hidden;
-    touch-action: pan-y;
-    width: 100%;
-    min-height: var(--swiper-min-height, 120px);
-    border-radius: var(--radius-md);
-  }
-
-  .j-swiper .swiper-wrap {
-    display: flex;
-    will-change: transform;
-    position: relative;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: inherit;
-    border-radius: inherit;
-  }
-
-  .j-swiper .swiper-slide {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    color: inherit;
-    text-decoration: none;
-    width: var(--swiper-slide-width, 100%);
-    min-width: 100%;
-    aspect-ratio: inherit;
-    border-radius: inherit;
-  }
-
-  .j-swiper .swiper-slide::before {
-    color: var(--ui-fg-soft);
-    font-size: var(--font-size-xl);
-    background-color: var(--tone-wash);
-    background-image: radial-gradient(
-      circle,
-      var(--ui-border) 1px,
-      transparent 1px
-    );
-    background-size: 20px 20px;
-
-    position: absolute;
-    content: 'LOADING';
-    font-family: Courier, monospace;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: inherit;
-    border-radius: inherit;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    letter-spacing: 1px;
-  }
-
-  .j-swiper .swiper-image {
-    position: relative;
-    display: block;
-    object-fit: cover;
-    pointer-events: none;
-    width: 100%;
-    height: 100%;
-    min-height: var(--swiper-min-height);
-    aspect-ratio: inherit;
-    border-radius: inherit;
-  }
-
-  .j-swiper .swiper-slide-title {
-    right: var(--swiper-inset);
-    bottom: var(--swiper-inset);
-    left: var(--swiper-inset);
-    padding: 6px 8px;
-    color: #fff;
-    font-size: var(--swiper-font-size);
-    font-weight: 700;
-    background: rgba(0, 0, 0, 0.35);
-    border-radius: inherit;
-    line-height: var(--line-height-heading);
-
-    display: block;
-    position: absolute;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    z-index: 1;
-    overflow: hidden;
-  }
-
-  .j-swiper .swiper-pagination {
-    gap: 6px;
-
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-  }
-
-  .j-swiper .swiper-pagination.is-horizontal {
-    right: 12px;
-    bottom: 8px;
-    left: 12px;
-  }
-
-  .j-swiper .swiper-pagination-indicator {
-    width: 8px;
-    height: 8px;
-    padding: 0;
-    background: rgba(255, 255, 255, 0.62);
-    border: 0;
-
-    display: inline-block;
-    cursor: pointer;
-    border-radius: 999px;
-    outline: none;
-    transition: width 0.2s ease;
-  }
-
-  .j-swiper .swiper-pagination-indicator:hover,
-  .j-swiper .swiper-pagination-indicator:focus-visible {
-    background: rgba(255, 255, 255, 0.86);
-  }
-
-  .j-swiper .swiper-pagination-indicator.is-active,
-  .j-swiper .swiper-pagination-indicator.active {
-    width: 20px;
-    background: #fff;
-  }
-
-  .j-swiper .swiper-navigation {
-    width: var(--swiper-icon-size);
-    height: var(--swiper-icon-size);
-    padding: 0;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.35);
-    border: 0;
-    transform: translateY(-50%);
-    opacity: 0;
-
-    position: absolute;
-    top: 50%;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    border-radius: 999px;
-    transition: opacity 0.2s ease;
-  }
-
-  .j-swiper:hover .swiper-navigation {
-    opacity: 1;
-  }
-
-  .j-swiper .swiper-navigation:hover,
-  .j-swiper .swiper-navigation:focus-visible {
-    background: rgba(0, 0, 0, 0.65);
-    outline: none;
-  }
-
-  .j-swiper .swiper-navigation.is-prev {
-    left: 8px;
-  }
-
-  .j-swiper .swiper-navigation.is-next {
-    right: 8px;
-  }
-
-  .j-swiper .swiper-navigation svg {
-    width: 16px;
-    height: 16px;
-    pointer-events: none;
-  }
-
-  .j-swiper .swiper-navigation.is-disabled,
-  .j-swiper .swiper-navigation:disabled {
-    cursor: default;
-    opacity: 0.36;
-  }
-
-  @media (max-width: 640px) {
-    .j-swiper {
-      --swiper-font-size: var(--font-size-md);
-      --swiper-inset: 8px;
-    }
+    --swiper-font-size: var(--font-size-md);
+    --swiper-inset: 8px;
   }
 }

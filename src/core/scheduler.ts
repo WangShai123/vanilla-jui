@@ -45,6 +45,7 @@ function flushQueue(): void {
   head = null;
   tail = null;
 
+  let errors: unknown[] | undefined;
   let node = start;
   while (node) {
     const next = node.next;
@@ -53,11 +54,17 @@ function flushQueue(): void {
 
     if (!node.disposed && node.queued) {
       node.queued = false;
-      node.run();
+      try {
+        node.run();
+      } catch (error) {
+        (errors ??= []).push(error);
+      }
     }
 
     node = next;
   }
+  if (errors?.length === 1) throw errors[0];
+  if (errors) throw new AggregateError(errors, 'Scheduled tasks failed');
 }
 
 export function createScheduledTask(run: () => void): ScheduledTask {

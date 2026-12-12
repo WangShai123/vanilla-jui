@@ -92,8 +92,10 @@ describe('Pagination', () => {
         ?.hasAttribute('aria-hidden')
     ).toBe(false);
     expect(
-      pagination.element.querySelector('[data-pagination-more] button')
-    ).toBeNull();
+      pagination.element.querySelector<HTMLButtonElement>(
+        '[data-pagination-more] button'
+      )?.disabled
+    ).toBe(true);
     expect(
       pagination.element.querySelectorAll('[data-pagination-item="1"] button')
     ).toHaveLength(1);

@@ -54,8 +54,8 @@ describe('Theme', () => {
     const panel = theme.createPanel();
     document.body.appendChild(panel);
 
-    expect(panel.classList.contains('j-theme-palette')).toBe(true);
-    expect(panel.getAttribute('data-theme-palette')).toBe('root');
+    expect(panel.classList.contains('j-themes')).toBe(true);
+    expect(panel.getAttribute('data-themes')).toBe('root');
     expect(panel.querySelectorAll('[data-theme-group]')).toHaveLength(5);
     expect(
       panel

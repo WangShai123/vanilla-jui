@@ -8,6 +8,27 @@ async function flushMicrotasks(): Promise<void> {
 }
 
 describe('createScheduledTask', () => {
+  it('runs later tasks and lets them reschedule when a callback throws', () => {
+    const queue: Array<() => void> = [];
+    vi.stubGlobal('queueMicrotask', (run: () => void) => queue.push(run));
+    try {
+      const failure = createScheduledTask(() => {
+        throw new Error('task failed');
+      });
+      const run = vi.fn();
+      const task = createScheduledTask(run);
+      failure.schedule();
+      task.schedule();
+      expect(() => queue.shift()?.()).toThrow('task failed');
+      expect(run).toHaveBeenCalledOnce();
+      task.schedule();
+      queue.shift()?.();
+      expect(run).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('coalesces repeated scheduling in one microtask', async () => {
     const run = vi.fn();
     const task = createScheduledTask(run);

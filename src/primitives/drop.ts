@@ -1,5 +1,6 @@
-import { createRoot, createSignal, insert, jsx } from 'vanilla-signal';
+import { createSignal, insert, jsx } from 'vanilla-signal';
 
+import { createOwnedView } from '../core/view.ts';
 import {
   asRenderable,
   type DOMReference,
@@ -55,6 +56,8 @@ interface DropProps extends Record<string, unknown> {
   id?: string | null;
   delay?: number | DropDelay;
   hoverIntent?: boolean;
+  keyboard?: boolean;
+  role?: 'tooltip';
   onShown?: ((drop: DropInstance) => void | Promise<void>) | null;
   onHidden?: ((drop: DropInstance) => void | Promise<void>) | null;
 }
@@ -71,6 +74,8 @@ interface ResolvedDropProps extends Record<string, unknown> {
   id: string;
   delay: number | DropDelay;
   hoverIntent: boolean;
+  keyboard: boolean;
+  role: DropProps['role'] | null;
   onShown: NonNullable<DropProps['onShown']> | null;
   onHidden: NonNullable<DropProps['onHidden']> | null;
 }
@@ -161,6 +166,8 @@ const DROP_PROPS_SCHEMA = {
   },
   delay: { default: 0, types: ['number', 'object'] },
   hoverIntent: { default: true, type: 'boolean' },
+  keyboard: { default: false, type: 'boolean' },
+  role: { default: null, types: ['string', 'null'], enum: ['tooltip', null] },
   onShown: { default: null, types: ['function', 'null'] },
   onHidden: { default: null, types: ['function', 'null'] },
 } satisfies ConfigSchema<DropProps>;
@@ -179,6 +186,8 @@ function normalizeProps(input: DropProps): ResolvedDropProps {
     id: props.id as string,
     delay: props.delay as number | DropDelay,
     hoverIntent: props.hoverIntent as boolean,
+    keyboard: props.keyboard as boolean,
+    role: props.role as ResolvedDropProps['role'],
     onShown: props.onShown as ResolvedDropProps['onShown'],
     onHidden: props.onHidden as ResolvedDropProps['onHidden'],
   };
@@ -220,11 +229,16 @@ export function createDrop(
   let lastY = 0;
   let visible = false;
   let destroyed = false;
+  let triggerHovered = false;
+  let dropHovered = false;
+  let triggerFocused = false;
+  let ownsDescription = false;
+  const descriptionId =
+    props.role === 'tooltip' ? `${props.id}-description` : null;
   let drop!: DropInstance;
   let contentCache: DropContentCacheEntry | null = null;
   let pending: Promise<void> | null = null;
   let loadId = 0;
-  let disposeView = (): void => {};
   const [content, setContent] = createSignal<RenderableContent<DropInstance>>(
     typeof props.content === 'function' ? null : props.content
   );
@@ -235,25 +249,24 @@ export function createDrop(
     if (typeof value === 'function') return value(drop);
     return value;
   };
-  const { root } = createRoot((dispose) => {
-    disposeView = dispose;
+  const { element: root, dispose: disposeView } = createOwnedView(() => {
     const wrapper = jsx('div', {
       className: props.className.container,
+      id: descriptionId ?? undefined,
+      role: props.role ?? undefined,
       'data-drop-container': props.name || props.id,
       'aria-live': () =>
         typeof props.content === 'function' ? 'polite' : null,
       'aria-busy': () => String(loading()),
       children: () => asRenderable(renderContent()),
     });
-    return {
-      root: jsx('div', {
-        className: props.className.root,
-        id: props.id,
-        'data-drop': props.name || domId(),
-        'aria-expanded': 'false',
-        children: wrapper,
-      }) as HTMLElement,
-    };
+    return jsx('div', {
+      className: props.className.root,
+      id: props.id,
+      'data-drop': props.name || domId(),
+      'aria-expanded': 'false',
+      children: wrapper,
+    }) as HTMLElement;
   });
 
   const cancelTimer = (key: keyof DropTimer): void => {
@@ -282,17 +295,25 @@ export function createDrop(
     const request = ++loadId;
     setLoading(true);
     const task = Promise.resolve()
-      .then(() => source(drop))
-      .then((result) => {
-        if (destroyed || request !== loadId) return;
-        if (props.cache) {
-          contentCache = {
-            content: result,
-            updatedAt: Date.now(),
-          };
-        }
-        setContent(result);
+      .then(() => {
+        if (!destroyed && request === loadId) return source(drop);
       })
+      .then(
+        (result) => {
+          if (destroyed || request !== loadId) return;
+          if (props.cache) {
+            contentCache = {
+              content: result,
+              updatedAt: Date.now(),
+            };
+          }
+          setContent(result);
+        },
+        (error: unknown) => {
+          if (!destroyed && request === loadId)
+            console.error('Drop.content error:', error);
+        }
+      )
       .finally(() => {
         if (request === loadId && !destroyed) setLoading(false);
         if (pending === task) pending = null;
@@ -363,15 +384,47 @@ export function createDrop(
     root.style.visibility = '';
     root.style.display = '';
   };
+  const syncDescription = (show: boolean): void => {
+    if (!target || !descriptionId) return;
+    const ids: string[] =
+      target.getAttribute('aria-describedby')?.match(/\S+/g) ?? [];
+    if (show) {
+      if (!ids.includes(descriptionId)) {
+        target.setAttribute(
+          'aria-describedby',
+          [...ids, descriptionId].join(' ')
+        );
+        ownsDescription = true;
+      }
+    } else if (ownsDescription) {
+      const remaining = ids.filter((id) => id !== descriptionId);
+      if (remaining.length)
+        target.setAttribute('aria-describedby', remaining.join(' '));
+      else target.removeAttribute('aria-describedby');
+      ownsDescription = false;
+    }
+  };
   const applyVisible = (next: boolean): void => {
     if (destroyed || visible === next) return;
     if (next) {
       if (!root.parentNode) insert(document.body, root);
+      if (props.keyboard && target) {
+        events.on(
+          'document:keydown',
+          target.ownerDocument,
+          'keydown',
+          handleEscape
+        );
+      }
+      syncDescription(true);
       setPosition();
       void loadContent().then(() => {
         if (visible && !destroyed) setPosition();
       });
     } else {
+      events.off('document:keydown');
+      syncDescription(false);
+      dropHovered = false;
       loadId += 1;
       pending = null;
       setLoading(false);
@@ -402,6 +455,7 @@ export function createDrop(
     events.on('document:mousemove', document, 'mousemove', onMouseMove);
     cancelTimer('show');
     timer.show = setTimeout(() => {
+      timer.show = null;
       const elapsed = Date.now() - hoverIntentData.lastMoveTime;
       const distance =
         Math.abs(hoverIntentData.x - lastX) +
@@ -412,20 +466,62 @@ export function createDrop(
       } else startHoverIntent();
     }, delay.show);
   };
+  const closeAfterLeaving = (): void => {
+    if (!triggerHovered && !dropHovered && !triggerFocused) drop.hide();
+  };
+  const handleEscape = (event: Event): void => {
+    if (
+      event.defaultPrevented ||
+      !('key' in event) ||
+      event.key !== 'Escape' ||
+      (!visible && timer.show === null)
+    )
+      return;
+    event.preventDefault();
+    drop.hide(false);
+  };
   const bindEvents = (): void => {
     if (!target) return;
+    if (props.keyboard) {
+      events.on('target:keydown', target, 'keydown', handleEscape);
+    }
     if (props.mode === 'hover') {
       events.on('target:enter', target, 'mouseenter', () => {
+        triggerHovered = true;
         if (props.hoverIntent) startHoverIntent();
         else drop.show();
       });
-      events.on('target:leave', target, 'mouseleave', () => {
-        cancelTimer('show');
+      events.on('target:leave', target, 'mouseleave', (event) => {
+        triggerHovered = false;
+        const next = (event as MouseEvent).relatedTarget;
+        if (next instanceof Node && root.contains(next)) dropHovered = true;
         events.off('document:mousemove');
-        drop.hide();
+        closeAfterLeaving();
       });
-      events.on('root:enter', root, 'mouseenter', () => drop.show());
-      events.on('root:leave', root, 'mouseleave', () => drop.hide());
+      events.on('root:enter', root, 'mouseenter', () => {
+        dropHovered = true;
+        drop.show();
+      });
+      events.on('root:leave', root, 'mouseleave', (event) => {
+        dropHovered = false;
+        const next = (event as MouseEvent).relatedTarget;
+        if (next instanceof Node && target?.contains(next))
+          triggerHovered = true;
+        closeAfterLeaving();
+      });
+      if (props.keyboard) {
+        events.on('target:focusin', target, 'focusin', () => {
+          triggerFocused = true;
+          events.off('document:mousemove');
+          drop.show();
+        });
+        events.on('target:focusout', target, 'focusout', (event) => {
+          const next = (event as FocusEvent).relatedTarget;
+          if (next instanceof Node && target?.contains(next)) return;
+          triggerFocused = false;
+          closeAfterLeaving();
+        });
+      }
     } else {
       events.on('target:click', target, 'click', () => drop.toggle());
       events.on('document:click', document, 'click', docClick);
@@ -448,13 +544,17 @@ export function createDrop(
     show(useDelay = true) {
       cancelTimer('hide');
       if (visible || destroyed) return;
+      cancelTimer('show');
       if (useDelay && delay.show > 0) {
-        cancelTimer('show');
-        timer.show = setTimeout(() => applyVisible(true), delay.show);
+        timer.show = setTimeout(() => {
+          timer.show = null;
+          applyVisible(true);
+        }, delay.show);
       } else applyVisible(true);
     },
     hide(useDelay = true) {
       cancelTimer('show');
+      events.off('document:mousemove');
       if (!visible || destroyed) return;
       if (useDelay && delay.hide > 0) {
         cancelTimer('hide');
@@ -471,10 +571,10 @@ export function createDrop(
       cancelTimer('show');
       cancelTimer('hide');
       events.clear();
+      syncDescription(false);
       loadId += 1;
       pending = null;
       setLoading(false);
-      root.remove();
       disposeView();
       target = null;
       visible = false;

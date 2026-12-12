@@ -1,29 +1,27 @@
-@layer components {
-  .drop-container {
-    border: var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--ui-bg);
-    color: var(--ui-fg);
-    box-shadow: var(--shadow-sm);
-    min-width: 64px;
-    min-height: 32px;
-    overflow: hidden;
-    position: relative;
-  }
+.drop-container {
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--ui-bg);
+  color: var(--ui-fg);
+  box-shadow: var(--shadow-sm);
+  min-width: 64px;
+  min-height: 32px;
+  overflow: hidden;
+  position: relative;
+}
 
-  .j-drop {
-    display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    opacity: 0;
-    pointer-events: none;
-    z-index: var(--z-drop);
-  }
+.j-drop {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: var(--z-drop);
+}
 
-  .j-drop[aria-expanded='true'] {
-    display: block;
-    opacity: 1;
-    pointer-events: auto;
-  }
+.j-drop[aria-expanded='true'] {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
 }
