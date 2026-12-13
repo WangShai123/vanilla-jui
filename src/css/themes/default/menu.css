@@ -144,23 +144,6 @@
   color: var(--tone-solid);
 }
 
-.j-menu
-  .menu
-  .menu-item.current-menu-item
-  > .sub-menu
-  > .menu-item:not(.current-menu-item)
-  a {
-  color: inherit;
-}
-
-.j-menu
-  .menu-item.current-menu-item
-  > .sub-menu
-  > .menu-item:not(.current-menu-item):hover
-  a {
-  color: var(--tone-fg);
-}
-
 .j-menu .menu .menu-item .sub-menu .menu-item:hover a,
 .j-menu .menu .menu-item a:hover,
 .j-menu .menu .menu-item.menu-item-has-children:hover > a,
