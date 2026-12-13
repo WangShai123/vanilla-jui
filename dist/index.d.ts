@@ -546,16 +546,6 @@ export type flexPosition = 'center' | 'flex-start' | 'flex-end';
  * @returns {HTMLElement}
  */
 export declare function createLoading(xDirection?: flexPosition, yDirection?: flexPosition): HTMLDivElement;
-export interface PopupProps extends Record<string, unknown> {
-  className?: string;
-  position?: string;
-  component?: string;
-  labelledby?: string;
-  fullscreen?: boolean;
-  backdrop?: boolean;
-  content?: RenderableContent;
-}
-export declare function createPopup(props?: PopupProps): HTMLElement;
 type DropMode$1 = 'hover' | 'click';
 type DropPosition$1 = 'auto' | 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' | 'left' | 'right';
 interface DropClassNames {
