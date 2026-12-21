@@ -1,6 +1,6 @@
 {
   "name": "vanilla-jui",
-  "version": "1.9.7",
+  "version": "1.9.8",
   "private": false,
   "description": "A lightweight, reactive vanilla JS UI library.",
   "keywords": [

@@ -1161,10 +1161,10 @@
 .mobile,
 .mobile.j-font-sm {
   --el-height-xs: 32px;
-  --el-height-sm: 40px;
-  --el-height-md: 48px;
-  --el-height-lg: 56px;
-  --el-height-xl: 64px;
+  --el-height-sm: 36px;
+  --el-height-md: 40px;
+  --el-height-lg: 44px;
+  --el-height-xl: 48px;
 }
 
 .mobile.j-font-md {
@@ -1176,9 +1176,9 @@
   --font-size-2xl: 28px;
   --font-size-3xl: 32px;
 
-  --el-height-xs: 40px;
-  --el-height-sm: 48px;
-  --el-height-md: 56px;
-  --el-height-lg: 64px;
-  --el-height-xl: 72px;
+  --el-height-xs: 36px;
+  --el-height-sm: 40px;
+  --el-height-md: 44px;
+  --el-height-lg: 48px;
+  --el-height-xl: 52px;
 }
