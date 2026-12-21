@@ -1,42 +1,22 @@
 // @vitest-environment jsdom
 
-import { createStorage } from 'vanilla-create-storage';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 
+import { cookie } from '../src/index.ts';
 import { createTheme } from '../src/primitives/theme.ts';
+import { translate } from '../src/utilities/locale.ts';
 
 let theme: ReturnType<typeof createTheme> | null = null;
-const themeStorage = createStorage({
-  driver: 'cookie',
-  codec: 'json',
-  namespace: '',
-  keySeparator: '',
-  driverOptions: {
-    path: '/',
-    sameSite: 'lax',
-  },
-});
-
-function waitStorage(): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
-}
 
 function readThemeCookie(): Record<string, unknown> | null {
   const match = document.cookie.match(/(?:^|; )ui-theme=([^;]*)/);
-  if (!match) return null;
-  const record = JSON.parse(decodeURIComponent(match[1])) as {
-    val?: unknown;
-  };
-  return record.val && typeof record.val === 'object'
-    ? (record.val as Record<string, unknown>)
-    : null;
+  return match ? JSON.parse(decodeURIComponent(match[1])) : null;
 }
 
 beforeEach(() => {
   document.body.innerHTML = '';
   document.documentElement.className = '';
+  document.documentElement.lang = '';
   document.cookie = 'ui-theme=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
 });
 
@@ -45,6 +25,7 @@ afterEach(() => {
   theme = null;
   document.body.innerHTML = '';
   document.documentElement.className = '';
+  document.documentElement.lang = '';
   document.cookie = 'ui-theme=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
 });
 
@@ -110,17 +91,14 @@ describe('Theme', () => {
     expect(indigo?.hasAttribute('aria-selected')).toBe(false);
   });
 
-  it('setConfig saves config and syncs active buttons without changing html class', async () => {
+  it('setConfig saves config and syncs active buttons without changing html class', () => {
     theme = createTheme({ theme: 'indigo' });
     const panel = theme.createPanel();
     document.body.appendChild(panel);
 
     theme.setConfig({ theme: 'tomato' });
-    await waitStorage();
-    const stored = await themeStorage.get<Record<string, unknown>>('ui-theme');
-
     expect(theme.props.theme).toBe('tomato');
-    expect(stored).toMatchObject({ theme: 'tomato' });
+    expect(readThemeCookie()).toMatchObject({ theme: 'tomato' });
     expect(document.documentElement.classList.contains('j-theme-tomato')).toBe(
       false
     );
@@ -141,16 +119,36 @@ describe('Theme', () => {
     ).toBe(false);
   });
 
-  it('writes config to the configured theme cookie', async () => {
+  it('writes flat JSON to the default theme cookie', () => {
     theme = createTheme({ theme: 'indigo' });
 
     theme.setConfig({ mode: 'auto', theme: 'mint' });
-    await waitStorage();
 
-    expect(readThemeCookie()).toMatchObject({
+    expect(readThemeCookie()).toEqual({
       mode: 'auto',
       theme: 'mint',
+      radius: 'sm',
+      shadow: 'sm',
+      font: 'sm',
+      render: 'light',
     });
+  });
+
+  it('restores an existing custom theme cookie before creating the panel', () => {
+    const key = 'custom-theme';
+    try {
+      cookie.set(JSON.stringify({ v: 1, val: { theme: 'mint' } }), key);
+      theme = createTheme({ key });
+      expect(theme.props.theme).toBe('mint');
+      theme.setConfig({ shadow: 'lg' });
+      expect(JSON.parse(cookie.get(key) ?? '{}')).toMatchObject({
+        theme: 'mint',
+        shadow: 'lg',
+      });
+      expect(readThemeCookie()).toBeNull();
+    } finally {
+      cookie.remove(key);
+    }
   });
 
   it('destroy unbinds document interaction', () => {
@@ -167,4 +165,27 @@ describe('Theme', () => {
 
     expect(theme.props.theme).toBe('indigo');
   });
+});
+
+it('exports cookie operations with a default name and encoded values', () => {
+  const before = document.cookie;
+  expect(cookie.available()).toBe(true);
+  expect(document.cookie).toBe(before);
+  expect(cookie.set('主题; value=日本語')).toBe(true);
+  expect(cookie.get()).toBe('主题; value=日本語');
+  expect(cookie.remove()).toBe(true);
+  expect(cookie.get()).toBeNull();
+});
+
+it.each([
+  ['ZH_cn', '主色', '返回'],
+  ['zh-Hant', '主色', '返回'],
+  ['EN-gb', 'Primary', 'Back'],
+  ['en_US', 'Primary', 'Back'],
+  ['fr', 'Primary', 'Back'],
+])('uses the document language for %s', (lang, primary, back) => {
+  document.documentElement.lang = lang;
+  expect(translate('Primary')).toBe(primary);
+  expect(translate('b')).toBe(back);
+  expect(translate('constructor')).toBe('constructor');
 });

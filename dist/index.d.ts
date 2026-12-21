@@ -254,6 +254,21 @@ export declare const restUrl: string;
  * @returns {Promise<T>} 解析后的 JSON 响应体
  */
 export declare function postJson<T = unknown>(url: string, body: unknown, options?: Omit<RequestInit, 'method' | 'body'>): Promise<T>;
+interface CookieScope {
+  domain?: string;
+  sameSite?: 'Lax' | 'Strict' | 'None';
+  secure?: boolean;
+}
+interface CookieOptions extends CookieScope {
+  /** Lifetime in seconds. */
+  maxAge?: number;
+}
+export declare const cookie: {
+  available(): boolean;
+  get(name?: string): string | null;
+  set(value: string, name?: string, options?: CookieOptions): boolean;
+  remove(name?: string, options?: CookieScope): boolean;
+};
 export declare function isPlainObject(value: unknown): boolean;
 export declare const timer: {
   timers: Record<string, number>;
@@ -1811,4 +1826,4 @@ interface MenuState extends Record<string, unknown> {
 }
 export type Menu = FunctionalComponent<ResolvedMenuProps, MenuState, HTMLElement>;
 export declare function createMenu(input?: MenuProps): Menu;
-export {};
+export type { CookieOptions };

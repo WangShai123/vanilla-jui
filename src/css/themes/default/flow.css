@@ -29,7 +29,6 @@
 
 .j-flow .flow-step-button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
 }
 
 .j-flow .flow-step-index {

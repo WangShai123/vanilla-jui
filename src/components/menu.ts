@@ -116,7 +116,7 @@ const MENU_PROPS_SCHEMA = {
     default: [],
     types: ['array', 'function'],
   },
-  backText: { default: translate('b'), type: 'string' },
+  backText: { defaultFactory: () => translate('b'), type: 'string' },
   className: {
     default: DEFAULT_CLASS_NAMES,
     type: 'plainObject',

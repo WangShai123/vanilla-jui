@@ -28,7 +28,7 @@ import { createModal } from 'vanilla-jui';
 
 ### CDN
 
-先加载三个 UMD 依赖，再加载 Vanilla JUI。组件通过全局变量 `jui` 暴露。
+先加载 Vanilla Signal 的 UMD 产物，再加载 Vanilla JUI。组件通过全局变量 `jui` 暴露。
 
 ```html
 <link
@@ -36,8 +36,6 @@ import { createModal } from 'vanilla-jui';
   href="https://unpkg.com/vanilla-jui@latest/dist/style.css"
 />
 <script src="https://unpkg.com/vanilla-signal@latest/dist/index.umd.js"></script>
-<script src="https://unpkg.com/vanilla-signal-i18n@latest/dist/index.umd.js"></script>
-<script src="https://unpkg.com/vanilla-create-storage@latest/dist/index.umd.js"></script>
 <script src="https://unpkg.com/vanilla-jui@latest/dist/index.umd.js"></script>
 <script>
   const { createModal } = jui;
@@ -49,3 +47,19 @@ ESM 产物通过包名导入依赖，可交给打包工具解析，也可在浏�
 ## 文档与预览
 
 [文档与预览](https://app.jealer.com/zh/vanilla-jui/)
+
+## Head 脚本
+
+将这两段脚本放在 `<head>` 中、样式表之前，让设备和主题类名在首屏渲染前生效。
+
+### 设备检测
+
+```text
+<script>(() => { const hint = navigator.userAgentData?.mobile; const mobile = typeof hint === 'boolean' ? hint : /\b(BlackBerry|webOS|iPhone|IEMobile|Android|Windows Phone|iPad|iPod)\b/i.test( navigator.userAgent || '' ) || (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse) and (max-width: 820px)') .matches); const { classList } = document.documentElement; classList.toggle('mobile', mobile); classList.toggle('desktop', !mobile); })();</script>
+```
+
+### 主题初始化
+
+```text
+<script>(() => { let config; try { const value = document.cookie.match(/(?:^|;\s*)ui-theme=([^;]*)/)?.[1]; if (value) config = JSON.parse(decodeURIComponent(value)); } catch {} if (config?.v === 1 && 'val' in config) { const expired = typeof config.e === 'number' && config.e <= Date.now(); config = expired ? null : config.val; } const setting = (key, fallback) => { const value = config?.[key]; return typeof value === 'string' && /^\S+$/.test(value) ? value : fallback; }; let mode = setting('mode', 'light'); if (mode === 'auto') { const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? config.render === 'dark'; mode = dark ? 'dark' : 'light'; } document.documentElement.classList.add( mode, `j-theme-${setting('theme', 'indigo')}`, `j-radius-${setting('radius', 'sm')}`, `j-shadow-${setting('shadow', 'sm')}`, `j-font-${setting('font', 'sm')}` ); })();</script>
+```

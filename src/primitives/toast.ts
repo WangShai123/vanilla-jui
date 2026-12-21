@@ -412,16 +412,15 @@ function show(message = '', options: ToastOptions = {}): HTMLElement {
   }));
 }
 
-const LOADING_MESSAGE = translate('Loading') + '...';
-
 function loading(message = '', options: LoadingToastOptions = {}): HTMLElement {
+  const loadingMessage = options.text?.loading ?? `${translate('Loading')}...`;
   return createToast(
     message,
     options,
     () => {
       const pending = !!access(options.loading ?? false);
       return {
-        message: pending ? (options.text?.loading ?? LOADING_MESSAGE) : message,
+        message: pending ? loadingMessage : message,
         theme: pending ? '' : 'success',
         loading: pending,
       };
@@ -436,7 +435,7 @@ function promise<T>(
   options: PromiseToastOptions = {}
 ): HTMLElement {
   const [status, setStatus] = createSignal<ToastStatus>({
-    message: options.text?.loading ?? LOADING_MESSAGE,
+    message: options.text?.loading ?? `${translate('Loading')}...`,
     theme: '',
     loading: true,
   });

@@ -17,15 +17,9 @@ importers:
 
   .:
     dependencies:
-      vanilla-create-storage:
-        specifier: ^1.0.4
-        version: 1.0.4
       vanilla-signal:
         specifier: ^1.1.15
         version: 1.1.15
-      vanilla-signal-i18n:
-        specifier: ^1.1.3
-        version: 1.1.3
     devDependencies:
       '@tsdown/css':
         specifier: ^0.23.8
@@ -1347,12 +1341,6 @@ packages:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
-  vanilla-create-storage@1.0.4:
-    resolution: {integrity: sha512-LTXCnRvAemj+ZCh1PhzRZ2Q1uL2ElZw6Qcfm8FgqQSNF6n2aO5xfHxivqZAJxax5bKStpz0KZp6xIwk/9U4rgw==}
-
-  vanilla-signal-i18n@1.1.3:
-    resolution: {integrity: sha512-w3XQl2lfwq6IPOKpxlraxuyHDBV2ljfM4/dZjxx5dZJPwIWP3uJsmFklYY2yxVjcPUo5LGvBQlj9W/6iZT9WKQ==}
-
   vanilla-signal@1.1.15:
     resolution: {integrity: sha512-vZuRzSrAGx/8E5zPkKFc8/M/gChi7WDBeU3rH3bF8n1vGR5Hzcp8WOEFut+b53Cv7z4bITo/+gU1QhVSuj81Cw==}
 
@@ -2374,12 +2362,6 @@ snapshots:
       quansync: 1.0.0
 
   undici@8.14.1: {}
-
-  vanilla-create-storage@1.0.4: {}
-
-  vanilla-signal-i18n@1.1.3:
-    dependencies:
-      vanilla-signal: 1.1.15
 
   vanilla-signal@1.1.15: {}
 

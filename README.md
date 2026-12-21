@@ -29,7 +29,7 @@ import { createModal } from 'vanilla-jui';
 
 ### CDN
 
-Load the three UMD dependencies before Vanilla JUI. The bundle exposes the `jui` global.
+Load the Vanilla Signal UMD bundle before Vanilla JUI. The bundle exposes the `jui` global.
 
 ```html
 <link
@@ -37,8 +37,6 @@ Load the three UMD dependencies before Vanilla JUI. The bundle exposes the `jui`
   href="https://unpkg.com/vanilla-jui@latest/dist/style.css"
 />
 <script src="https://unpkg.com/vanilla-signal@latest/dist/index.umd.js"></script>
-<script src="https://unpkg.com/vanilla-signal-i18n@latest/dist/index.umd.js"></script>
-<script src="https://unpkg.com/vanilla-create-storage@latest/dist/index.umd.js"></script>
 <script src="https://unpkg.com/vanilla-jui@latest/dist/index.umd.js"></script>
 <script>
   const { createModal } = jui;
@@ -50,3 +48,19 @@ The ESM bundle uses bare package imports. Use it through a bundler or configure 
 ## Documentation And Preview
 
 [Documentation And Preview](https://app.jealer.com/en/vanilla-jui/)
+
+## Head script
+
+Place both scripts in `<head>` before the stylesheet to apply the device and theme classes before the page renders.
+
+### Device detection
+
+```text
+<script>(() => { const hint = navigator.userAgentData?.mobile; const mobile = typeof hint === 'boolean' ? hint : /\b(BlackBerry|webOS|iPhone|IEMobile|Android|Windows Phone|iPad|iPod)\b/i.test( navigator.userAgent || '' ) || (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse) and (max-width: 820px)') .matches); const { classList } = document.documentElement; classList.toggle('mobile', mobile); classList.toggle('desktop', !mobile); })();</script>
+```
+
+### Theme initialization
+
+```text
+<script>(() => { let config; try { const value = document.cookie.match(/(?:^|;\s*)ui-theme=([^;]*)/)?.[1]; if (value) config = JSON.parse(decodeURIComponent(value)); } catch {} if (config?.v === 1 && 'val' in config) { const expired = typeof config.e === 'number' && config.e <= Date.now(); config = expired ? null : config.val; } const setting = (key, fallback) => { const value = config?.[key]; return typeof value === 'string' && /^\S+$/.test(value) ? value : fallback; }; let mode = setting('mode', 'light'); if (mode === 'auto') { const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? config.render === 'dark'; mode = dark ? 'dark' : 'light'; } document.documentElement.classList.add( mode, `j-theme-${setting('theme', 'indigo')}`, `j-radius-${setting('radius', 'sm')}`, `j-shadow-${setting('shadow', 'sm')}`, `j-font-${setting('font', 'sm')}` ); })();</script>
+```

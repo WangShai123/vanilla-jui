@@ -222,11 +222,6 @@ const DEFAULT_CLASS_NAMES: FormClassNames = {
   switchSlider: 'switch-slider',
 };
 
-const DEFAULT_TEXT: FormText = {
-  submit: translate('Submit'),
-  reset: translate('Reset'),
-};
-
 // Guard against malformed dynamic chains that never terminate.
 const FORM_ITEM_LIMIT = 1000;
 
@@ -247,7 +242,10 @@ const FORM_PROPS_SCHEMA = {
   buttons: { default: true, types: ['boolean', 'string'] },
   buttonsPosition: { default: 'start', type: 'string' },
   text: {
-    default: DEFAULT_TEXT,
+    defaultFactory: () => ({
+      submit: translate('Submit'),
+      reset: translate('Reset'),
+    }),
     type: 'plainObject',
     merge: 'shallow',
   },

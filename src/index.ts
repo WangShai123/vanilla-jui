@@ -7,8 +7,7 @@ export * from './utilities/id.ts';
 export * from './utilities/dom.ts';
 export * from './utilities/events.ts';
 export * from './utilities/http.ts';
-// do not export any function from locale.ts
-// export * from './utilities/locale.ts';
+export { cookie, type CookieOptions } from './utilities/cookie.ts';
 export * from './utilities/object.ts';
 export * from './utilities/timer.ts';
 export * from './utilities/string.ts';

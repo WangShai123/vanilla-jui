@@ -1,4 +1,11 @@
-import { For, createEffect, createMemo, flushSync, jsx } from 'vanilla-signal';
+import {
+  For,
+  createEffect,
+  createMemo,
+  createWatch,
+  flushSync,
+  jsx,
+} from 'vanilla-signal';
 
 import {
   type FunctionalComponent,
@@ -7,10 +14,8 @@ import {
 import { icon } from '../primitives/icons.ts';
 import { createLoading } from '../primitives/loading.ts';
 import {
-  all,
   asRenderable,
   joinClasses,
-  q,
   type RenderableContent,
 } from '../utilities/dom.ts';
 import { createEventManager } from '../utilities/events.ts';
@@ -60,7 +65,6 @@ interface NormalizedSwiperDataItem extends SwiperDataItem {
 
 interface TrackItem {
   item: NormalizedSwiperDataItem;
-  index: number;
   clone: 'first' | 'last' | null;
   key: string;
 }
@@ -309,10 +313,9 @@ const instantiateSwiper = defineComponent<
     const itemKeys = new WeakMap<object, string>();
     const normalizedCache = new Map<string, NormalizedItemCacheEntry>();
     const trackItemCache = new Map<string, TrackItem>();
-    const imageCleanups = new Set<() => void>();
+    const imageCleanups = new Map<HTMLImageElement, () => void>();
     const getComponent = () => context.component;
     let wrapper: HTMLElement | null = null;
-    let slides: HTMLElement[] = [];
     let normalizedItems: () => NormalizedSwiperDataItem[] = () => [];
     let trackItems: () => TrackItem[] = () => [];
     let dataLoadId = 0;
@@ -391,7 +394,6 @@ const instantiateSwiper = defineComponent<
     };
     const trackItem = (
       item: NormalizedSwiperDataItem,
-      index: number,
       clone: TrackItem['clone']
     ): TrackItem => {
       const key =
@@ -399,39 +401,24 @@ const instantiateSwiper = defineComponent<
           ? `real:${item.key}:${Boolean(item.url)}`
           : `clone:${clone}:${item.key}:${Boolean(item.url)}`;
       const cached = trackItemCache.get(key);
-      if (cached && cached.item === item && cached.clone === clone) {
-        cached.index = index;
-        return cached;
-      }
-      const next = { item, index, clone, key } satisfies TrackItem;
+      if (cached?.item === item) return cached;
+      const next = { item, clone, key } satisfies TrackItem;
       trackItemCache.set(key, next);
       return next;
     };
     const createTrackItems = (
       items: NormalizedSwiperDataItem[]
     ): TrackItem[] => {
-      const activeKeys = new Set<string>();
-      const real = items.map((item, index) => {
-        const current = trackItem(item, index, null);
-        activeKeys.add(current.key);
-        return current;
-      });
-      if (!props.loop || items.length <= 1) {
-        for (const key of trackItemCache.keys()) {
-          if (!activeKeys.has(key)) trackItemCache.delete(key);
-        }
-        return real;
+      const track = items.map((item) => trackItem(item, null));
+      if (props.loop && items.length > 1) {
+        track.unshift(trackItem(items[items.length - 1], 'last'));
+        track.push(trackItem(items[0], 'first'));
       }
-      const first = items[0];
-      const last = items[items.length - 1];
-      const lastClone = trackItem(last, items.length - 1, 'last');
-      const firstClone = trackItem(first, 0, 'first');
-      activeKeys.add(lastClone.key);
-      activeKeys.add(firstClone.key);
+      const activeKeys = new Set(track.map((item) => item.key));
       for (const key of trackItemCache.keys()) {
         if (!activeKeys.has(key)) trackItemCache.delete(key);
       }
-      return [lastClone, ...real, firstClone];
+      return track;
     };
     const realCount = (): number => normalizedItems().length;
     const trackCount = (): number => trackItems().length;
@@ -453,13 +440,6 @@ const instantiateSwiper = defineComponent<
       if (!count) return 0;
       const target = Math.max(0, Math.min(index, count - 1));
       return props.loop && count > 1 ? target + 1 : target;
-    };
-    const refreshSlides = (): void => {
-      slides = wrapper ? all<HTMLElement>('[data-swiper-slide]', wrapper) : [];
-    };
-    const clearImageCleanups = (): void => {
-      for (const cleanup of imageCleanups) cleanup();
-      imageCleanups.clear();
     };
     const updateSize = (): void => {
       const root = getComponent().element;
@@ -493,15 +473,16 @@ const instantiateSwiper = defineComponent<
       });
     };
     const loadImages = (): void => {
+      if (!wrapper || state.loading) return;
       const indices = [state.trackIndex];
       if (state.trackIndex > 0) indices.push(state.trackIndex - 1);
-      if (state.trackIndex < slides.length - 1)
+      if (state.trackIndex < trackCount() - 1)
         indices.push(state.trackIndex + 1);
       for (const index of indices) {
-        const image = slides[index]
-          ? q<HTMLImageElement>('img[data-lazy]', slides[index])
-          : null;
-        if (!image) continue;
+        const image = wrapper.children
+          .item(index)
+          ?.querySelector<HTMLImageElement>('img[data-lazy]');
+        if (!image || imageCleanups.has(image)) continue;
         const hasSource = !!image.getAttribute('src');
         if (hasSource && !image.complete && (image.onload || image.onerror)) {
           continue;
@@ -510,9 +491,9 @@ const instantiateSwiper = defineComponent<
         const cleanup = (): void => {
           image.onload = null;
           image.onerror = null;
-          imageCleanups.delete(cleanup);
+          imageCleanups.delete(image);
         };
-        imageCleanups.add(cleanup);
+        imageCleanups.set(image, cleanup);
         const markLoaded = (): void => {
           image.dataset.status = 'loaded';
           cleanup();
@@ -718,7 +699,7 @@ const instantiateSwiper = defineComponent<
         event.preventDefault()
       );
       events.on('transitionend', wrapper, 'transitionend', onTransitionEnd);
-      events.on('resize', window, 'resize', syncAfterData);
+      events.on('resize', window, 'resize', syncPosition);
       events.on('mouseenter', root, 'mouseenter', pause);
       events.on('mouseleave', root, 'mouseleave', resume);
       events.on('controls', root, 'click', (event) => {
@@ -735,16 +716,26 @@ const instantiateSwiper = defineComponent<
       });
     };
 
+    const syncPosition = (): void => {
+      updateSize();
+      const index = trackIndexForRealIndex(state.index);
+      if (
+        index !== state.trackIndex ||
+        toRealIndex(index) !== state.index ||
+        -index * state.width !== state.transform
+      ) {
+        setTrackIndex(index, false);
+      }
+      if (hasLayout()) resume();
+    };
     const syncAfterData = (): void => {
       if (!getComponent().runtime.built) return;
-      pause();
-      clearImageCleanups();
-      refreshSlides();
-      const clamped = Math.min(state.index, Math.max(0, realCount() - 1));
-      updateSize();
-      setTrackIndex(trackIndexForRealIndex(clamped), false);
+      for (const [image, cleanup] of imageCleanups) {
+        if (!wrapper?.contains(image)) cleanup();
+      }
+      if (realCount() <= 1) pause();
+      syncPosition();
       if (props.lazyload) loadImages();
-      if (props.autoplay && hasLayout()) resume();
     };
     const dataTask = createScheduledTask(syncAfterData);
     const queueLayoutSync = (): void => {
@@ -756,7 +747,7 @@ const instantiateSwiper = defineComponent<
           !getComponent().runtime.destroyed &&
           getComponent().element?.isConnected
         )
-          syncAfterData();
+          syncPosition();
       });
     };
     const loadData = async (): Promise<void> => {
@@ -867,10 +858,14 @@ const instantiateSwiper = defineComponent<
           if (!getComponent().runtime.built) {
             throw new Error('Swiper.slideToTrack: call build() first.');
           }
-          if (state.animating || !slides.length || !syncLayout()) return;
-          const target = props.loop
-            ? Math.max(0, Math.min(index, slides.length - 1))
-            : Math.max(0, Math.min(index, realCount() - 1));
+          if (
+            state.animating ||
+            state.loading ||
+            !trackCount() ||
+            !syncLayout()
+          )
+            return;
+          const target = Math.max(0, Math.min(index, trackCount() - 1));
           setTrackIndex(target, true);
           if (props.lazyload) loadImages();
         },
@@ -1031,26 +1026,14 @@ const instantiateSwiper = defineComponent<
           );
           root.style.setProperty('--swiper-slide-width', `${state.width}px`);
         });
-        createEffect(() => {
-          const token = normalizedItems()
-            .map(
-              (item) => `${item.key}:${item.sort ?? ''}:${Boolean(item.url)}`
-            )
-            .join('|');
-          if (token || state.data.length === 0) dataTask.schedule();
-        });
+        createWatch([trackItems, () => state.loading], dataTask.schedule);
         return root;
       },
       onBuild(context) {
         const root = context.element;
         if (!root || !wrapper) return;
-        wrapper.setAttribute('aria-live', 'polite');
-        refreshSlides();
         bindEvents();
-        updateSize();
-        setTrackIndex(trackIndexForRealIndex(state.index), false);
-        if (props.lazyload) loadImages();
-        if (props.autoplay && hasLayout()) play();
+        syncAfterData();
         context.own(() => events.clear());
         requestData();
         queueLayoutSync();
@@ -1063,11 +1046,10 @@ const instantiateSwiper = defineComponent<
         pause();
         dataTask.dispose();
         dataLoadId += 1;
-        clearImageCleanups();
+        for (const cleanup of imageCleanups.values()) cleanup();
         if (mountFrame != null) cancelAnimationFrame(mountFrame);
         mountFrame = null;
         wrapper = null;
-        slides = [];
       },
     };
   },

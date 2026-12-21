@@ -168,6 +168,33 @@ describe('Swiper', () => {
     );
   });
 
+  it('keeps pending image handlers for retained slides and releases the others', async () => {
+    swiper = mount(
+      createSwiper({
+        autoplay: false,
+        loop: false,
+        data: [{ image: '/one.jpg' }, { image: '/two.jpg' }],
+      })
+    );
+    const [first, second] = Array.from(
+      swiper.element!.querySelectorAll<HTMLImageElement>('img[data-lazy]')
+    );
+    const onFirstLoad = first.onload;
+    expect(onFirstLoad).toBeTypeOf('function');
+    expect(second.onload).toBeTypeOf('function');
+
+    window.dispatchEvent(new Event('resize'));
+    expect(first.onload).toBe(onFirstLoad);
+
+    swiper.state.data.splice(1, 1);
+    await tick();
+    expect(first.onload).toBe(onFirstLoad);
+    expect(second.onload).toBeNull();
+
+    swiper.destroy();
+    expect(first.onload).toBeNull();
+  });
+
   it('renders cloned loop slides when custom children are DOM nodes', () => {
     const child = (name: string): HTMLElement => {
       const element = document.createElement('strong');
@@ -284,6 +311,21 @@ describe('Swiper', () => {
     expect(swiper.state.trackIndex).toBe(2);
   });
 
+  it('keeps the autoplay interval through a resize and a slide addition', async () => {
+    swiper = mount(createSwiper({ data: SLIDES, delay: 40 }));
+    await tick();
+    vi.advanceTimersByTime(20);
+
+    setWidth(swiper.element!, 480);
+    window.dispatchEvent(new Event('resize'));
+    swiper.state.data.push({ children: 'Slide 4' });
+    await tick();
+
+    expect(swiper.state.width).toBe(480);
+    vi.advanceTimersByTime(20);
+    expect(swiper.state.index).toBe(1);
+  });
+
   it('updates dynamic slides when state data changes through setState', async () => {
     swiper = mount(
       createSwiper({
@@ -341,6 +383,8 @@ describe('Swiper', () => {
       })
     );
 
+    const root = swiper.element;
+    const track = wrapper(swiper);
     const before = slides(swiper);
     expect(Object.fromEntries(calls)).toEqual({
       one: 1,
@@ -349,9 +393,14 @@ describe('Swiper', () => {
     });
 
     swiper.state.data.push(item('four'));
+    swiper.slideTo(3);
     await tick();
 
     const afterPush = slides(swiper);
+    expect(swiper.realIndex).toBe(3);
+    expect(swiper.element).toBe(root);
+    expect(root?.parentElement).toBe(app());
+    expect(wrapper(swiper)).toBe(track);
     expect(afterPush).toHaveLength(4);
     expect(afterPush[0]).toBe(before[0]);
     expect(afterPush[1]).toBe(before[1]);

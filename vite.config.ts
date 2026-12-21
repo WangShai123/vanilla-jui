@@ -2,12 +2,6 @@ import { defineConfig } from 'vite-plus';
 import type { OxfmtConfig } from 'vite-plus/fmt';
 import fmtConfig from './.oxfmtrc.json' with { type: 'json' };
 
-const externalPackages = [
-  'vanilla-signal',
-  'vanilla-signal-i18n',
-  'vanilla-create-storage',
-];
-
 export default defineConfig({
   server: {
     host: '0.0.0.0',
@@ -29,14 +23,12 @@ export default defineConfig({
       minify: true,
       clean: true,
       deps: {
-        neverBundle: externalPackages,
+        neverBundle: ['vanilla-signal'],
       },
       outputOptions: {
         comments: { annotation: false },
         globals: {
           'vanilla-signal': 'vanillaSignal',
-          'vanilla-signal-i18n': 'vanillaSignalI18n',
-          'vanilla-create-storage': 'vanillaStorage',
         },
       },
       css: {

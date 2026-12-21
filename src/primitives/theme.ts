@@ -1,4 +1,3 @@
-import { createStorage, type Storage } from 'vanilla-create-storage';
 import {
   bindAttr,
   bindClass,
@@ -8,6 +7,7 @@ import {
   jsx,
 } from 'vanilla-signal';
 import { translate } from '../utilities/locale.ts';
+import { cookie } from '../utilities/cookie.ts';
 import { all, joinClasses } from '../utilities/dom.ts';
 import { createEventManager } from '../utilities/events.ts';
 import { isPlainObject } from '../utilities/object.ts';
@@ -135,31 +135,32 @@ function isThemeConfigKey(value: string | undefined): value is ThemeConfigKey {
   );
 }
 
-function createThemeStorage(): Storage {
-  return createStorage({
-    driver: 'cookie',
-    codec: 'json',
-    namespace: '',
-    keySeparator: '',
-    driverOptions: {
-      path: '/',
-      sameSite: 'Lax',
-      secure: typeof location !== 'undefined' && location.protocol === 'https:',
-    },
-    ttl: 864e5 * 7, // 7 days
-  });
-}
+function readStoredConfig(
+  key: string
+): Partial<Record<ThemeConfigKey, string>> | null {
+  const stored = cookie.get(key);
+  if (!stored) return null;
 
-function normalizeStoredConfig(value: unknown): Partial<ThemeOptions> | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(stored);
+  } catch {
+    return null;
+  }
   if (!isPlainObject(value)) return null;
 
-  const source = value as Record<string, unknown>;
-  const config: Partial<ThemeOptions> = {};
+  let source = value as Record<string, unknown>;
+  if (source.v === 1 && Object.hasOwn(source, 'val')) {
+    if (typeof source.e === 'number' && source.e <= Date.now()) return null;
+    if (!isPlainObject(source.val)) return null;
+    source = source.val as Record<string, unknown>;
+  }
+  const config: Partial<Record<ThemeConfigKey, string>> = {};
   const keys: ThemeConfigKey[] = ['mode', 'theme', 'radius', 'shadow', 'font'];
 
   for (const key of keys) {
     const item = source[key];
-    if (typeof item === 'string') config[key] = item;
+    if (typeof item === 'string' && /^\S+$/.test(item)) config[key] = item;
   }
 
   return Object.keys(config).length ? config : null;
@@ -233,9 +234,12 @@ function defaultPanelConfig(
 }
 
 export function createTheme(options: ThemeOptions = {}): ThemeInstance {
-  const props = createDeepStore(normalizeOptions(options));
-  const runtime = { configVersion: 0, destroyed: false };
-  const storage = createThemeStorage();
+  const resolved = normalizeOptions(options);
+  const props = createDeepStore({
+    ...resolved,
+    ...readStoredConfig(resolved.key),
+  });
+  let destroyed = false;
   const bindings = new Set<() => void>();
   const events = createEventManager();
   const scheme = (): string =>
@@ -252,7 +256,7 @@ export function createTheme(options: ThemeOptions = {}): ThemeInstance {
       font,
       render: mode === 'auto' ? scheme() : mode,
     };
-    void storage.set(props.key, config).catch(() => {});
+    cookie.set(JSON.stringify(config), props.key);
   };
   const bindActiveButtons = (root: HTMLElement): void => {
     const dispose = createRoot((dispose) => {
@@ -357,19 +361,17 @@ export function createTheme(options: ThemeOptions = {}): ThemeInstance {
         newConfig.className ?? {}
       ) as ThemeClassNames,
     });
-    runtime.configVersion += 1;
     flushSync(() => {
       Object.assign(props, config);
     });
     saveConfig();
   };
   const destroy = (): void => {
-    if (runtime.destroyed) return;
-    runtime.destroyed = true;
+    if (destroyed) return;
+    destroyed = true;
     events.clear();
     for (const dispose of bindings) dispose();
     bindings.clear();
-    void storage.close().catch(() => {});
   };
 
   events.on('palette', document.body, 'click', (event) => {
@@ -384,7 +386,6 @@ export function createTheme(options: ThemeOptions = {}): ThemeInstance {
     if (button.classList.contains(props.className.active)) return;
 
     const previous = props[type];
-    runtime.configVersion += 1;
     flushSync(() => {
       props[type] = value;
     });
@@ -403,19 +404,6 @@ export function createTheme(options: ThemeOptions = {}): ThemeInstance {
     }
     saveConfig();
   });
-
-  const configVersion = runtime.configVersion;
-  void storage
-    .get<unknown>(props.key)
-    .then((result) => {
-      if (runtime.destroyed || runtime.configVersion !== configVersion) return;
-      const config = normalizeStoredConfig(result);
-      if (!config) return;
-      flushSync(() => {
-        Object.assign(props, config);
-      });
-    })
-    .catch(() => {});
 
   return { props, createPanel, setConfig, destroy };
 }
