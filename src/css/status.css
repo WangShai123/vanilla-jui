@@ -139,7 +139,7 @@ a[target='_blank'] {
 
 /* height size */
 .is-sm {
-  --el-height: var(--el-height-xs);
+  --el-height: var(--el-height-sm);
 }
 
 .is-md {
@@ -147,5 +147,5 @@ a[target='_blank'] {
 }
 
 .is-lg {
-  --el-height: var(--el-height-xl);
+  --el-height: var(--el-height-lg);
 }
