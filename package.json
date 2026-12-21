@@ -1,6 +1,6 @@
 {
   "name": "vanilla-jui",
-  "version": "1.9.8",
+  "version": "1.9.9",
   "private": false,
   "description": "A lightweight, reactive vanilla JS UI library.",
   "keywords": [
@@ -67,9 +67,9 @@
     "vanilla-signal": "^1.1.15"
   },
   "devDependencies": {
-    "@tsdown/css": "^0.23.8",
-    "jsdom": "^31.0.1",
-    "typescript": "^7.0.2",
+    "@tsdown/css": "^0.23.11",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
     "vite-plus": "catalog:"
   }
 }

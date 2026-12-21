@@ -48,12 +48,6 @@
   --editor-block-space: 24px;
 }
 
-.j-editor.is-xl {
-  --editor-font-size: var(--font-size-2xl);
-  --editor-p-space: 24px;
-  --editor-block-space: 28px;
-}
-
 .j-radius-round .j-editor {
   --radius: 16px;
 }
@@ -728,14 +722,12 @@
   border-radius: 9999px;
   overflow: hidden;
   height: 0.625em;
-  /* margin-block: 0.25em; */
   margin: 0.25em 0;
 }
 
 .j-editor meter {
   max-width: 100%;
   height: 1em;
-  /* margin-block: 0.125em; */
   margin: 0.125em 0;
 }
 
@@ -817,5 +809,5 @@
 }
 
 /* ============================================
-  Mobile
+  Mobile fix
 ============================================ */
