@@ -7,6 +7,7 @@ import { createPortal } from '../src/core/portal.ts';
 it('mounts the same elements in order and detaches them together', () => {
   const container = document.createDocumentFragment();
   const surface = document.createElement('section');
+  surface.style.setProperty('z-index', '5', 'important');
   const before = document.createElement('div');
   const portal = createPortal(() => surface, {
     target: () => container,
@@ -16,9 +17,12 @@ it('mounts the same elements in order and detaches them together', () => {
   portal.mount();
   portal.mount();
   expect([...container.children]).toEqual([before, surface]);
+  expect(surface.style.zIndex).toBe('100001');
 
   portal.unmount();
   expect(container.childElementCount).toBe(0);
+  expect(surface.style.zIndex).toBe('5');
+  expect(surface.style.getPropertyPriority('z-index')).toBe('important');
   portal.mount();
   expect(container.lastElementChild).toBe(surface);
   portal.unmount();

@@ -4,11 +4,11 @@
 
   row-gap: 8px;
   width: 100%;
-  border: 1px solid var(--tip-border-color, var(--ui-border-subtle));
-  border-radius: var(--radius-md);
+  border: 1px solid var(--tip-border-color, var(--ui-border));
+  border-radius: var(--radius);
   padding: 12px 16px;
-  font-size: var(--font-size-md);
-  background: var(--tip-bg, var(--ui-bg));
+  font-size: var(--font-size);
+  background: var(--tip-bg, var(--ui-el));
   box-shadow: var(--shadow-xs);
   backdrop-filter: blur(2px);
 

@@ -1,5 +1,6 @@
 /* 
  * status.css
+ * - components theme status
  * - sad mode
  * - data-action
  * - shape status
@@ -11,6 +12,62 @@
  * - element
  * - height size
  */
+
+/* components theme status */
+.btn.is-default {
+  border-color: var(--ui-border);
+  background-color: var(--ui-el);
+}
+
+.btn.is-reverse {
+  color: var(--ui-bg);
+  background-color: var(--ui-fg);
+  border-color: var(--ui-fg);
+}
+
+.btn.is-solid {
+  color: var(--tone-fg);
+  background-color: var(--tone-solid);
+}
+
+.btn.is-soft {
+  color: var(--tone-text);
+  background-color: var(--tone-soft);
+}
+
+.btn.is-wash {
+  color: var(--tone-text);
+  background-color: var(--tone-wash);
+}
+
+.btn.is-outline {
+  color: var(--tone-solid);
+  background-color: var(--ui-el);
+  border-color: var(--tone-solid);
+}
+
+.btn.is-info {
+  color: var(--state-info-text);
+  background-color: var(--state-info-soft);
+}
+
+.btn.is-success {
+  color: var(--state-success-text);
+  background-color: var(--state-success-soft);
+}
+
+.btn.is-error {
+  color: var(--state-error-text);
+  background-color: var(--state-error-soft);
+}
+
+.btn.is-warning {
+  color: var(--state-warning-text);
+  background-color: var(--state-warning-soft);
+}
+
+/* components size status */
+
 /* sad mode */
 .is-sad {
   filter: grayscale(100%);
@@ -32,6 +89,7 @@
 
 /* readonly */
 [readonly] {
+  outline: 0;
   cursor: default;
 }
 
@@ -40,7 +98,6 @@
 .is-disabled,
 [aria-disabled='true'] {
   cursor: not-allowed;
-  user-select: none;
 }
 
 /* hidden */
@@ -81,12 +138,8 @@ a[target='_blank'] {
 }
 
 /* height size */
-.is-xs {
-  --el-height: var(--el-height-xs);
-}
-
 .is-sm {
-  --el-height: var(--el-height-sm);
+  --el-height: var(--el-height-xs);
 }
 
 .is-md {
@@ -94,9 +147,5 @@ a[target='_blank'] {
 }
 
 .is-lg {
-  --el-height: var(--el-height-lg);
-}
-
-.is-xl {
   --el-height: var(--el-height-xl);
 }

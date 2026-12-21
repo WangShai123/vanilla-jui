@@ -1,6 +1,6 @@
-/* svg {
+svg {
   display: block;
-} */
+}
 
 .el-icon {
   display: flex;
@@ -20,7 +20,7 @@
 }
 
 .is-sm [class^='icon-'] {
-  --icon-size: var(--font-size-md);
+  --icon-size: var(--font-size);
 }
 
 .is-md [class^='icon-'] {

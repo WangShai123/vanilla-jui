@@ -21,7 +21,7 @@
 }
 
 .j-themes .item-title {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   font-weight: 700;
 }
 
@@ -32,17 +32,17 @@
   grid-template-columns: repeat(3, 1fr);
 }
 
-.j-themes .j-btn {
+.j-themes .btn {
   min-width: 0;
   overflow: hidden;
 }
 
-.j-themes [data-theme-group='theme'] .j-btn {
+.j-themes [data-theme-group='theme'] .btn {
   justify-content: flex-start;
   --btn-padding: 0 8px;
 }
 
-.j-themes .j-btn .item-hex {
+.j-themes .btn .item-hex {
   width: var(--font-size-xs);
   height: var(--font-size-xs);
 
@@ -55,11 +55,11 @@
   padding: 16px 16px 64px;
 }
 
-.mobile .j-themes [data-theme-group='theme'] .j-btn {
+.mobile .j-themes [data-theme-group='theme'] .btn {
   --btn-padding: 0 6px;
 }
 
-.j-themes .j-btn .el-text {
+.j-themes .btn .el-text {
   overflow: hidden;
   text-overflow: ellipsis;
 }

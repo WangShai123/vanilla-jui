@@ -184,6 +184,8 @@ describe('Offcanvas', () => {
       expect(mask?.classList.contains('custom-overlay')).toBe(true);
       expect(mask?.style.inset).toBe('0px');
       expect(mask?.style.backdropFilter).toBe('none');
+      expect(mask?.style.zIndex).toBe('100000');
+      expect(panel?.style.zIndex).toBe('100001');
       await offcanvas.hide();
       expect(mask?.isConnected).toBe(false);
     }

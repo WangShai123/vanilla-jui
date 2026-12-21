@@ -1,273 +1,164 @@
-.j-btn {
-  --btn-font-size: var(--font-size-md);
+.btn {
   gap: 4px;
-  font-size: var(--btn-font-size);
-  height: var(--btn-height, var(--el-height));
+  font-size: var(--font-size, 14px);
+  height: var(--el-height, 32px);
   line-height: 1;
-  color: var(--btn-fg, inherit);
-  background-color: var(--btn-bg);
-  padding: var(--btn-padding, 0 12px);
-  border: 1px solid var(--btn-border-color, transparent);
-  border-radius: var(--btn-radius, var(--radius-md));
-  box-shadow: var(--btn-box-shadow, var(--shadow-xs));
+  color: var(--ui-fg);
+  background-color: transparent;
+  padding: 0 12px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: transparent;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-xs);
   outline: none;
-  overflow: hidden;
-
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: nowrap;
   white-space: nowrap;
-  appearance: button;
-  touch-action: manipulation;
   transition-property: box-shadow, opacity, transform;
   transition-duration: 0.15s;
   transition-timing-function: ease;
+  user-select: none;
 }
 
-.j-btn svg {
-  width: var(--btn-icon-size, var(--font-size-lg));
+.btn svg {
+  width: var(--icon-size, var(--font-size-lg));
   fill: currentColor;
 }
 
-.j-btn a,
-.j-btn a:hover {
+a .btn {
   color: inherit;
+  text-decoration: none;
 }
 
-.j-btn.is-xs {
-  --btn-font-size: var(--font-size-sm);
-  --btn-icon-size: var(--font-size-sm);
-  --btn-padding: 0 8px;
-}
-
-.j-btn.is-sm {
-  --btn-font-size: var(--font-size-sm);
-  --btn-icon-size: var(--font-size-md);
-  --btn-padding: 0 8px;
-}
-
-.j-btn.is-lg {
-  --btn-icon-size: var(--font-size-xl);
-  --btn-padding: 0 12px;
-}
-
-.j-btn.is-xl {
-  --btn-font-size: var(--font-size-lg);
-  --btn-icon-size: var(--font-size-2xl);
-  --btn-padding: 0 16px;
-}
-
-.j-btn.is-default {
-  --btn-fg: var(--ui-fg);
-  --btn-bg: var(--ui-bg);
-  --btn-border-color: var(--ui-border);
-}
-
-.j-btn.is-reverse {
-  --btn-fg: var(--ui-bg);
-  --btn-bg: var(--ui-fg);
-  --btn-border-color: var(--ui-fg);
-}
-
-.j-btn.is-solid {
-  --btn-fg: var(--tone-fg);
-  --btn-bg: var(--tone-solid);
-  --btn-border-color: var(--tone-solid);
-}
-
-.j-btn.is-soft {
-  --btn-fg: var(--tone-text);
-  --btn-bg: var(--tone-soft);
-  --btn-border-color: var(--tone-soft);
-}
-
-.j-btn.is-wash {
-  --btn-fg: var(--tone-text);
-  --btn-bg: var(--tone-wash);
-  --btn-border-color: var(--tone-wash);
-}
-
-.j-btn.is-outline {
-  --btn-bg: var(--ui-bg);
-  --btn-border-color: var(--tone-solid);
-  --btn-fg: var(--tone-solid);
-}
-
-.j-btn.is-ghost {
-  --btn-box-shadow: none;
-}
-
-.j-btn.is-ghost:hover {
-  --btn-bg: var(--tone-subtle);
-}
-
-.j-btn.is-text {
-  --btn-box-shadow: none;
-  --btn-padding: 0 4px;
-}
-
-.j-btn.is-icon {
-  aspect-ratio: 1/1;
-  --btn-padding: 0;
-}
-
-.j-btn.is-info {
-  --btn-fg: var(--state-info-text);
-  --btn-bg: var(--state-info-soft);
-}
-
-.j-btn.is-success {
-  --btn-fg: var(--state-success-text);
-  --btn-bg: var(--state-success-soft);
-}
-
-.j-btn.is-error {
-  --btn-fg: var(--state-error-text);
-  --btn-bg: var(--state-error-soft);
-}
-
-.j-btn.is-warning {
-  --btn-fg: var(--state-warning-text);
-  --btn-bg: var(--state-warning-soft);
-}
-
-.j-btns {
-  --btn-padding: 0 8px;
-  --btn-radius: var(--radius-md);
-
-  margin: 0;
-  box-shadow: var(--shadow-sm);
-  border-radius: var(--btn-radius);
-
-  display: flex;
-  flex-direction: var(--flex-direction);
-}
-
-/* status */
-.j-btn:disabled {
-  opacity: var(--opacity-disabled);
-}
-
-.j-btn:not(:disabled) {
-  cursor: pointer;
-}
-
-.j-btn:not(:disabled):hover {
-  opacity: var(--opacity-hover);
-}
-
-.j-btn:not(:disabled):active {
+.btn:active {
   transform: translateY(1px);
 }
 
-.j-btn:not(:disabled).is-active {
-  --btn-border-color: var(--tone-solid);
+.btn.is-sm {
+  --icon-size: var(--font-size);
+  font-size: var(--font-size-sm);
+  padding: 0 8px;
 }
 
-.j-btn:not(:disabled):focus-visible {
-  --btn-border-color: var(--tone-solid);
-  --btn-box-shadow: 0 0 0 3px var(--tone-ring);
+.btn.is-lg {
+  --icon-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
+  padding: 0 16px;
 }
 
-.j-btn.is-reverse:not(:disabled).is-active,
-.j-btn.is-reverse:not(:disabled):focus-visible {
-  --btn-border-color: transparent;
-  --btn-box-shadow: 0 0 0 3px var(--tone-border);
+.btn.is-secondary {
+  background-color: var(--ui-bg-subtle);
 }
 
-.j-btn.is-info:not(:disabled).is-active {
-  --btn-border-color: var(--state-info-muted);
+.btn.is-ghost {
+  background-color: transparent;
+  box-shadow: none;
 }
 
-.j-btn.is-info:not(:disabled):focus-visible {
-  --btn-border-color: var(--state-info);
-  --btn-box-shadow: 0 0 0 3px var(--state-info-ring);
+.btn.is-ghost:hover {
+  background-color: var(--ui-bg-muted);
 }
 
-.j-btn.is-success:not(:disabled).is-active {
-  --btn-border-color: var(--state-success-muted);
+.btn.is-text {
+  padding: 0 8px;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
 }
 
-.j-btn.is-success:not(:disabled):focus-visible {
-  --btn-border-color: var(--state-success);
-  --btn-box-shadow: 0 0 0 3px var(--state-success-ring);
+.btn.is-icon {
+  aspect-ratio: 1/1;
+  padding: 0;
 }
 
-.j-btn.is-warning:not(:disabled).is-active {
-  --btn-border-color: var(--state-warning-muted);
+.btns {
+  display: flex;
+  flex-direction: var(--flex-direction);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius);
 }
 
-.j-btn.is-warning:not(:disabled):focus-visible {
-  --btn-border-color: var(--state-warning);
-  --btn-box-shadow: 0 0 0 3px var(--state-warning-ring);
+/* status */
+.btn:disabled {
+  opacity: 0.5;
 }
 
-.j-btn.is-error:not(:disabled).is-active {
-  --btn-border-color: var(--state-error-muted);
+.btn:not(:disabled) {
+  cursor: pointer;
 }
 
-.j-btn.is-error:not(:disabled):focus-visible {
-  --btn-border-color: var(--state-error);
-  --btn-box-shadow: 0 0 0 3px var(--state-error-ring);
+.btn:not(:disabled).is-active {
+  border-color: var(--tone-solid);
 }
 
-.j-btn.is-text:not(:disabled).is-active,
-.j-btn.is-text:not(:disabled):active,
-.j-btn.is-text:not(:disabled):focus-visible {
-  --btn-fg: var(--tone-solid);
+.btn:not(:disabled):focus-visible {
+  border-color: var(--tone-solid);
+  box-shadow: 0 0 0 3px var(--tone-ring);
 }
 
-.j-btns .j-btn {
-  --btn-box-shadow: none;
+.btn.is-reverse:not(:disabled).is-active,
+.btn.is-reverse:not(:disabled):focus-visible {
+  border-color: transparent;
+  box-shadow: 0 0 0 3px var(--ui-border);
 }
 
-.j-btns .j-btn:active,
-.j-btns .j-btn:focus-within,
-.j-btns .j-btn:focus-visible {
-  z-index: 1;
+.btn.is-info:not(:disabled).is-active {
+  border-color: var(--state-info-muted);
 }
 
-.j-btns .j-btn:not(:first-child) {
+.btn.is-info:not(:disabled):focus-visible {
+  border-color: var(--state-info);
+  box-shadow: 0 0 0 3px var(--state-info-ring);
+}
+
+.btn.is-success:not(:disabled).is-active {
+  border-color: var(--state-success-muted);
+}
+
+.btn.is-success:not(:disabled):focus-visible {
+  border-color: var(--state-success);
+  box-shadow: 0 0 0 3px var(--state-success-ring);
+}
+
+.btn.is-warning:not(:disabled).is-active {
+  border-color: var(--state-warning-muted);
+}
+
+.btn.is-warning:not(:disabled):focus-visible {
+  border-color: var(--state-warning);
+  box-shadow: 0 0 0 3px var(--state-warning-ring);
+}
+
+.btn.is-error:not(:disabled).is-active {
+  border-color: var(--state-error-muted);
+}
+
+.btn.is-error:not(:disabled):focus-visible {
+  border-color: var(--state-error);
+  box-shadow: 0 0 0 3px var(--state-error-ring);
+}
+
+.btns .btn {
+  box-shadow: none;
+}
+
+.btns .btn:not(:first-child) {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
-.j-btns .j-btn:not(:last-child) {
+.btns .btn:not(:last-child) {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
 
-.j-btns .j-btn:not(:first-child):not(:last-child) {
+.btns .btn:not(:first-child):not(:last-child) {
   border-top-width: 1px;
   border-bottom-width: 1px;
   border-left-width: 0;
   border-right-width: 0;
-}
-
-.j-btns.is-vertical .j-btn:not(:last-child) {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.j-btns.is-vertical .j-btn:not(:first-child) {
-  margin-left: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-.j-btns.is-vertical .j-btn:not(:last-child):not(:first-child) {
-  border-left-width: 1px;
-  border-right-width: 1px;
-  border-top-width: 0;
-  border-bottom-width: 0;
-}
-
-.j-btns.is-vertical .j-btn:first-child {
-  border-top-right-radius: var(--btn-radius);
-}
-
-.j-btns.is-vertical .j-btn:last-child {
-  border-bottom-left-radius: var(--btn-radius);
 }

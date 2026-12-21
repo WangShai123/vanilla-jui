@@ -1,14 +1,14 @@
 .j-modal {
   color: var(--ui-fg);
-  background: var(--ui-bg);
+  background: var(--ui-card);
   border: var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   box-shadow: var(--shadow-md);
 }
 
 .j-modal .modal-header {
   gap: 4px;
-  padding: var(--modal-header-padding, 12px 16px 0);
+  padding: 16px 20px 0;
   border-bottom: transparent;
 
   display: flex;
@@ -17,7 +17,7 @@
 }
 
 .j-modal .modal-header .modal-title {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   font-weight: 500;
 }
 
@@ -26,12 +26,12 @@
 }
 
 .j-modal .modal-body {
-  padding: var(--modal-body-padding, 16px);
+  padding: 20px;
   min-height: 32px;
 
   overflow-wrap: break-word;
   scrollbar-width: thin;
-  scrollbar-color: var(--ui-border-subtle) transparent;
+  scrollbar-color: var(--ui-border) transparent;
 }
 
 .j-modal .modal-body p {
@@ -41,21 +41,17 @@
 
 .j-modal .modal-footer {
   gap: 8px;
-  padding: var(--modal-footer-padding, 0 16px 16px);
+  padding: 0 20px 20px;
   border-top: 1px solid transparent;
 
   display: flex;
   justify-content: flex-end;
 }
 
-.j-modal.is-fullscreen .modal-header {
-  --modal-header-padding: 16px;
-}
-
 .j-modal.is-fullscreen .modal-body {
-  --modal-body-padding: 0;
+  padding: 0;
 }
-
+.j-modal.is-fullscreen .modal-header,
 .j-modal.is-fullscreen .modal-footer {
-  --modal-footer-padding: 16px;
+  padding: 20px;
 }

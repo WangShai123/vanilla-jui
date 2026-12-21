@@ -26,7 +26,7 @@
 
   --editor-heading-fg: var(--tone-heading);
   --editor-caption-fg: var(--tone-caption);
-  --editor-border-subtle: var(--ui-border-subtle);
+  --editor-border-subtle: var(--ui-border);
   --editor-bg-subtle: var(--ui-bg-subtle);
 
   font-size: var(--editor-font-size);
@@ -39,7 +39,7 @@
 }
 
 .j-editor.is-sm {
-  --editor-font-size: var(--font-size-md);
+  --editor-font-size: var(--font-size);
 }
 
 .j-editor.is-lg {
@@ -55,23 +55,21 @@
 }
 
 .j-radius-round .j-editor {
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius: 16px;
 }
 
 /* ============================================
   Typography - 段落与标题
 ============================================ */
 
-:where(.j-editor) h1,
-:where(.j-editor) h2,
-:where(.j-editor) h3,
-:where(.j-editor) h4,
-:where(.j-editor) h5,
-:where(.j-editor) h6,
-:where(.j-editor) li,
-:where(.j-editor) p {
+.j-editor h1,
+.j-editor h2,
+.j-editor h3,
+.j-editor h4,
+.j-editor h5,
+.j-editor h6,
+.j-editor li,
+.j-editor p {
   overflow-wrap: break-word;
 }
 
@@ -344,7 +342,7 @@
 
 .j-editor input[type='checkbox'] {
   border: var(--border);
-  border-radius: var(--checkbox-radius, var(--radius-sm));
+  border-radius: var(--checkbox-radius, var(--radius));
   background: var(--ui-bg);
   clear: none;
   cursor: pointer;
@@ -376,7 +374,7 @@
   margin: var(--editor-block-space) 0;
   padding: 12px 20px;
   border-left: 3px solid var(--tone-border);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
   background-color: var(--tone-wash);
   color: var(--tone-subtitle);
 }
@@ -403,7 +401,7 @@
 /* ============================================
   Code - 代码
 ============================================ */
-:where(.j-editor) code {
+.j-editor code {
   box-decoration-break: clone;
 }
 
@@ -412,7 +410,7 @@
   font-family: Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
   font-size: 0.875em;
   border: 1px solid var(--editor-border-subtle);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   word-break: break-word;
   background: var(--ui-code);
   color: var(--ui-code-fg);
@@ -437,7 +435,7 @@
   tab-size: 2;
   color: var(--ui-fg);
   background: var(--editor-bg-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   border: 1px solid var(--editor-border-subtle);
 }
 
@@ -445,7 +443,7 @@
   border-radius: 20px;
 }
 
-:where(.j-editor) pre .code-header {
+.j-editor pre .code-header {
   display: flex;
   align-items: center;
   gap: 40px;
@@ -454,7 +452,7 @@
   color: var(--ui-fg-soft);
 }
 
-:where(.j-editor) pre .code-dots {
+.j-editor pre .code-dots {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -464,24 +462,24 @@
     28px 0 0 var(--state-error);
 }
 
-:where(.j-editor) pre .code-language,
-:where(.j-editor) pre .code-header select {
+.j-editor pre .code-language,
+.j-editor pre .code-header select {
   font-size: 12px;
   color: var(--ui-fg-soft);
 }
 
-:where(.j-editor) pre .code-header select {
+.j-editor pre .code-header select {
   appearance: none;
   background: transparent;
   border: none;
   box-shadow: none;
 }
 
-:where(.j-editor) pre .code-header select::-ms-expand {
+.j-editor pre .code-header select::-ms-expand {
   display: none;
 }
 
-:where(.j-editor) pre .code-header select:focus-visible {
+.j-editor pre .code-header select:focus-visible {
   outline: 0;
 }
 
@@ -493,74 +491,74 @@
   scrollbar-color: var(--ui-border) transparent;
 }
 
-:where(.j-editor) pre .code-header + code[class*='language-'] {
+.j-editor pre .code-header + code[class*='language-'] {
   padding: 8px 16px 12px;
 }
 
 /* purposely ignored */
-:where(.j-editor) .hljs-char.escape_,
-:where(.j-editor) .hljs-link,
-:where(.j-editor) .hljs-params,
-:where(.j-editor) .hljs-property,
-:where(.j-editor) .hljs-punctuation,
-:where(.j-editor) .hljs-tag {
+.j-editor .hljs-char.escape_,
+.j-editor .hljs-link,
+.j-editor .hljs-params,
+.j-editor .hljs-property,
+.j-editor .hljs-punctuation,
+.j-editor .hljs-tag {
   color: var(--ui-gray);
 }
 
 /* prettylights-syntax-entity */
-:where(.j-editor) .hljs-title,
-:where(.j-editor) .hljs-title.class_,
-:where(.j-editor) .hljs-title.class_.inherited__,
-:where(.j-editor) .hljs-title.function_ {
+.j-editor .hljs-title,
+.j-editor .hljs-title.class_,
+.j-editor .hljs-title.class_.inherited__,
+.j-editor .hljs-title.function_ {
   color: var(--ui-violet);
 }
 
 /* prettylights-syntax-constant */
-:where(.j-editor) .hljs-attr,
-:where(.j-editor) .hljs-attribute,
-:where(.j-editor) .hljs-literal,
-:where(.j-editor) .hljs-meta,
-:where(.j-editor) .hljs-number,
-:where(.j-editor) .hljs-operator,
-:where(.j-editor) .hljs-variable,
-:where(.j-editor) .hljs-selector-attr,
-:where(.j-editor) .hljs-selector-class,
-:where(.j-editor) .hljs-selector-id {
+.j-editor .hljs-attr,
+.j-editor .hljs-attribute,
+.j-editor .hljs-literal,
+.j-editor .hljs-meta,
+.j-editor .hljs-number,
+.j-editor .hljs-operator,
+.j-editor .hljs-variable,
+.j-editor .hljs-selector-attr,
+.j-editor .hljs-selector-class,
+.j-editor .hljs-selector-id {
   color: var(--ui-teal);
 }
 
 /* prettylights-syntax-keyword */
-:where(.j-editor) .hljs-doctag,
-:where(.j-editor) .hljs-keyword,
-:where(.j-editor) .hljs-meta .hljs-keyword,
-:where(.j-editor) .hljs-template-tag,
-:where(.j-editor) .hljs-template-variable,
-:where(.j-editor) .hljs-type,
-:where(.j-editor) .hljs-variable.language_ {
+.j-editor .hljs-doctag,
+.j-editor .hljs-keyword,
+.j-editor .hljs-meta .hljs-keyword,
+.j-editor .hljs-template-tag,
+.j-editor .hljs-template-variable,
+.j-editor .hljs-type,
+.j-editor .hljs-variable.language_ {
   color: var(--ui-tomato);
 }
 
 /* prettylights-syntax-string */
-:where(.j-editor) .hljs-regexp,
-:where(.j-editor) .hljs-string,
-:where(.j-editor) .hljs-meta .hljs-string {
+.j-editor .hljs-regexp,
+.j-editor .hljs-string,
+.j-editor .hljs-meta .hljs-string {
   color: var(--ui-pink);
 }
 
 /* prettylights-syntax-variable */
-:where(.j-editor) .hljs-built_in,
-:where(.j-editor) .hljs-symbol {
+.j-editor .hljs-built_in,
+.j-editor .hljs-symbol {
   color: var(--ui-orange);
 }
 
 /* prettylights-syntax-comment */
-:where(.j-editor) .hljs-comment,
-:where(.j-editor) .hljs-code,
-:where(.j-editor) .hljs-formula {
+.j-editor .hljs-comment,
+.j-editor .hljs-code,
+.j-editor .hljs-formula {
   color: var(--ui-fg-soft);
 }
 
-:where(.j-editor) .language-markdown .hljs-code {
+.j-editor .language-markdown .hljs-code {
   color: inherit;
 }
 
@@ -571,49 +569,49 @@
     } */
 
 /* prettylights-syntax-entity-tag */
-:where(.j-editor) .hljs-name,
-:where(.j-editor) .hljs-quote,
-:where(.j-editor) .hljs-selector-tag,
-:where(.j-editor) .hljs-selector-pseudo {
+.j-editor .hljs-name,
+.j-editor .hljs-quote,
+.j-editor .hljs-selector-tag,
+.j-editor .hljs-selector-pseudo {
   color: var(--ui-indigo);
 }
 
 /* prettylights-syntax-storage-modifier-import */
-:where(.j-editor) .hljs-subst {
+.j-editor .hljs-subst {
   color: var(--ui-fg);
 }
 
 /* prettylights-syntax-markup-heading */
-:where(.j-editor) .hljs-section {
+.j-editor .hljs-section {
   color: var(--ui-teal);
   font-weight: bold;
 }
 
 /* prettylights-syntax-markup-list */
-:where(.j-editor) .hljs-bullet {
+.j-editor .hljs-bullet {
   color: var(--ui-gold);
 }
 
 /* prettylights-syntax-markup-italic */
-:where(.j-editor) .hljs-emphasis {
+.j-editor .hljs-emphasis {
   color: var(--ui-fg);
   font-style: italic;
 }
 
 /* prettylights-syntax-markup-bold */
-:where(.j-editor) .hljs-strong {
+.j-editor .hljs-strong {
   color: var(--ui-fg);
   font-weight: bold;
 }
 
 /* prettylights-syntax-markup-inserted */
-:where(.j-editor) .hljs-addition {
+.j-editor .hljs-addition {
   color: var(--ui-indigo);
   background-color: #f0fff4;
 }
 
 /* prettylights-syntax-markup-deleted */
-:where(.j-editor) .hljs-deletion {
+.j-editor .hljs-deletion {
   color: var(--ui-ruby);
   background-color: #ffeef0;
 }
@@ -622,9 +620,19 @@
   Media - 媒体
 ============================================ */
 
-.j-editor img {
+.j-editor img,
+.j-editor video,
+.j-editor audio,
+.j-editor iframe {
   max-width: 100%;
   height: auto;
+  object-fit: cover;
+  display: block;
+}
+
+.j-editor video,
+.j-editor audio {
+  border-radius: var(--radius);
 }
 
 .j-editor figure {
@@ -634,32 +642,15 @@
 .j-editor figure img,
 .j-editor figure video,
 .j-editor figure iframe {
-  display: block;
   margin: 0 auto;
 }
 
 .j-editor figcaption {
   margin-top: 8px;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   color: var(--editor-caption-fg);
   text-align: center;
   line-height: 1.2;
-}
-
-.j-editor iframe,
-.j-editor video,
-.j-editor audio {
-  max-width: 100%;
-}
-
-.j-editor video,
-.j-editor audio {
-  display: block;
-  border-radius: var(--radius-lg);
-}
-
-.j-editor video {
-  background-color: var(--ui-fg);
 }
 
 .j-editor figure:has(audio) {
@@ -688,7 +679,7 @@
   margin: var(--editor-block-space) 0;
   padding: 1em;
   background-color: var(--editor-bg-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   border: 1px solid var(--editor-border-subtle);
 }
 
@@ -766,11 +757,10 @@
 ============================================ */
 .j-editor address {
   font-style: normal;
-  /* margin-block: var(--editor-block-space); */
   margin: var(--editor-block-space) 0;
   padding: 1em 1.25em;
   background-color: var(--editor-bg-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius);
   color: var(--editor-caption-fg);
   font-size: 0.9375em;
 }
@@ -806,7 +796,7 @@
 .j-editor table th {
   border-width: 1px;
   border-style: solid;
-  border-color: var(--ui-border-subtle);
+  border-color: var(--ui-border);
   padding: 8px 16px;
   text-align: left;
   vertical-align: top;

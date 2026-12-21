@@ -1,5 +1,5 @@
 .j-accordion {
-  --accordion-border: 1px solid var(--ui-border-soft);
+  --accordion-border: var(--border);
   --accordion-icon-transform: rotate(0deg);
 
   display: flex;
@@ -10,7 +10,7 @@
   padding: 8px 12px;
   margin: 0;
   font-weight: 500;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   border-bottom: var(--accordion-border);
 
   display: flex;
@@ -42,13 +42,9 @@
   text-align: left;
 }
 
-/* .j-accordion .accordion-header .header-arrow svg {
-  width: var(--accordion-icon-size, var(--font-size-md));
-} */
-
 .j-accordion .accordion-panel {
   margin: 0;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   border-bottom: var(--accordion-border);
 
   position: relative;

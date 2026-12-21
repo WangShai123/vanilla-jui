@@ -6,3 +6,4 @@ demo*.html
 index.html
 index.js
 AGENTS.md
+.vitest/

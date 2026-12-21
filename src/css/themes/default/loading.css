@@ -1,5 +1,5 @@
 .j-loader {
-  --loader-size: var(--font-size-md);
+  --loader-size: var(--font-size);
   --loader-width: 1.5px;
   --loader-style: solid;
   --loader-fg: currentcolor;

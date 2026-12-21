@@ -85,24 +85,24 @@ describe('Form', () => {
     expect(app().contains(form.element)).toBe(true);
     expect(Object.keys(form.state)).toEqual(['fields', 'submitting']);
     expect(Object.hasOwn(form.state, 'data')).toBe(false);
-    expect(form.element?.classList.contains('j-form')).toBe(true);
+    expect(form.element?.classList.contains('form')).toBe(true);
     expect(form.element?.classList.contains('is-vertical')).toBe(false);
     expect(form.element?.classList.contains('is-horizontal')).toBe(false);
     expect(form.element?.classList.contains('is-md')).toBe(true);
     expect(form.element?.dataset.form).toBe('root');
     expect(form.element?.hasAttribute('data-form-layout')).toBe(false);
-    expect(form.element?.hasAttribute('data-form-field-layout')).toBe(false);
-    expect(form.element?.querySelector('.form-field')).toBeTruthy();
-    expect(form.element?.querySelector('.field-legend')).toBeTruthy();
-    expect(form.element?.querySelector('.field-control')).toBeTruthy();
+    expect(form.element?.hasAttribute('data-fieldset-layout')).toBe(false);
+    expect(form.element?.querySelector('.fieldset')).toBeTruthy();
+    expect(form.element?.querySelector('.label')).toBeTruthy();
+    expect(form.element?.querySelector('.control')).toBeTruthy();
     expect(form.element?.querySelector('.form-item')).toBeNull();
     expect(form.element?.querySelector('.item-label')).toBeNull();
     expect(form.element?.querySelector('.form-control')).toBeNull();
-    expect(form.element?.querySelectorAll('[data-form-field]')).toHaveLength(2);
+    expect(form.element?.querySelectorAll('[data-fieldset]')).toHaveLength(2);
     expect(
-      Array.from(
-        form.element?.querySelectorAll('[data-form-field]') || []
-      ).every((element) => element instanceof HTMLFieldSetElement)
+      Array.from(form.element?.querySelectorAll('[data-fieldset]') || []).every(
+        (element) => element instanceof HTMLFieldSetElement
+      )
     ).toBe(true);
     expect(
       form.element?.querySelector('[data-field-control="email"]')
@@ -134,11 +134,9 @@ describe('Form', () => {
 
     expect(form.element?.classList.contains('profile-form')).toBe(true);
     expect(form.element?.classList.contains('profile-stack')).toBe(false);
-    expect(form.element?.classList.contains('j-form')).toBe(false);
+    expect(form.element?.classList.contains('form')).toBe(false);
     expect(form.element?.querySelector('.profile-field')).toBeTruthy();
-    expect(
-      form.element?.querySelector('[data-form-field="name"]')
-    ).toBeTruthy();
+    expect(form.element?.querySelector('[data-fieldset="name"]')).toBeTruthy();
     expect(
       form.element?.querySelector('[data-field-control="name"]')
     ).toBeTruthy();
@@ -327,7 +325,7 @@ describe('Form', () => {
       { type: 'textarea', payload: { label: 'Bio', name: 'bio' } },
     ]);
 
-    expect(form.element?.querySelectorAll('[data-form-field]')).toHaveLength(2);
+    expect(form.element?.querySelectorAll('[data-fieldset]')).toHaveLength(2);
     expect(
       form.element?.querySelector('[data-field-item="bio"]')
     ).toBeInstanceOf(HTMLTextAreaElement);
@@ -594,13 +592,13 @@ describe('Form', () => {
     expect(checkboxLabel?.hasAttribute('for')).toBe(false);
     expect(customLabel?.hasAttribute('for')).toBe(false);
     expect(radioLabel?.closest('fieldset')).toBe(
-      form.element?.querySelector('[data-form-field="priority"]')
+      form.element?.querySelector('[data-fieldset="priority"]')
     );
     expect(checkboxLabel?.closest('fieldset')).toBe(
-      form.element?.querySelector('[data-form-field="features"]')
+      form.element?.querySelector('[data-fieldset="features"]')
     );
     expect(customLabel?.closest('fieldset')).toBe(
-      form.element?.querySelector('[data-form-field="customNote"]')
+      form.element?.querySelector('[data-fieldset="customNote"]')
     );
     expect(customControl?.hasAttribute('role')).toBe(false);
     expect(customControl?.hasAttribute('aria-labelledby')).toBe(false);
@@ -784,15 +782,15 @@ describe('Form', () => {
     mountForm();
 
     const root = form.element;
-    const nameItem = form.element?.querySelector('[data-form-field="name"]');
+    const nameItem = form.element?.querySelector('[data-fieldset="name"]');
 
     (form.state.fields[0].payload as { showEmail: boolean }).showEmail = true;
     await tick();
 
     expect(form.element).toBe(root);
     expect(form.element?.parentNode).toBe(app());
-    expect(form.element?.querySelectorAll('[data-form-field]')).toHaveLength(2);
-    expect(form.element?.querySelector('[data-form-field="name"]')).toBe(
+    expect(form.element?.querySelectorAll('[data-fieldset]')).toHaveLength(2);
+    expect(form.element?.querySelector('[data-fieldset="name"]')).toBe(
       nameItem
     );
     expect(
@@ -840,16 +838,14 @@ describe('Form', () => {
     }).build();
     mountForm();
 
-    expect(
-      form.element?.querySelector('[data-form-field="details"]')
-    ).toBeNull();
+    expect(form.element?.querySelector('[data-fieldset="details"]')).toBeNull();
     expect(form.validate()).toBe(true);
 
     (form.state.fields[0].payload as { value: string }).value = 'advanced';
     await tick();
 
     expect(
-      form.element?.querySelector('[data-form-field="details"]')
+      form.element?.querySelector('[data-fieldset="details"]')
     ).toBeTruthy();
     expect(form.validate()).toBe(false);
     expect(

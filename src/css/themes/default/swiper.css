@@ -6,10 +6,9 @@
   position: relative;
   display: block;
   overflow: hidden;
-  touch-action: pan-y;
   width: 100%;
   min-height: var(--swiper-min-height, 120px);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
 }
 
 .j-swiper .swiper-wrap {
@@ -186,7 +185,7 @@
 
 @media (max-width: 640px) {
   .j-swiper {
-    --swiper-font-size: var(--font-size-md);
+    --swiper-font-size: var(--font-size);
     --swiper-inset: 8px;
   }
 }

@@ -1,3 +1,5 @@
+import { PORTAL_Z_INDEX } from './overlay.ts';
+
 type PortalContainer = Element | DocumentFragment;
 
 export interface PortalOptions {
@@ -5,12 +7,25 @@ export interface PortalOptions {
   before?: () => Element | null;
 }
 
+function applyZIndex(element: Element): () => void {
+  const style = (element as Partial<ElementCSSInlineStyle>).style;
+  if (!style) return () => {};
+  const previous = style.getPropertyValue('z-index');
+  const priority = style.getPropertyPriority('z-index');
+  style.zIndex = String(PORTAL_Z_INDEX);
+  return () => style.setProperty('z-index', previous, priority);
+}
+
 export function createPortal(
   surface: () => Element | null,
   options: PortalOptions = {}
 ) {
-  let mounted: { surface: Element | null; before: Element | null } | null =
-    null;
+  let mounted: {
+    surface: Element;
+    owned: boolean;
+    before: Element | null;
+    restoreZIndex: () => void;
+  } | null = null;
 
   return {
     // Components can supply their own mount hook to retain lifecycle ownership.
@@ -28,18 +43,28 @@ export function createPortal(
       if (element.parentNode !== container) return;
 
       const before = options.before?.() ?? null;
-      const ownedSurface = attach ? null : element;
       if (mounted?.before !== before) mounted?.before?.remove();
-      if (mounted?.surface !== ownedSurface) mounted?.surface?.remove();
-      mounted = { surface: ownedSurface, before };
+      if (mounted && mounted.surface !== element) {
+        mounted.restoreZIndex();
+        if (mounted.owned) mounted.surface.remove();
+        mounted = null;
+      }
+      mounted = {
+        surface: element,
+        owned: !attach,
+        before,
+        restoreZIndex: mounted?.restoreZIndex ?? applyZIndex(element),
+      };
 
       if (before && before.nextSibling !== element) {
         container.insertBefore(before, element);
       }
     },
     unmount() {
-      mounted?.surface?.remove();
-      mounted?.before?.remove();
+      if (!mounted) return;
+      if (mounted.owned) mounted.surface.remove();
+      mounted.before?.remove();
+      mounted.restoreZIndex();
       mounted = null;
     },
   };

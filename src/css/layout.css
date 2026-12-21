@@ -1,20 +1,3 @@
-*,
-::after,
-::backdrop,
-::before,
-::file-selector-button,
-::-webkit-backdrop {
-  box-sizing: border-box;
-}
-
-.light {
-  color-scheme: light;
-}
-
-.dark {
-  color-scheme: dark;
-}
-
 html {
   min-height: 100%;
   scrollbar-width: thin;
@@ -22,88 +5,33 @@ html {
 }
 
 body {
+  /* -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, */
+
+  --fonts:
+    'Inter', 'PingFang SC', 'PingFang TC', 'Noto Sans SC', 'Noto Sans TC',
+    'Microsoft YaHei', 'Microsoft JhengHei', sans-serif;
   tab-size: 4;
   scroll-behavior: smooth;
-  font-family:
-    'Source Han Sans CN', 'Inter', 'PingFang SC', 'Helvetica Neue', Emoji,
-    Arial, sans-serif;
-  font-size: var(--font-size-md);
+  font-family: var(--fonts);
+  font-size: var(--font-size);
   color: var(--ui-fg);
-  background-color: var(--tone-bg);
+  background-color: var(--ui-bg);
   min-width: 320px;
   min-height: 100%;
   margin: 0;
 }
 
-img,
-video {
-  max-width: 100%;
-  height: auto;
-}
-
-img {
-  object-fit: cover;
-}
-
-/* reset */
-.is-reset:where(a) {
-  cursor: pointer;
-  text-decoration: none;
-  color: inherit;
-  outline: none;
-}
-
-.is-reset:where(button) {
-  appearance: none;
-  cursor: default;
-  background-color: transparent;
-  border: none;
-  font-size: inherit;
-  font-family: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  outline: none;
-  color: inherit;
-  padding: 0;
-  margin: 0;
-  text-align: initial;
-}
-
-.is-reset:where(h1, h2, h3, h4, h5, h6) {
-  font-size: inherit;
-  font-weight: inherit;
-  margin: 0;
-}
-
-.is-reset:where(ol, ul) {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.is-reset:where(p) {
-  margin: 0;
-}
-
-.is-reset:where(pre) {
-  font-family: inherit;
-  margin: 0;
-}
-
 /* background layout */
-.j-background-grid {
-  --bg-grid-size-x: 45px;
-  --bg-grid-size-y: 45px;
-  /* position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0; */
+.bg-grid-dot {
+  --grid-dot-x: 45px;
+  --grid-dot-y: 45px;
+  --grid-dot-color: var(--ui-bg-subtle);
+
   background-image:
-    linear-gradient(to right, var(--ui-bg-subtle) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ui-bg-subtle) 1px, transparent 1px);
-  background-size: var(--bg-grid-size-x) var(--bg-grid-size-y);
-  animation: 1.5s linear 0s infinite normal none running moveGrid;
+    linear-gradient(to right, var(--grid-dot-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-dot-color) 1px, transparent 1px);
+  background-size: var(--grid-dot-x) var(--grid-dot-y);
+  animation: 1.5s linear infinite moveGrid;
 }
 
 @keyframes moveGrid {
@@ -112,18 +40,17 @@ img {
   }
 
   100% {
-    background-position: calc(var(--bg-grid-size-x) * -1) var(--bg-grid-size-y);
+    background-position: calc(var(--grid-dot-x) * -1) var(--grid-dot-y);
   }
 }
 
-.dark .j-background-grid {
-  background-image:
-    linear-gradient(to right, var(--ui-bk) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--ui-bk) 1px, transparent 1px);
+.dark .bg-grid-dot {
+  --grid-dot-color: rgba(var(--b10), 0.04);
 }
 
-/* 占位图容器 */
-.placeholder-image {
+/* 图片容器，包含占位提示样式 */
+.picture {
+  position: relative;
   width: 100%;
   height: 100%;
   background: linear-gradient(
@@ -138,22 +65,23 @@ img {
   justify-content: center;
 }
 
-/* 图片容器 */
-.image-container {
-  position: relative;
-}
-
-.image-container img {
+.picture img {
   position: absolute;
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
-/* ==============================
- * 响应式 Flex 布局系统
- * 列类名 flex-col-* 避免与 Tailwind 冲突
- * 建议：Flex 更适合一维排列（如导航、表单）
- * ============================ */
+/* ====================================
+  响应式 Flex 布局系统
+  列类名 flex-col-* 避免与 Tailwind 冲突
+  建议：Flex 更适合一维排列（如导航、表单）
+==================================== */
+
+.section {
+  width: 100%;
+  margin: 0 auto;
+}
 
 /* 容器：居中 + 最大宽度 */
 .container {
@@ -181,13 +109,7 @@ img {
   flex-wrap: wrap;
 }
 
-/* 行容器 */
-:root {
-  --flex-container-gap: 16px;
-  /* 总列数 */
-  --cols: 12;
-}
-
+/* 弹性容器 */
 .flex-container {
   display: flex;
   flex-wrap: wrap;
@@ -275,13 +197,13 @@ img {
 
 /* 关键：禁用 flex-basis 的自动收缩/拉伸，仅用 width 控制 */
 [class*='flex-col-'] {
-  flex: 0 0 auto;
   /* 必须设为 auto，否则 width 被忽略 */
+  flex: 0 0 auto;
 }
 
-/* ============================================
+/* ====================================
   小屏幕 sm (≥576px)
-============================================ */
+==================================== */
 @media (min-width: 576px) {
   .flex-col-sm-1 {
     --span: 1;
@@ -332,9 +254,9 @@ img {
   }
 }
 
-/* ============================================
+/* ====================================
   中屏幕 md (≥768px)
-============================================ */
+==================================== */
 @media (min-width: 768px) {
   .flex-col-md-1 {
     --span: 1;
@@ -385,9 +307,9 @@ img {
   }
 }
 
-/* ============================================
+/* ====================================
   大屏幕 lg (≥992px)
-============================================ */
+==================================== */
 @media (min-width: 992px) {
   .flex-col-lg-1 {
     --span: 1;
@@ -438,9 +360,9 @@ img {
   }
 }
 
-/* ============================================
+/* ====================================
   超大屏幕 xl (≥1200px)
-============================================ */
+==================================== */
 @media (min-width: 1200px) {
   .flex-col-xl-1 {
     --span: 1;
@@ -491,9 +413,9 @@ img {
   }
 }
 
-/* ============================================
+/* ====================================
   超大屏幕 xxl (≥1400px) - 可选
-============================================ */
+==================================== */
 @media (min-width: 1400px) {
   .flex-col-xxl-1 {
     --span: 1;
@@ -865,25 +787,14 @@ img {
   aspect-ratio: 16 / 9;
 }
 
-.aspect-auto {
-  aspect-ratio: auto;
-}
-
+/* width */
 .w-full {
   width: 100%;
 }
 
-.w-half {
-  width: 50%;
-}
-
-.w-screen {
-  width: 100vw;
-}
-
-/* ============================================
+/* ====================================
   Divider
-============================================ */
+==================================== */
 .divider {
   align-self: stretch;
   border-color: currentColor;
@@ -892,73 +803,72 @@ img {
   opacity: 0.1;
 }
 
-/* ============================================
+/* ====================================
   Skeleton
-============================================ */
-.j-skeleton {
-  display: var(--skeleton-display, block);
-  width: var(--skeleton-width, 100%);
-  height: var(--skeleton-height, var(--el-height-2xs));
-  border-radius: var(--skeleton-radius, var(--radius-sm));
-  background: var(--skeleton-bg, var(--ui-bg-muted));
+==================================== */
+.skeleton {
+  display: block;
+  width: 100%;
+  height: 24px;
+  border-radius: var(--radius);
+  background: var(--ui-bg-muted);
   color: transparent;
   pointer-events: none;
   animation: animate-pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.j-skeleton::selection {
+.skeleton::selection {
   color: transparent;
   background: transparent;
 }
 
-.j-skeleton.skeleton-inline {
-  --skeleton-display: inline-block;
-  --skeleton-width: 128px;
-  --skeleton-height: var(--el-height-xs);
+.skeleton.skeleton-inline {
+  display: inline-block;
+  width: 128px;
   vertical-align: middle;
 }
 
-.j-skeleton.skeleton-text {
-  --skeleton-height: var(--el-height-sm);
+.skeleton.skeleton-text {
+  height: 20px;
 }
 
-.j-skeleton.skeleton-title {
-  --skeleton-width: 60%;
-  --skeleton-height: var(--el-height);
+.skeleton.skeleton-title {
+  width: 60%;
+  height: var(--el-height);
 }
 
-.j-skeleton.skeleton-block {
-  --skeleton-height: calc(var(--el-height) * 2);
+.skeleton.skeleton-block {
+  height: 64px;
 }
 
-.j-skeleton.skeleton-avatar,
-.j-skeleton.skeleton-circle {
-  --skeleton-radius: 999px;
+.skeleton.skeleton-avatar,
+.skeleton.skeleton-circle {
+  border-radius: 999px;
   aspect-ratio: 1;
 }
 
-.j-skeleton.skeleton-avatar {
-  --skeleton-width: var(--el-height);
-  --skeleton-height: var(--el-height);
+.skeleton.skeleton-avatar {
+  width: var(--el-height);
+  height: var(--el-height);
 }
 
-.j-skeleton.skeleton-button {
-  --skeleton-width: 64px;
-  --skeleton-height: var(--el-height);
+.skeleton.skeleton-button {
+  width: 64px;
+  height: var(--el-height);
 }
 
-.j-skeleton.skeleton-image {
+.skeleton.skeleton-image {
   aspect-ratio: 16 / 9;
   min-height: 0;
 }
 
-.j-skeleton.skeleton-static,
-.j-skeleton[aria-busy='false'] {
+.skeleton.skeleton-static,
+.skeleton[aria-busy='false'] {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .j-skeleton {
+  .skeleton {
     animation: none;
   }
 }

@@ -1,8 +1,9 @@
 import { jsx } from 'vanilla-signal';
 
 import { createTransition } from './motion.ts';
+import { BACKDROP_Z_INDEX } from './overlay.ts';
 
-export const backdropBackground = 'var(--ui-popup, rgba(0, 0, 0, 0.625))';
+export const backdropBackground = 'rgba(0,0,0,.6)';
 
 interface BackdropOptions {
   className?: string;
@@ -43,6 +44,7 @@ export function createBackdrop(options: BackdropOptions) {
         style: {
           position: 'fixed',
           inset: '0',
+          zIndex: BACKDROP_Z_INDEX,
           pointerEvents: 'auto',
           background: backdropBackground,
           backdropFilter: options.blur ? `blur(${options.blur})` : 'none',

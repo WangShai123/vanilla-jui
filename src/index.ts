@@ -28,9 +28,6 @@ export * from './core/portal.ts';
 export * from './primitives/icons.ts';
 export * from './primitives/loading.ts';
 
-// remove popup.ts from export
-// export * from './primitives/popup.ts';
-
 export * from './primitives/drop.ts';
 export * from './primitives/tooltip.ts';
 export * from './primitives/toast.ts';

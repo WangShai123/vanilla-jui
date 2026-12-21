@@ -142,9 +142,9 @@ const DEFAULT_CLASS_NAMES: ModalClassNames = {
   body: 'modal-body',
   footer: 'modal-footer',
   title: 'modal-title',
-  button: 'j-btn',
+  button: 'btn',
   closeBtn: 'is-icon is-sm is-ghost',
-  cancelBtn: 'is-ghost',
+  cancelBtn: 'is-default',
   confirmBtn: 'is-solid',
 };
 
@@ -452,8 +452,8 @@ const instantiateModal = defineComponent<
     });
     context.own(() => {
       presence.cancel();
-      portal.unmount();
       layer.close();
+      portal.unmount();
     });
     const syncLoadingElement = (): void => {
       const busy = state.loading || state.processing;
@@ -852,8 +852,8 @@ const instantiateModal = defineComponent<
         return root;
       },
       onUnmount() {
-        portal.unmount();
         layer.close();
+        portal.unmount();
         if (!state.visible) return;
         actionId += 1;
         presence.cancel();
@@ -869,8 +869,8 @@ const instantiateModal = defineComponent<
         if (wasVisible) notify('onHide');
         presence.cancel();
         clearEvents();
-        portal.unmount();
         layer.close();
+        portal.unmount();
         loadingElement?.remove();
         loadingElement = null;
         dialog = null;

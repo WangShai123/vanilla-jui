@@ -204,6 +204,8 @@ describe('Modal', () => {
       expect(mask?.parentElement).toBe(root?.parentElement);
       expect(mask?.style.position).toBe('fixed');
       expect(mask?.style.inset).toBe('0px');
+      expect(mask?.style.zIndex).toBe('100000');
+      expect(root?.style.zIndex).toBe('100001');
       expect(mask?.style.pointerEvents).toBe('auto');
       expect(mask?.getAttribute('aria-hidden')).toBe('true');
       mask?.click();

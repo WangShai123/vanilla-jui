@@ -93,9 +93,9 @@ const DEFAULT_CLASS_NAMES: PaginationClassNames = {
   root: 'j-pagination',
   list: 'pagination',
   item: 'item',
-  button: 'j-btn is-ghost is-icon',
-  currentBtn: 'j-btn is-default is-icon is-active',
-  moreBtn: 'j-btn is-ghost is-icon',
+  button: 'btn is-ghost is-icon',
+  currentBtn: 'btn is-default is-icon is-active',
+  moreBtn: 'btn is-ghost is-icon',
   loading: 'animate-spin',
 };
 

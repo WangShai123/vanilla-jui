@@ -1,19 +1,22 @@
 .j-badge {
-  gap: var(--badge-gap, 4px);
-  padding: var(--badge-padding, 0 6px);
-  min-width: var(--badge-min-width, 20px);
-  height: var(--badge-height, 20px);
-  font-size: var(--badge-font-size, var(--font-size-sm));
+  gap: 4px;
+  padding: 0 6px;
+  min-width: 20px;
+  height: 20px;
+  font-size: var(--font-size-sm);
   font-weight: 500;
   border-radius: 48px;
-  border: 1px solid var(--badge-border-color, var(--ui-border));
-  color: var(--badge-fg, var(--ui-fg));
-  background-color: var(--badge-bg, var(--ui-bg));
+  border-width: 1px;
+  border-style: solid;
+  border-color: var(--ui-border);
+  color: var(--ui-fg);
+  background-color: var(--ui-el);
   box-shadow: none;
 
   display: inline-flex;
   justify-content: center;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .j-badge svg {
@@ -25,63 +28,63 @@
 }
 
 .j-badge.is-sm {
-  --badge-min-width: 16px;
-  --badge-height: 16px;
-  --badge-font-size: var(--font-size-xs);
-  --badge-gap: 2px;
-  --badge-padding: 0 4px;
+  min-width: 16px;
+  height: 16px;
+  font-size: var(--font-size-xs);
+  gap: 2px;
+  padding: 0 4px;
 }
 
 .j-badge.is-reverse {
-  --badge-fg: var(--ui-bg);
-  --badge-bg: var(--ui-fg);
-  --badge-border-color: var(--ui-fg);
+  color: var(--ui-bg);
+  background-color: var(--ui-fg);
+  border-color: var(--ui-fg);
 }
 
 .j-badge.is-solid {
-  --badge-fg: var(--tone-fg);
-  --badge-bg: var(--tone-solid);
-  --badge-border-color: var(--tone-solid);
+  color: var(--tone-fg);
+  background-color: var(--tone-solid);
+  border-color: var(--tone-solid);
 }
 
 .j-badge.is-soft {
-  --badge-fg: var(--tone-text);
-  --badge-bg: var(--tone-soft);
-  --badge-border-color: var(--tone-soft);
+  color: var(--tone-text);
+  background-color: var(--tone-soft);
+  border-color: var(--tone-soft);
 }
 
 .j-badge.is-wash {
-  --badge-fg: var(--tone-text);
-  --badge-bg: var(--tone-wash);
-  --badge-border-color: var(--tone-wash);
+  color: var(--tone-text);
+  background-color: var(--tone-wash);
+  border-color: var(--tone-wash);
 }
 
 .j-badge.is-outline {
-  --badge-fg: var(--tone-solid);
-  --badge-bg: var(--ui-bg);
-  --badge-border-color: var(--tone-solid);
+  color: var(--tone-solid);
+  background-color: var(--ui-bg);
+  border-color: var(--tone-solid);
 }
 
 .j-badge.is-info {
-  --badge-fg: var(--state-info-text);
-  --badge-bg: var(--state-info-soft);
-  --badge-border-color: var(--state-info-muted);
+  color: var(--state-info-text);
+  background-color: var(--state-info-soft);
+  border-color: var(--state-info-muted);
 }
 
 .j-badge.is-success {
-  --badge-fg: var(--state-success-text);
-  --badge-bg: var(--state-success-soft);
-  --badge-border-color: var(--state-success-muted);
+  color: var(--state-success-text);
+  background-color: var(--state-success-soft);
+  border-color: var(--state-success-muted);
 }
 
 .j-badge.is-warning {
-  --badge-fg: var(--state-warning-text);
-  --badge-bg: var(--state-warning-soft);
-  --badge-border-color: var(--state-warning-muted);
+  color: var(--state-warning-text);
+  background-color: var(--state-warning-soft);
+  border-color: var(--state-warning-muted);
 }
 
 .j-badge.is-error {
-  --badge-fg: var(--state-error-text);
-  --badge-bg: var(--state-error-subtle);
-  --badge-border-color: var(--state-error-muted);
+  color: var(--state-error-text);
+  background-color: var(--state-error-subtle);
+  border-color: var(--state-error-muted);
 }

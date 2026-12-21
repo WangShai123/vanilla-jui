@@ -1,19 +1,20 @@
-/* ============================================
-  1. Layout Tokens
-============================================ */
-
 :root {
+  --b1: 12, 12, 12;
+  --b2: 24, 24, 24;
+  --b3: 32, 32, 32;
+  --b4: 64, 64, 64;
+  --b5: 96, 96, 96;
+  --b6: 128, 128, 128;
+  --b7: 160, 160, 160;
+  --b8: 192, 192, 192;
+  --b9: 224, 224, 224;
+  --b10: 240, 240, 240;
+
+  /* container & columns */
+  --flex-container-gap: 16px;
+  --cols: 12;
+
   /* --- Z-Index --- */
-  --z-0: 0;
-  --z-1: 1;
-  --z-badge: 2;
-  --z-toolbar: 2;
-  --z-submenu: 5;
-  --z-popup: 9000;
-  --z-overlay: 9000;
-  --z-offcanvas: 9200;
-  --z-toast: 9600;
-  --z-drop: 9800;
 
   /* --- Spacing --- */
   --space: 4px;
@@ -24,7 +25,6 @@
 
   /* --- height size --- */
   --el-height: var(--el-height-md);
-  --el-font-size: var(--font-size-md);
 
   /* --- Line Height --- */
   --line-height: 1.5;
@@ -48,8 +48,6 @@
 
   /* border */
   --border: 1px solid var(--ui-border);
-  --border-subtle: 1px solid var(--ui-border-subtle);
-  --border-soft: 1px solid var(--ui-border-soft);
 }
 
 /* ============================================
@@ -58,35 +56,38 @@
 
 :root,
 .light {
+  /* --- Color Scheme --- */
+  color-scheme: light;
+
   --svg-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8.5l2.5 2.5l5.5 -5.5'/%3e%3c/svg%3e");
 
   /* UI Structure */
 
-  --ui-fg: hsl(220, 40%, 11%);
-  --ui-fg-muted: hsl(220, 10%, 45%);
-  --ui-fg-soft: hsl(220, 10%, 65%);
-  --ui-fg-subtle: hsl(220, 10%, 85%);
+  --ui-fg: rgb(var(--b2));
+  --ui-fg-subtle: rgb(var(--b4));
+  --ui-fg-muted: rgb(var(--b6));
+  --ui-fg-soft: rgb(var(--b8));
 
   --ui-bg: #fff;
-  --ui-bg-subtle: hsl(240, 20%, 98.5%);
-  --ui-bg-soft: hsl(240, 20%, 97.5%);
-  --ui-bg-muted: hsl(240, 20%, 96.5%);
+  --ui-bg-subtle: rgba(var(--b10), 0.5);
+  --ui-bg-muted: rgba(var(--b9), 0.5);
+  --ui-bg-soft: rgba(var(--b8), 0.5);
 
-  --ui-fg-disabled: #9ca3af;
-  --ui-bg-disabled: rgba(0, 0, 0, 0.04);
+  --ui-fg-disabled: rgb(var(--b7));
+  --ui-bg-disabled: rgba(var(--b1), 0.06);
 
-  --ui-border: hsla(240, 20%, 84%);
-  --ui-border-subtle: hsla(240, 20%, 88%);
-  --ui-border-soft: hsla(240, 20%, 92%);
-  --ui-border-muted: hsla(240, 20%, 96%);
-
-  --ui-bk: rgba(0, 0, 0, 0.02);
-  --ui-raised: #ffffff;
+  --ui-card: #fff;
+  --ui-el: #0000;
+  --ui-input: rgba(var(--b9), 0.5);
+  --ui-placeholder: rgba(var(--b6), 0.9);
+  --ui-slide: rgba(var(--b9), 0.9);
+  --ui-border: rgb(var(--b9));
+  --ui-ring: rgb(var(--b7));
+  --ui-ring-focus: rgba(var(--b7), 0.3);
 
   --ui-reverse: #000;
-  --ui-popup: rgba(0, 0, 0, 0.625);
-  --ui-code: #f3f4f6;
-  --ui-code-fg: #374151;
+  --ui-code: rgb(var(--b10));
+  --ui-code-fg: rgb(var(--b4));
   --ui-highlight: #fef08a;
   --ui-highlight-fg: #854d0e;
 
@@ -227,34 +228,38 @@
 ============================================ */
 
 .dark {
+  /* --- Color Scheme --- */
+  color-scheme: dark;
+
   --svg-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'%3e%3cpath fill='none' stroke='%23000000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8.5l2.5 2.5l5.5 -5.5'/%3e%3c/svg%3e");
 
   /* UI Structure */
 
   --ui-fg: #fff;
-  --ui-fg-muted: hsl(220, 6%, 75%);
-  --ui-fg-soft: hsl(220, 6%, 50%);
-  --ui-fg-subtle: hsl(220, 6%, 25%);
+  --ui-fg-subtle: rgb(var(--b8));
+  --ui-fg-muted: rgb(var(--b7));
+  --ui-fg-soft: rgba(var(--b6));
 
-  --ui-bg: hsl(250, 2%, 7.5%);
-  --ui-bg-subtle: hsl(240, 2%, 9%);
-  --ui-bg-soft: hsl(240, 2%, 10.5%);
-  --ui-bg-muted: hsl(240, 2%, 12%);
+  --ui-bg: rgb(var(--b1));
+  --ui-bg-subtle: rgb(var(--b2));
+  --ui-bg-muted: rgb(var(--b3));
+  --ui-bg-soft: rgb(var(--b4));
 
-  --ui-fg-disabled: rgba(255, 255, 255, 0.4);
-  --ui-bg-disabled: rgba(255, 255, 255, 0.04);
+  --ui-fg-disabled: rgba(var(--b10), 0.4);
+  --ui-bg-disabled: rgba(var(--b10), 0.04);
 
-  --ui-border: hsl(240, 4%, 24%);
-  --ui-border-subtle: hsl(240, 4%, 16%);
-  --ui-border-soft: hsl(240, 4%, 12%);
-  --ui-border-muted: hsl(240, 4%, 10%);
-
-  --ui-bk: rgba(255, 255, 255, 0.04);
-  --ui-raised: #151b24;
+  --ui-card: rgb(var(--b2));
+  --ui-el: #0000;
+  --ui-input: rgba(var(--b10), 0.08);
+  --ui-placeholder: rgba(var(--b6), 0.9);
+  --ui-slide: rgba(var(--b9), 0.9);
+  --ui-border: rgba(var(--b10), 0.09);
+  --ui-ring: #fff;
+  --ui-ring-focus: rgba(var(--b10), 0.3);
 
   --ui-reverse: #fff;
-  --ui-code: #181a1b;
-  --ui-code-fg: #e5e7eb;
+  --ui-code: rgb(var(--b2));
+  --ui-code-fg: rgb(var(--b9));
   --ui-highlight: #fbbf24;
   --ui-highlight-fg: #78350f;
 
@@ -386,15 +391,6 @@
   --state-info-muted: rgba(96, 165, 250, 0.2);
   --state-info-border: rgba(96, 165, 250, 0.25);
   --state-info-ring: rgba(96, 165, 250, 0.4);
-
-  /* shadow */
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-lg:
-    0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
-  --shadow-xl:
-    0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
 }
 
 /* ============================================
@@ -1055,63 +1051,27 @@
 ============================================ */
 :root,
 .j-radius-md {
-  --radius-2xs: 2px;
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-2xl: 24px;
+  --radius: 8px;
 }
 
 .j-radius-none {
-  --radius-2xs: 0;
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
+  --radius: 0;
 }
 
 .j-radius-sm {
-  --radius-2xs: 1px;
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
+  --radius: 4px;
 }
 
 .j-radius-lg {
-  --radius-2xs: 4px;
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius: 12px;
 }
 
 .j-radius-xl {
-  --radius-2xs: 6px;
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-  --radius-2xl: 40px;
+  --radius: 16px;
 }
 
 .j-radius-round {
-  --radius-2xs: 12px;
-  --radius-xs: 16px;
-  --radius-sm: 20px;
-  --radius-md: 24px;
-  --radius-lg: 32px;
-  --radius-xl: 40px;
-  --radius-2xl: 48px;
+  --radius: 24px;
 }
 
 /* ============================================
@@ -1119,60 +1079,91 @@
 ============================================ */
 
 :root,
-.j-shadow-md {
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+.light {
+  --shadow-contact-opacity: 0.075;
+  --shadow-ambient-opacity: 0.12;
+  --shadow-edge-opacity: 0;
 }
 
-.j-shadow-none {
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow-md: none;
-  --shadow-lg: none;
-  --shadow-xl: none;
+.dark {
+  --shadow-contact-opacity: 0.36;
+  --shadow-ambient-opacity: 0.4;
+  --shadow-edge-opacity: 0.055;
+}
+
+:root,
+.j-shadow-md {
+  --shadow-override: initial;
+  --shadow-scale: 1;
+  --shadow-strength: 1;
 }
 
 .j-shadow-sm {
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.03);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.06);
-  --shadow-md: 0 2px 3px -1px rgb(0 0 0 / 0.08);
-  --shadow-lg: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 8px 10px -3px rgb(0 0 0 / 0.1);
+  --shadow-override: initial;
+  --shadow-scale: 0.75;
+  --shadow-strength: 0.65;
 }
 
 .j-shadow-lg {
-  --shadow-xs: 0 1px 3px 0 rgb(0 0 0 / 0.08);
-  --shadow-sm: 0 2px 4px 0 rgb(0 0 0 / 0.12);
-  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.15);
-  --shadow-lg: 0 12px 20px -4px rgb(0 0 0 / 0.18);
-  --shadow-xl: 0 24px 38px -6px rgb(0 0 0 / 0.2);
+  --shadow-override: initial;
+  --shadow-scale: 1.25;
+  --shadow-strength: 1.35;
 }
 
-.dark .j-shadow-sm {
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.2);
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 2px 3px -1px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 4px 6px -1px rgb(0 0 0 / 0.5);
-  --shadow-xl: 0 8px 10px -3px rgb(0 0 0 / 0.5);
+.j-shadow-none {
+  --shadow-override: none;
 }
 
-.dark .j-shadow-md {
-  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.25);
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.35);
-  --shadow-md: 0 4px 6px -2px rgb(0 0 0 / 0.45);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.55);
-}
+/* Resolve the shadows wherever either the mode or the preset changes. */
+:root,
+.light,
+.dark,
+.j-shadow-none,
+.j-shadow-sm,
+.j-shadow-md,
+.j-shadow-lg {
+  --shadow-contact: rgb(
+    0 0 0 / calc(var(--shadow-contact-opacity) * var(--shadow-strength))
+  );
+  --shadow-ambient: rgb(
+    0 0 0 / calc(var(--shadow-ambient-opacity) * var(--shadow-strength))
+  );
+  --shadow-edge: 0 0 0 1px
+    rgb(255 255 255 / calc(var(--shadow-edge-opacity) * var(--shadow-strength)));
 
-.dark .j-shadow-lg {
-  --shadow-xs: 0 1px 3px 0 rgb(0 0 0 / 0.3);
-  --shadow-sm: 0 2px 4px 0 rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 8px -2px rgb(0 0 0 / 0.55);
-  --shadow-lg: 0 12px 20px -4px rgb(0 0 0 / 0.6);
-  --shadow-xl: 0 24px 38px -6px rgb(0 0 0 / 0.65);
+  --shadow-xs: var(
+    --shadow-override,
+    0 1px calc(2px * var(--shadow-scale)) var(--shadow-contact),
+    var(--shadow-edge)
+  );
+  --shadow-sm: var(
+    --shadow-override,
+    0 1px 2px var(--shadow-contact),
+    0 calc(3px * var(--shadow-scale)) calc(7px * var(--shadow-scale)) -2px
+      var(--shadow-ambient),
+    var(--shadow-edge)
+  );
+  --shadow-md: var(
+    --shadow-override,
+    0 2px 4px -1px var(--shadow-contact),
+    0 calc(6px * var(--shadow-scale)) calc(14px * var(--shadow-scale)) -4px
+      var(--shadow-ambient),
+    var(--shadow-edge)
+  );
+  --shadow-lg: var(
+    --shadow-override,
+    0 4px 7px -2px var(--shadow-contact),
+    0 calc(12px * var(--shadow-scale)) calc(26px * var(--shadow-scale)) -7px
+      var(--shadow-ambient),
+    var(--shadow-edge)
+  );
+  --shadow-xl: var(
+    --shadow-override,
+    0 7px 12px -4px var(--shadow-contact),
+    0 calc(20px * var(--shadow-scale)) calc(42px * var(--shadow-scale)) -12px
+      var(--shadow-ambient),
+    var(--shadow-edge)
+  );
 }
 
 /* ============================================
@@ -1183,80 +1174,64 @@
 .j-font-sm {
   --font-size-xs: 10px;
   --font-size-sm: 12px;
-  --font-size-md: 14px;
+  --font-size: 14px;
   --font-size-lg: 16px;
   --font-size-xl: 18px;
   --font-size-2xl: 20px;
   --font-size-3xl: 24px;
 
-  --el-height-3xs: 16px;
-  --el-height-2xs: 20px;
   --el-height-xs: 24px;
   --el-height-sm: 28px;
   --el-height-md: 32px;
   --el-height-lg: 36px;
   --el-height-xl: 40px;
-  --el-height-2xl: 44px;
-  --el-height-3xl: 48px;
 }
 
 .j-font-md {
   --font-size-xs: 12px;
   --font-size-sm: 14px;
-  --font-size-md: 16px;
+  --font-size: 16px;
   --font-size-lg: 18px;
   --font-size-xl: 20px;
   --font-size-2xl: 24px;
   --font-size-3xl: 28px;
 
-  --el-height-3xs: 20px;
-  --el-height-2xs: 24px;
   --el-height-xs: 28px;
   --el-height-sm: 32px;
   --el-height-md: 36px;
   --el-height-lg: 40px;
   --el-height-xl: 44px;
-  --el-height-2xl: 48px;
-  --el-height-3xl: 52px;
 }
 
 .mobile,
 .mobile.j-font-sm {
   --font-size-xs: 12px;
   --font-size-sm: 14px;
-  --font-size-md: 16px;
+  --font-size: 16px;
   --font-size-lg: 18px;
   --font-size-xl: 20px;
   --font-size-2xl: 24px;
   --font-size-3xl: 28px;
 
-  --el-height-3xs: 24px;
-  --el-height-2xs: 28px;
   --el-height-xs: 32px;
-  --el-height-sm: 36px;
-  --el-height-md: 40px;
-  --el-height-lg: 44px;
-  --el-height-xl: 48px;
-  --el-height-2xl: 52px;
-  --el-height-3xl: 56px;
+  --el-height-sm: 40px;
+  --el-height-md: 48px;
+  --el-height-lg: 56px;
+  --el-height-xl: 64px;
 }
 
 .mobile.j-font-md {
   --font-size-xs: 14px;
   --font-size-sm: 16px;
-  --font-size-md: 18px;
+  --font-size: 18px;
   --font-size-lg: 20px;
   --font-size-xl: 24px;
   --font-size-2xl: 28px;
   --font-size-3xl: 32px;
 
-  --el-height-3xs: 28px;
-  --el-height-2xs: 32px;
-  --el-height-xs: 36px;
-  --el-height-sm: 40px;
-  --el-height-md: 44px;
-  --el-height-lg: 48px;
-  --el-height-xl: 52px;
-  --el-height-2xl: 56px;
-  --el-height-3xl: 60px;
+  --el-height-xs: 40px;
+  --el-height-sm: 48px;
+  --el-height-md: 56px;
+  --el-height-lg: 64px;
+  --el-height-xl: 72px;
 }

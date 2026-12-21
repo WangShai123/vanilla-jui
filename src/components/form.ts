@@ -7,6 +7,7 @@ import {
   createSignal,
   flushSync,
   jsx,
+  Show,
 } from 'vanilla-signal';
 
 import {
@@ -93,10 +94,18 @@ export interface FormItem<TPayload = FormField> {
   next?: FormItemNext | null;
 }
 
+export interface FieldLabelLink {
+  text?: string;
+  href?: string;
+  target?: '_blank' | '_self';
+  onClick?: ((event: Event) => void) | null;
+}
+
 export interface FormField {
   [key: string]: unknown;
   id?: string;
   label?: RenderableContent<Form> | false;
+  labelLink?: FieldLabelLink;
   name?: string;
   options?: readonly FieldOption[];
   value?:
@@ -191,14 +200,14 @@ interface FormControlContext {
 }
 
 const DEFAULT_CLASS_NAMES: FormClassNames = {
-  form: 'j-form',
-  item: 'form-field',
-  label: 'field-legend',
+  form: 'form',
+  item: 'fieldset',
+  label: 'label',
   required: 'is-required',
-  control: 'field-control',
+  control: 'control',
   helpInvalid: 'is-invalid',
-  buttons: 'form-buttons',
-  button: 'j-btn',
+  buttons: 'field-btns',
+  button: 'btn',
   submitBtn: 'is-solid',
   resetBtn: 'is-ghost',
   input: 'j-input',
@@ -933,9 +942,23 @@ const instantiateForm = defineComponent<
                 : ''
             ),
           'data-field-label': () => fieldAccessor().name || id,
-          children: () => asRenderable(fieldAccessor().label),
+          children: [
+            jsx('span', {
+              children: () => asRenderable(fieldAccessor().label),
+            }),
+            Show({
+              when: () => fieldAccessor().labelLink?.text,
+              children: () =>
+                jsx('a', {
+                  href: () => fieldAccessor().labelLink?.href || '',
+                  target: () => fieldAccessor().labelLink?.target || '_self',
+                  children: () => asRenderable(fieldAccessor().labelLink?.text),
+                  onClick: (e) => fieldAccessor().labelLink?.onClick?.(e),
+                }),
+            }),
+          ],
         };
-        if (isGroupedControl()) return jsx('legend', labelProps) as HTMLElement;
+        if (isGroupedControl()) return jsx('div', labelProps) as HTMLElement;
         return jsx('label', { ...labelProps, for: id }) as HTMLElement;
       };
       const controlContainer = (): HTMLElement =>
@@ -962,8 +985,7 @@ const instantiateForm = defineComponent<
         }) as HTMLElement;
       const rootProps = {
         className: () => props.className.item,
-        'data-form-field': () =>
-          fieldAccessor().name || String(indexAccessor()),
+        'data-fieldset': () => fieldAccessor().name || String(indexAccessor()),
         style: () => ({
           display: itemAccessor().type === 'hidden' ? 'none' : '',
         }),

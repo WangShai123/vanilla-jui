@@ -19,7 +19,7 @@
   background: var(--ui-bg);
   color: var(--ui-fg);
   font: inherit;
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   line-height: 18px;
   text-align: start;
   cursor: pointer;

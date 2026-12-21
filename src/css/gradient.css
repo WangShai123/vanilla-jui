@@ -24,8 +24,8 @@
     ),
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--ui-bg) 78%, var(--ui-raised)),
-      color-mix(in srgb, var(--ui-raised) 86%, var(--tone-subtle))
+      color-mix(in srgb, var(--ui-bg) 78%, var(--ui-card)),
+      color-mix(in srgb, var(--ui-card) 86%, var(--tone-subtle))
     );
 }
 
@@ -43,8 +43,8 @@
     ),
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--ui-bg) 78%, var(--ui-raised)),
-      color-mix(in srgb, var(--ui-raised) 86%, var(--tone-subtle))
+      color-mix(in srgb, var(--ui-bg) 78%, var(--ui-card)),
+      color-mix(in srgb, var(--ui-card) 86%, var(--tone-subtle))
     );
 }
 
@@ -63,7 +63,7 @@
     linear-gradient(
       135deg,
       color-mix(in srgb, var(--ui-bg) 82%, var(--state-info-subtle)),
-      color-mix(in srgb, var(--ui-raised) 84%, var(--state-success-subtle))
+      color-mix(in srgb, var(--ui-card) 84%, var(--state-success-subtle))
     );
 }
 
@@ -84,7 +84,7 @@
       color-mix(in srgb, var(--ui-bg) 76%, var(--ui-blue-tint)),
       color-mix(
         in srgb,
-        var(--ui-raised) 84%,
+        var(--ui-card) 84%,
         var(--ui-teal-subtle, var(--state-info-subtle))
       )
     );
@@ -105,7 +105,7 @@
     linear-gradient(
       135deg,
       color-mix(in srgb, var(--ui-bg) 80%, var(--state-success-subtle)),
-      color-mix(in srgb, var(--ui-raised) 84%, var(--ui-mint-tint))
+      color-mix(in srgb, var(--ui-card) 84%, var(--ui-mint-tint))
     );
 }
 
@@ -124,7 +124,7 @@
     linear-gradient(
       135deg,
       color-mix(in srgb, var(--ui-bg) 80%, var(--state-warning-subtle)),
-      color-mix(in srgb, var(--ui-raised) 84%, var(--state-error-subtle))
+      color-mix(in srgb, var(--ui-card) 84%, var(--state-error-subtle))
     );
 }
 
@@ -145,7 +145,7 @@
       color-mix(in srgb, var(--ui-bg) 78%, var(--tone-wash)),
       color-mix(
         in srgb,
-        var(--ui-raised) 86%,
+        var(--ui-card) 86%,
         var(--ui-violet-subtle, var(--tone-subtle))
       )
     );
@@ -170,7 +170,7 @@
         var(--ui-bg) 80%,
         var(--ui-gold-surface, var(--state-warning-subtle))
       ),
-      color-mix(in srgb, var(--ui-raised) 86%, var(--ui-gold-tint))
+      color-mix(in srgb, var(--ui-card) 86%, var(--ui-gold-tint))
     );
 }
 
@@ -189,6 +189,6 @@
     linear-gradient(
       135deg,
       color-mix(in srgb, var(--ui-bg) 80%, var(--ui-olive-tint)),
-      color-mix(in srgb, var(--ui-raised) 86%, var(--state-success-subtle))
+      color-mix(in srgb, var(--ui-card) 86%, var(--state-success-subtle))
     );
 }

@@ -1,5 +1,5 @@
 .j-card {
-  --card-border-radius: var(--radius-md);
+  --card-border-radius: var(--radius);
 
   display: flex;
   flex-direction: column;
@@ -13,7 +13,7 @@
 }
 
 .border-radius {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -28,7 +28,7 @@
   align-items: center;
   flex-grow: 1;
   color: var(--ui-fg);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size);
   font-weight: 500;
   padding: 12px 16px;
   margin: 0;
@@ -143,6 +143,6 @@
   padding-top: 0;
 }
 
-.j-card .card-footer:has(.j-btns) {
+.j-card .card-footer:has(.btns) {
   padding-top: 4px;
 }

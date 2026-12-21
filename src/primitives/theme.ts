@@ -79,7 +79,7 @@ const DEFAULT_CLASS_NAMES: ThemeClassNames = {
   item: 'theme-item',
   itemTitle: 'item-title',
   items: 'items',
-  button: 'j-btn is-default',
+  button: 'btn is-default',
   active: 'is-active',
   prefix: 'el-prefix',
   swatch: 'item-hex',

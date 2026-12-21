@@ -1,8 +1,8 @@
 .j-breadcrumb {
-  --breadcrumb-icon-size: var(--font-size-md);
+  --breadcrumb-icon-size: var(--font-size);
   --breadcrumb-link-fg: var(--tone-text);
 
-  font-size: var(--breadcrumb-font-size, var(--font-size-md));
+  font-size: var(--breadcrumb-font-size, var(--font-size));
   color: var(--ui-fg-muted);
 
   white-space: nowrap;

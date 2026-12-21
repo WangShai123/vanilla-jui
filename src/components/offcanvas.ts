@@ -333,8 +333,8 @@ const instantiateOffcanvas = defineComponent<
     });
     context.own(() => {
       presence.cancel();
-      portal.unmount();
       layer.close();
+      portal.unmount();
     });
 
     const clearCache = (): void => {
@@ -547,8 +547,8 @@ const instantiateOffcanvas = defineComponent<
         }) as HTMLElement;
       },
       onUnmount() {
-        portal.unmount();
         layer.close();
+        portal.unmount();
         if (!state.visible) return;
         visibilityId += 1;
         presence.cancel();

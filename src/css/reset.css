@@ -1,0 +1,65 @@
+/* Part Reset */
+
+*,
+::after,
+::backdrop,
+::before,
+::file-selector-button,
+::-webkit-backdrop {
+  box-sizing: border-box;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+img {
+  object-fit: cover;
+}
+
+/* reset */
+.is-reset:where(a) {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+}
+
+.is-reset:where(button) {
+  appearance: none;
+  cursor: default;
+  background-color: transparent;
+  border: none;
+  font-size: inherit;
+  font-family: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  outline: none;
+  color: inherit;
+  padding: 0;
+  margin: 0;
+  text-align: initial;
+}
+
+.is-reset:where(h1, h2, h3, h4, h5, h6) {
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+
+.is-reset:where(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.is-reset:where(p) {
+  margin: 0;
+}
+
+.is-reset:where(pre) {
+  font-family: inherit;
+  margin: 0;
+}

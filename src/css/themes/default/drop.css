@@ -1,7 +1,7 @@
 .drop-container {
   border: var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--ui-bg);
+  border-radius: var(--radius);
+  background: var(--ui-card);
   color: var(--ui-fg);
   box-shadow: var(--shadow-sm);
   min-width: 64px;
@@ -17,7 +17,7 @@
   left: 0;
   opacity: 0;
   pointer-events: none;
-  z-index: var(--z-drop);
+  /* z-index: var(--z-drop); */
 }
 
 .j-drop[aria-expanded='true'] {

@@ -1106,10 +1106,17 @@ export interface FormItem<TPayload = FormField> {
   payload: TPayload;
   next?: FormItemNext | null;
 }
+export interface FieldLabelLink {
+  text?: string;
+  href?: string;
+  target?: '_blank' | '_self';
+  onClick?: ((event: Event) => void) | null;
+}
 export interface FormField {
   [key: string]: unknown;
   id?: string;
   label?: RenderableContent<Form> | false;
+  labelLink?: FieldLabelLink;
   name?: string;
   options?: readonly FieldOption[];
   value?: FormDataEntryValue | FormValue | readonly (FormDataEntryValue | FormValue)[];

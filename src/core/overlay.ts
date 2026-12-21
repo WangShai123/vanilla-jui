@@ -1,5 +1,8 @@
 import { listen } from '../utilities/events.ts';
 
+export const BACKDROP_Z_INDEX = 100000;
+export const PORTAL_Z_INDEX = 100001;
+
 type DismissReason = 'escape-key' | 'backdrop-press';
 
 interface OverlayOptions {
@@ -45,8 +48,6 @@ function createDocumentLayers(document: Document) {
   let observer: MutationObserver | undefined;
   let unlock: (() => void) | undefined;
   const top = () => layers.at(-1);
-  const readStyle = (element: Element) =>
-    document.defaultView?.getComputedStyle(element);
   const syncIsolation = (): void => {
     const modalIndex = layers
       .map((layer) => layer.options.modal)
@@ -108,28 +109,20 @@ function createDocumentLayers(document: Document) {
     top,
     syncIsolation,
     add(layer: Layer) {
-      const tokens = readStyle(document.documentElement);
-      const themeFloor = Math.max(
-        0,
-        ...['--z-popup', '--z-offcanvas', '--z-overlay'].map(
-          (name) => Number(tokens?.getPropertyValue(name)) || 0
-        )
-      );
-      const firstIndex = Math.max(
-        themeFloor || 9200,
-        (top()?.zIndex ?? -1) + 1,
-        ...layer.elements.map(
-          (element) => Number(readStyle(element)?.zIndex) || 0
-        )
-      );
+      const baseIndex =
+        layer.elements.length === 2 ? BACKDROP_Z_INDEX : PORTAL_Z_INDEX;
+      const firstIndex = Math.max(baseIndex, (top()?.zIndex ?? 0) + 1);
       layer.zIndex = firstIndex + layer.elements.length - 1;
-      const restore = layer.elements.map((element, index) => {
-        const previous = element.style.getPropertyValue('z-index');
-        const priority = element.style.getPropertyPriority('z-index');
-        element.style.setProperty('z-index', String(firstIndex + index));
-        return () => element.style.setProperty('z-index', previous, priority);
-      });
-      layer.restoreOrder = () => restore.forEach((reset) => reset());
+      if (firstIndex > baseIndex) {
+        layer.elements.forEach((element, index) => {
+          element.style.zIndex = String(firstIndex + index);
+        });
+        layer.restoreOrder = () => {
+          layer.elements.forEach((element, index) => {
+            element.style.zIndex = String(baseIndex + index);
+          });
+        };
+      }
       layers.push(layer);
       if (!unlock && layer.options.lockScroll) {
         const style = document.documentElement.style;

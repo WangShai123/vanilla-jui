@@ -28,7 +28,7 @@
   padding: var(--tab-wrap-padding, 4px);
   width: var(--tab-wrap-width, fit-content);
   background-color: var(--tab-bg, var(--ui-bg-subtle));
-  border-radius: var(--tab-wrap-radius, var(--radius-md));
+  border-radius: var(--tab-wrap-radius, var(--radius));
 }
 
 .j-tabs[data-direction='top'] .tab-wrap {
@@ -56,7 +56,7 @@
 
 .j-tabs .tab-indicator {
   background-color: var(--tab-indicator-bg, var(--tone-soft));
-  border-radius: var(--tab-indicator-radius, var(--radius-md));
+  border-radius: var(--tab-indicator-radius, var(--radius));
 }
 
 .j-tabs[data-direction='left'] .tab-nav,
