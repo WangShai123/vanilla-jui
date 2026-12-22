@@ -613,14 +613,10 @@
 /* ============================================
   Media - 媒体
 ============================================ */
-
-.j-editor img,
-.j-editor video,
 .j-editor audio,
 .j-editor iframe {
   max-width: 100%;
   height: auto;
-  object-fit: cover;
   display: block;
 }
 

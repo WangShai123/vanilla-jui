@@ -39,7 +39,8 @@ export function createLoading(
       height: '100%',
       color: 'var(--loading-fg,inherit)',
       backgroundColor: 'var(--loading-bg,inherit)',
-      zIndex: 9999,
+      borderRadius: 'var(--radius,inherit)',
+      zIndex: 100001,
     },
     children: i,
   });
