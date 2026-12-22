@@ -26,7 +26,6 @@ export interface ToastClassNames {
   icon: string;
   message: string;
   description: string;
-  lite: string;
   confirm: string;
   buttons: string;
   button: string;
@@ -97,7 +96,6 @@ const DEFAULT_CLASS_NAMES: ToastClassNames = {
   icon: 'el-icon',
   message: 'toast-title',
   description: 'toast-description',
-  lite: 'j-toast-lite',
   confirm: 'j-toast is-confirm',
   buttons: 'toast-btns',
   button: 'btn',
@@ -470,18 +468,10 @@ function promise<T>(
   return toast;
 }
 
-function lite(
-  message = '',
-  duration = 2000,
-  className?: ToastItemClassNameConfig
-): HTMLElement {
+function lite(message = '', duration = 2000): HTMLElement {
   validateParam('message', message, 'string', 'Toast.lite');
   validateParam('duration', duration, LITE_DURATION_RULE, 'Toast.lite');
 
-  const names = mergeShallowConfig(
-    classNames,
-    className ?? {}
-  ) as ToastClassNames;
   const previous = q<HTMLElement>('[data-toast-lite]');
   if (previous) {
     cancelToastTimers(previous.dataset.toast || '');
@@ -489,7 +479,22 @@ function lite(
   }
   const id = domId();
   const element = jsx('div', {
-    className: names.lite,
+    style: {
+      fontSize: 'var(--font-size)',
+      color: 'var(--ui-bg)',
+      background: 'var(--ui-fg)',
+      borderRadius: 'var(--radius)',
+      padding: '8px 12px',
+      maxWidth: '304px',
+      zIndex: 100001,
+      position: 'fixed',
+      top: '40%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
+      width: 'fit-content',
+      textAlign: 'center',
+      pointerEvents: 'none',
+    },
     'data-toast': id,
     'data-toast-lite': '',
     children: message,

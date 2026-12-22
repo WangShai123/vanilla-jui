@@ -40,6 +40,7 @@ export function createLoading(
       color: 'var(--loading-fg,inherit)',
       backgroundColor: 'var(--loading-bg,inherit)',
       borderRadius: 'var(--radius,inherit)',
+      overflow: 'hidden',
       zIndex: 100001,
     },
     children: i,

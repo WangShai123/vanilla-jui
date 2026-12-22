@@ -1,10 +1,10 @@
-.form {
+.j-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.form .fieldset {
+.j-form .fieldset {
   border: 0;
   padding: 0;
   margin: 0;
@@ -13,11 +13,11 @@
   gap: 12px;
 }
 
-.form .fieldset:last-of-type {
+.j-form .fieldset:last-of-type {
   margin: 0;
 }
 
-.form .fieldset .label {
+.j-form .fieldset .label {
   color: var(--ui-fg);
   font-size: var(--font-size);
   display: flex;
@@ -26,44 +26,44 @@
   line-height: 1;
 }
 
-.form .fieldset .label > span:first-of-type {
+.j-form .fieldset .label > span:first-of-type {
   font-weight: 500;
 }
 
-.form .label.is-required > span:first-of-type::after {
+.j-form .label.is-required > span:first-of-type::after {
   content: '*';
   color: var(--state-error);
   margin-left: 4px;
   vertical-align: middle;
 }
 
-.form .fieldset .label a {
+.j-form .fieldset .label a {
   color: inherit;
   text-decoration: none;
 }
 
-.form .fieldset .control {
+.j-form .fieldset .control {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.form .fieldset .control .help-block {
+.j-form .fieldset .control .help-block {
   font-size: var(--font-size);
   color: var(--ui-fg-muted);
   line-height: 1;
 }
 
-.form .fieldset .control .help-block[data-valid='false'] {
+.j-form .fieldset .control .help-block[data-valid='false'] {
   color: var(--state-error);
 }
 
-.form .field-btns {
+.j-form .field-btns {
   display: flex;
   gap: 8px;
 }
 
-.form [data-field-buttons] button {
+.j-form [data-field-buttons] button {
   position: relative;
 }
 

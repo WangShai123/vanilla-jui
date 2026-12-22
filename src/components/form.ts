@@ -200,7 +200,7 @@ interface FormControlContext {
 }
 
 const DEFAULT_CLASS_NAMES: FormClassNames = {
-  form: 'form',
+  form: 'j-form',
   item: 'fieldset',
   label: 'label',
   required: 'is-required',
